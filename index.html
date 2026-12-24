@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Money Town</title>
+<meta name="claude:search" content="An animated town of six money games: grow savings trees with compound interest, run a café by setting prices and stock, ride a portfolio rollercoaster through market crashes, catch falling bills into budget jars, fight debt monsters with payoff strategies and swipe offers as deal or scam. Players earn stars and ranks while learning personal finance, investing and business basics. A cartoon city-builder style learning game that works offline.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Town">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#7cc8ff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10142a);--ink:light-dark(#1d1b2e,#f2f0fa);--mut:light-dark(#5d5a70,#aaa8c0);--card:light-dark(#f4f2ec,#1c2140);--line:light-dark(#dedad0,#323a63);--gold:#ffbf1f;--goldink:light-dark(#946400,#ffcf4d);--good:light-dark(#0c8a5e,#3fe0a0);--bad:light-dark(#d63a3a,#ff8080);--sky1:light-dark(#7cc8ff,#0b1433);--sky2:light-dark(#dff3ff,#2a3d78);--hill:light-dark(#a9dd98,#1b3a2c);--grass:light-dark(#79c25f,#22492d);--road:light-dark(#4a4a58,#262633);--win:light-dark(#d8efff,#ffd76a);--w1:light-dark(#ffe2b8,#8a6a4a);--w2:light-dark(#ffcfbf,#7a4f4a);--w3:light-dark(#cfe0ff,#3b4c7a);--rock:light-dark(#a39488,#4b4440);--f:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--f);overflow-x:clip;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+header{background:var(--sky1);color:var(--ink);padding:calc(12px + env(safe-area-inset-top,0px)) max(4vw,16px,env(safe-area-inset-right,0px)) 12px max(4vw,16px,env(safe-area-inset-left,0px))}
+.hero{max-width:1240px;margin:auto;display:flex;gap:16px;align-items:end;justify-content:space-between;flex-wrap:wrap;padding-top:10px}
+h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0 0 6px}
+.hero p{margin:0;max-width:56ch}
+.me{display:grid;justify-items:end;line-height:1.2}
+.me b{font-size:44px;color:var(--goldink)}
+.rk{background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 12px;font-weight:700;margin-top:6px}
+.mini{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center}
+.mini span{font-weight:700;flex:1}
+.mini .tot{flex:none;color:var(--goldink)}
+.town{display:block;width:100%;height:auto;background:var(--sky1)}
+main{max-width:1240px;margin:auto;padding:22px max(4vw,16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--card);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.gold{color:var(--goldink);font-weight:700;letter-spacing:1px}
+.small{font-size:15px;color:var(--mut)}
+.msg{font-weight:600;margin:10px 0 0}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.gcard{display:grid;gap:2px;text-align:left;padding:16px 18px;align-content:start}
+.gcard b{font-size:20px}
+.gcard small{color:var(--mut);font-size:15px}
+.foot{color:var(--mut);font-size:15px;margin-top:26px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.bar h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0;flex:1}
+.brief{max-width:72ch;margin:4px 0 18px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px}
+.lv{display:grid;gap:2px;text-align:left;padding:14px 16px;min-height:100px;align-content:start}
+.lv small{color:var(--mut)}
+.lv b{font-size:18px;line-height:1.25}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start;margin-bottom:16px}
+.panel{background:var(--card);border-radius:18px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.panel p{margin:0 0 8px}
+.scene{display:block;width:100%;height:auto;border-radius:14px}
+.s1{stop-color:var(--sky1)}.s2{stop-color:var(--sky2)}
+.grass{fill:var(--grass)}.hill{fill:var(--hill)}.road{fill:var(--road)}
+.trunk{fill:#8a5a2b}.leaf{fill:#3fae5a}.leaf2{fill:#2f8a47}
+.gcoin{fill:#ffbf1f;stroke:#c98a00;stroke-width:1.5}
+.tv{font:700 27px var(--f);fill:var(--ink)}.tl{font:700 21px var(--f);fill:var(--ink)}.ts{font:19px var(--f);fill:var(--ink);opacity:.85}
+.age{font:700 30px var(--f);fill:var(--ink)}
+.pbar{fill:#fff;opacity:.75}.pfill{fill:#ffbf1f}.ptx{font:700 18px var(--f);fill:#1d1b2e}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.seg button{display:grid;padding:8px;font-weight:700;font-size:15px;line-height:1.25}
+.seg small{font-weight:400;color:inherit;opacity:.8}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sl{display:grid;gap:2px;margin-bottom:10px}
+input[type=range]{width:100%;height:44px;accent-color:var(--goldink);margin:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{font-weight:700;font-size:18px;min-height:56px;background:var(--bg);border:2px solid var(--line)}
+.opt.no{background:color-mix(in srgb,var(--bad) 18%,var(--card));text-decoration:line-through}
+.opt.ok{background:var(--good);color:#fff;border-color:var(--good)}
+#cc{display:block;width:100%;height:auto;border-radius:14px}
+.pl{display:grid;gap:4px;margin-top:10px;font-size:17px}
+.pl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 2px}
+.pl .tot{font-weight:800;font-size:20px;border-bottom:0}
+.fc{font-weight:700}
+.arow{display:grid;grid-template-columns:14px minmax(0,1fr) 44px 56px 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.arow i{width:14px;height:40px;border-radius:7px}
+.arow small{display:block;color:var(--mut);font-size:14px;line-height:1.25}
+.arow button{padding:0;font-size:22px;font-weight:700;background:var(--bg)}
+.pc{text-align:center;font-size:18px}
+.stack{display:flex;height:22px;border-radius:11px;overflow:hidden;background:var(--line);margin-top:12px}
+.stack span{height:100%;transition:width .35s}
+.cbg{fill:var(--bg)}.grid{stroke:var(--line);stroke-width:1.5}.ax{font:18px var(--f);fill:var(--mut)}
+.goal{stroke:#ff5d5d;stroke-width:2.5;stroke-dasharray:8 6}.gl{font:700 19px var(--f);fill:#ff5d5d}
+.pline{fill:none;stroke:var(--good);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.cart{fill:#ff5d5d}.wheel{fill:var(--ink)}.rider{fill:#ffbf1f}.val{font:700 23px var(--f);fill:var(--ink)}
+.hbar{fill:var(--good);opacity:.75}.mk{stroke:var(--ink);stroke-width:2}.ml{font:700 18px var(--f);fill:var(--ink)}
+.modal{background:var(--bg);border:3px solid #ff5d5d;border-radius:16px;padding:14px;margin-top:12px}
+.rain{position:relative;height:330px;overflow:hidden;border-radius:14px;background:linear-gradient(var(--sky1),var(--sky2));margin-top:10px}
+.bill{position:absolute;left:50%;top:0;margin-left:-110px;width:220px;padding:12px 14px;border-radius:14px;background:#fffbe8;color:#1d1b2e;box-shadow:0 6px 0 #c98a00;display:flex;justify-content:space-between;gap:8px;font-size:18px;animation:fall linear forwards}
+@keyframes fall{from{transform:translateY(-70px)}to{transform:translateY(300px)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{translate:-10px 0}75%{translate:10px 0}}
+.jars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.jar{position:relative;overflow:hidden;min-height:110px;border:3px solid var(--line);border-radius:14px 14px 26px 26px;background:var(--bg);display:grid;align-content:end;justify-items:center;padding:8px;font-size:18px}
+.jar b,.jar small{position:relative}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;transition:height .5s;opacity:.55}
+.jn .fill,.fill.n{background:#4c8dff}.jw .fill,.fill.w{background:#ff9f1c}.js .fill,.fill.s{background:#3fae5a}
+.bjar{position:relative;height:220px;border:3px solid var(--line);border-radius:14px 14px 30px 30px;overflow:hidden;background:var(--bg)}
+.bjar .fill{opacity:.7}
+.tgt{position:absolute;left:0;right:0;border-top:3px dashed var(--ink);opacity:.7}
+.tgt span{position:absolute;right:6px;top:-22px;font-size:13px;font-weight:700}
+.bj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);font-size:15px}
+.chip[aria-pressed=false]{text-decoration:line-through;opacity:.6;background:var(--card);color:var(--ink)}
+.chip[aria-pressed=true]{background:#ff9f1c;color:#1d1b2e;border-color:#ff9f1c}
+.nrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.nrow .seg{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));flex:1 1 230px}
+.mon .body{transition:transform .18s ease-out;transform-box:fill-box;transform-origin:center bottom}
+.mon.dead .body{transform:scale(0)!important;transition:transform .5s cubic-bezier(.6,-.4,.7,1)}
+.ml2{font:700 21px var(--f);fill:var(--ink)}.ms{font:17px var(--f);fill:var(--mut)}
+.badge{fill:var(--ink)}.floor{fill:var(--card)}.bt2{font:700 21px var(--f);fill:var(--bg)}
+.deck{position:relative;height:300px;display:grid;place-items:center;margin-top:8px}
+.swipe{position:relative;width:min(100%,460px);min-height:230px;border-radius:22px;background:#fffbe8;color:#1d1b2e;box-shadow:0 10px 0 #c98a00;padding:42px 24px 24px;font-size:21px;line-height:1.4;touch-action:none;user-select:none;cursor:grab;--l:0;--r:0}
+.swipe.in{animation:deal .35s ease-out}
+@keyframes deal{from{transform:translateY(40px) scale(.9);opacity:0}}
+.swipe .tagl,.swipe .tagr{position:absolute;top:12px;font-weight:800;font-size:16px;padding:2px 10px;border-radius:8px;border:3px solid}
+.swipe .tagl{left:14px;color:#d63a3a;border-color:#d63a3a;opacity:var(--l)}
+.swipe .tagr{right:14px;color:#0c8a5e;border-color:#0c8a5e;opacity:var(--r)}
+.lb{background:color-mix(in srgb,var(--bad) 20%,var(--card));font-weight:700;min-width:150px}
+.rb{background:color-mix(in srgb,var(--good) 22%,var(--card));font-weight:700;min-width:150px}
+.res{border:3px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--bg)}
+.res.win{border-color:var(--gold)}
+.res p{max-width:72ch}
+.big{font-size:40px;line-height:1;color:var(--goldink);margin-bottom:8px}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.burst i{position:absolute;left:50%;top:70%;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffbf1f 55%,#c98a00);animation:fly 1.5s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.bld{cursor:pointer;transition:transform .2s}
+.bld:hover,.bld:focus-visible{transform:translateY(-6px)}
+.bld:focus-visible{outline:none}
+.sb{fill:var(--bg);stroke:var(--ink);stroke-width:2}.sn{font:700 15px var(--f);fill:var(--ink)}.ss{font:700 15px var(--f);fill:var(--goldink)}
+.w1{fill:var(--w1)}.w2{fill:var(--w2)}.w3{fill:var(--w3)}.win{fill:var(--win)}.rock{fill:var(--rock)}
+.cloud{animation:drift 70s linear infinite}
+@keyframes drift{from{transform:translateX(-260px)}to{transform:translateX(1300px)}}
+.car{animation:drive 16s linear infinite}
+@keyframes drive{from{transform:translateX(-140px)}to{transform:translateX(1340px)}}
+.spin{animation:spin 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
+.drop{animation:drop 1.8s linear infinite}
+@keyframes drop{from{transform:translateY(0);opacity:1}to{transform:translateY(70px);opacity:0}}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+.steam{animation:steam 2.6s ease-in-out infinite}
+@keyframes steam{from{transform:translateY(0);opacity:.9}to{transform:translateY(-16px);opacity:0}}
+.moon,.star{display:none}
+:root[data-theme=dark] .sun{display:none}:root[data-theme=dark] .moon,:root[data-theme=dark] .star{display:inline}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{display:none}:root:not([data-theme=light]) .moon,:root:not([data-theme=light]) .star{display:inline}}
+@media(prefers-reduced-motion:reduce){.cloud,.car,.spin,.drop,.blink,.steam{animation:none}.bld,.stack span{transition:none}}
+</style>
+</head>
+<body>
+<header id="top"><div class="hero"><h1>Money Town</h1></div></header>
+<div id="townwrap"></div>
+<main id="app"><p>Opening the town…</p></main>
+<script>
+{
+/*LOGIC-START*/
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hashStr=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const money=(v,d=0)=>(v<-.005?'−':'')+'$'+(d?Math.abs(v).toFixed(d):String(Math.round(Math.abs(v)))).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const about=v=>{const k=v>=10000?1000:100;return'about '+money(Math.round(v/k)*k)};
+const starsBy=(x,a,b,c)=>x>=a?3:x>=b?2:x>=c?1:0;
+
+/* ---------- Compound Garden ---------- */
+const ACCTS=[['Mattress',0],['Savings account',.04],['Index fund',.07]];
+function grow(o){const{P=0,m=0,r,a0,a1}=o,start=o.start??a0,stop=o.stop??a1,out=[];let b=P,c=P;for(let a=a0;;a++){out.push({a,b,c});if(a>=a1)break;for(let k=0;k<12;k++){const add=a>=start&&a<stop?m:0;b=b*(1+r/12)+add;c+=add}}return out}
+const dbl=r=>Math.log(2)/Math.log(1+r);
+const raceSeries=L=>[grow({...L.A,r:L.r,a0:L.a0,a1:L.a1}),grow({...L.B,r:L.r,a0:L.a0,a1:L.a1})];
+const raceAns=L=>{const[a,b]=raceSeries(L).map(s=>s.at(-1).b);return Math.abs(a-b)/Math.max(a,b)<.05?2:a>b?0:1};
+const GD=[
+ {t:'First seed',type:'goal',brief:'Grow $15,000 by age 35. You start at 25 with nothing saved and can put in up to $100 a month.',a0:25,a1:35,goal:15000,mmax:100,m0:50,ac0:1,tip:'Where money grows matters as much as how much you put in. Broad stock index funds have averaged roughly 7% a year after inflation over long periods, with bad years along the way.'},
+ {t:'The early bird',type:'race',brief:'Ava invests $200 a month from 25 to 35, then stops for good. Ben starts at 35 and invests $200 a month until 65. Both earn 7% a year.',q:'Who has more money at 65?',A:{n:'Ava',m:200,start:25,stop:35},B:{n:'Ben',m:200,start:35,stop:65},r:.07,a0:25,a1:65,axis:'Age',tip:'Ava put in $24,000 and Ben $72,000, yet Ava finishes ahead. Money invested early gets more years of compounding.'},
+ {t:'Rule of 72',type:'r72',brief:'Divide 72 by the yearly return to estimate how many years money takes to double. Guess each one, then watch it grow.',rates:[.06,.09,.03,.12],tip:'72 ÷ rate is a quick mental check: 6% doubles money in about 12 years, 12% in about 6.'},
+ {t:'Inflation weeds',type:'pick',brief:'$10,000 sits in a jar for 20 years while prices rise 3% a year.',q:'In today’s money, what will that $10,000 buy in 20 years?',axis:'Year',labs:['In the jar','What it buys'],ser:()=>[Array.from({length:21},(_,y)=>({a:y,b:10000,c:10000})),Array.from({length:21},(_,y)=>({a:y,b:10000/1.03**y,c:10000}))],opts:()=>[10000/1.03**20,10000,8000,4000],fmt:v=>money(Math.round(v/100)*100),tip:'Cash loses buying power every year prices rise. Money for the long term needs to earn more than inflation.'},
+ {t:'Fee fungus',type:'pick',brief:'Two funds both earn 7% a year before fees. One charges 0.05% a year, the other 1%. You invest $300 a month into each for 30 years.',q:'How much more does the cheap fund end with?',axis:'Year',labs:['0.05% fee','1% fee'],ser:()=>[grow({m:300,r:.0695,a0:0,a1:30}),grow({m:300,r:.06,a0:0,a1:30})],opts:()=>{const[a,b]=GD[4].ser().map(s=>s.at(-1).b),d=a-b;return[d,d/10,d*2,1000]},fmt:about,tip:'A 1% fee sounds small, but it is charged on your whole balance every year, so it compounds against you.'},
+];
+
+/* ---------- Corner Café ---------- */
+const CUP=1.2,TOP=6.6,WK=650;
+const crowd=d=>{const N=Math.round(120*d.w),r=rng(d.seed);return shuffle(Array.from({length:N},(_,i)=>TOP*(i+.5)/N),r)};
+function cafeRun(d,p,q,F){const v=crowd(d);let s=q,sold=0,pricey=0,out=0;const acts=v.map(w=>{if(w>=p&&s>0){s--;sold++;return'buy'}if(w<p){pricey++;return'pricey'}out++;return'out'});const rev=p*sold;return{acts,sold,pricey,out,rev,cups:CUP*q,F,profit:rev-CUP*q-F,waste:q-sold,N:v.length}}
+function cafeBest(d,F){let b=null;for(let p=1;p<=8;p+=.25){const q=crowd(d).filter(w=>w>=p).length,r=cafeRun(d,p,q,F);if(!b||r.profit>b.profit)b={...r,p,q}}return b}
+const CF=[
+ {t:'Open the doors',brief:'Each cup costs you $1.20, and cups left at closing go in the bin. Rent is $60 a day. About 120 people walk past; each will pay at most somewhere between $0 and $6.60. Don’t lose money today.',days:[{w:1,seed:11,n:'Normal day'}],F:60,goal:0,p0:2,q0:100,tip:'Profit = price × cups sold − every cup you bought − rent. Below the break-even point, each day loses money.'},
+ {t:'The sweet spot',brief:'Now make as much profit as you can. A higher price earns more per cup, but fewer people buy.',days:[{w:1,seed:12,n:'Normal day'}],F:60,rel:.9,p0:2.5,q0:80,tip:'The best price is neither the one that sells the most cups nor the one with the fattest margin, but the balance in between.'},
+ {t:'Rainy Tuesday',brief:'Rain keeps 40% of people at home. Plan for a smaller crowd.',days:[{w:.6,seed:13,n:'Rainy day'}],F:60,rel:.8,p0:3.75,q0:60,tip:'When demand drops, cut stock first. Unsold perishable stock is pure loss.'},
+ {t:'Rent goes up',brief:'Your landlord raises the rent from $60 to $100 a day. Should your price change?',days:[{w:1,seed:14,n:'Normal day'}],F:100,rel:.8,p0:5,q0:40,tip:'Fixed costs don’t change the best price, because you pay them whatever you sell. They decide whether the business is worth keeping open.'},
+ {t:'Festival week',brief:'Five days, each with its own forecast. Set the price and the cups every morning.',days:[{w:1,seed:21,n:'Monday, normal'},{w:.6,seed:22,n:'Tuesday, rain'},{w:1.5,seed:23,n:'Wednesday, sunny'},{w:1.8,seed:24,n:'Thursday, street festival'},{w:.8,seed:25,n:'Friday, cloudy'}],F:60,rel:.85,p0:3,q0:60,tip:'Matching stock to expected demand every day is how real shops protect their margins.'},
+];
+
+/* ---------- Market Coaster ---------- */
+const AS=[{n:'Cash',d:'2% a year, never drops',c:'#9aa3b5'},{n:'Bonds',d:'About 4% a year, small dips',c:'#4c8dff'},{n:'Index fund',d:'About 8% a year, bumpy; hundreds of companies',c:'#3fae5a'},{n:'One company',d:'About 8%, very bumpy, can go bust',c:'#ff9f1c'},{n:'HypeCoin',d:'Wild swings, no earnings behind it',c:'#ff5d5d'}];
+function yearRets(r){const zm=gauss(r),zb=gauss(r),zi=gauss(r),zc=gauss(r),bust=r()<.03,ix=Math.max(-.6,.08+.17*zm);return[.02,.04+.06*zb,ix,bust?-.9:Math.max(-.9,.08+.17*zm+.33*zi),Math.exp(-.45+.95*zc)-1]}
+function mkt(w,seed){const r=rng(seed*7919+13);let v=10000;const path=[v],port=[];for(let y=0;y<20;y++){const R=yearRets(r),g=sum(w.map((x,i)=>x*R[i]));v*=1+g;path.push(v);port.push(g)}return{path,port}}
+function mktStats(w,n=400){const a=[];for(let s=1;s<=n;s++)a.push({s,f:mkt(w,s).path[20]});a.sort((x,y)=>x.f-y.f);return{a,p10:a[n/10].f,p50:a[n/2].f,mid:a[n/2].s}}
+const mktPass=(g,st)=>(!g.p50||st.p50>=g.p50)&&(!g.p10||st.p10>=g.p10);
+const SCRIPT={ix:[.11,.07,.16,-.04,.21,.09,.12,.06,-.38,.27,.19,.08,-.06,.24,.13,.10,.15,-.09,.18,.11],bd:[.04,.05,.03,.04,.02,.05,.04,.03,.06,.03,.04,.04,.05,.03,.04,.04,.03,.05,.04,.04],crash:8};
+function scripted(ch){let v=10000;const path=[v];for(let y=0;y<20;y++){if(y===SCRIPT.crash+1&&ch==='add')v+=2000;v*=1+(ch==='sell'&&y>SCRIPT.crash?.02:.8*SCRIPT.ix[y]+.2*SCRIPT.bd[y]);path.push(v)}return path}
+const MK=[
+ {t:'Beat the mattress',brief:'You have $10,000 and 20 years. Spread it across five places, 10% per chip, then ride. A typical outcome must reach $25,000.',goal:{p50:25000},w0:[10,0,0,0,0],tip:'Cash feels safe but barely grows. Over 20 years, assets that grow faster usually win, bumps included.'},
+ {t:'Sleep at night',brief:'Same goal, but even with bad luck (the worst 1 in 10 outcomes) you want at least $15,000.',goal:{p50:25000,p10:15000},w0:[0,0,0,10,0],tip:'Mixing steady bonds with a broad index fund keeps most of the growth and softens the worst cases. One company can go to zero; an index can’t.'},
+ {t:'Hold your nerve',brief:'Your $10,000 is 80% index fund and 20% bonds. Something scary is coming. Finish with at least $35,000.',script:1,goal:{fin:35000},tip:'Crashes are normal. Selling after a fall locks in the loss and misses the recovery. Staying invested, or adding money when prices are low, has historically paid off.'},
+ {t:'Hype check',brief:'HypeCoin went up 412% last year and everyone is talking about it. Reach a typical $27,000 while keeping the bad-luck case above $16,000.',goal:{p50:27000,p10:16000},w0:[0,0,0,0,10],tip:'Last year’s winner says little about next year. Assets with no earnings behind them can swing wildly, so keep any bet small or skip it.'},
+];
+
+/* ---------- Budget Rain ---------- */
+const BL={need:'Need',want:'Want',save:'Save'};
+const BR=[
+ {t:'Sort the paycheck',type:'catch',T:7,brief:'Bills fall from your paycheck. Tap the right jar before each one lands: Need, Want or Save.',items:[['Rent',1200,'need'],['Groceries',350,'need'],['Electric bill',90,'need'],['Concert tickets',120,'want'],['Streaming service',15,'want'],['Emergency fund',200,'save'],['Bus pass',60,'need'],['New sneakers',110,'want'],['Retirement fund',250,'save'],['Restaurant dinner',70,'want']],tip:'Needs keep you housed, fed, insured and able to work. Wants make life nicer. Save is paying your future self first.'},
+ {t:'Payday rush',type:'catch',T:5,brief:'More bills, falling faster.',items:[['Car insurance',130,'need'],['Phone bill',45,'need'],['Video game',60,'want'],['Index fund',150,'save'],['Water bill',40,'need'],['Weekend trip',300,'want'],['Health insurance',210,'need'],['Vacation fund',100,'save'],['Takeout',80,'want'],['Medicine',25,'need'],['Gym membership',50,'want'],['House deposit fund',200,'save']],tip:'A quick sort like this, done every payday, is most of what budgeting is.'},
+ {t:'Tricky ones',type:'catch',T:6,brief:'Some of these are less obvious. Read the label carefully.',items:[['Minimum loan payment',150,'need','skipping it brings fees and hurts your credit.'],['Extra loan payment',100,'save','paying debt early saves you the interest, so it works like saving.'],['Newest phone upgrade',80,'want','your old phone still works.'],['Basic phone plan',30,'need','you need a phone for work and safety.'],['Premium sports channel',45,'want','entertainment is a want.'],['Work boots',90,'need','you need them to do your job.'],['Daily café latte',95,'want','a treat, however routine.'],['Renter’s insurance',15,'need','it protects everything you own.'],['Workplace retirement plan',250,'save','money for future you.'],['Holiday gifts',120,'want','generous, but optional.'],['Childcare',600,'need','lets you go to work.'],['Car repair fund',60,'save','setting money aside before the bill arrives is saving.']],tip:'Paying extra on debt counts as saving. A routine habit is still a want.'},
+ {t:'Fix the budget',type:'fix',inc:4000,brief:'Take-home pay is $4,000 a month. Get needs to 50% or less, wants to 30% or less, and save at least 20%. Housing and transport are the big levers.',needs:[{n:'Rent',o:[['Studio alone',1800],['Shared flat',1150]]},{n:'Getting to work',o:[['Car loan and gas',450],['Bus pass',80]]},{n:'Groceries',a:350},{n:'Utilities',a:130},{n:'Insurance',a:120},{n:'Phone',a:60},{n:'Loan minimums',a:100}],wants:[['Dining out',400],['Subscriptions',90],['Shopping',350],['Gym',90],['Hobbies',220]],save0:200,tip:'The 50/30/20 rule is a starting point. The biggest wins usually come from housing and transport, not from skipping coffee.'},
+ {t:'Cut the extras',brief:'Take-home pay is $3,000. Needs already fit. Trim the wants until you can save at least 20%; save 30% for three stars.',type:'fix',inc:3000,needs:[{n:'Rent',a:900},{n:'Groceries',a:280},{n:'Utilities',a:110},{n:'Transport',a:90},{n:'Insurance',a:70}],wants:[['Dining out',280],['Streaming bundle',65],['Shopping',300],['Gym',55],['Rideshares',180],['Concerts',140],['Delivery fees',180]],save0:100,tip:'Small subscriptions and fees add up. Cutting a few wants you barely notice can fund a real savings habit.'},
+];
+function budgetCalc(L,S){const need=sum(L.needs.map((x,i)=>x.o?x.o[S.need[i]][1]:x.a)),want=sum(L.wants.map((x,i)=>S.want[i]?x[1]:0)),save=S.save,tot=need+want+save,ok=need<=L.inc*.5&&want<=L.inc*.3&&save>=L.inc*.2&&tot<=L.inc;return{need,want,save,tot,ok,n:ok?starsBy(save/L.inc,.3,.25,.2):0}}
+
+/* ---------- Debt Monsters ---------- */
+function debt(ds,pay,order,cap=120){const b=ds.map(d=>d.bal);let int=0,m=0;const hist=[b.slice()],ints=[0];
+ while(b.some(x=>x>.005)&&m<cap){m++;let left=pay;
+  b.forEach((x,i)=>{if(x>.005){const it=x*ds[i].apr/12;b[i]+=it;int+=it}});
+  b.forEach((x,i)=>{if(x>.005){const p=Math.min(x,ds[i].min,left);b[i]-=p;left-=p}});
+  for(const i of order){if(left<=0)break;if(b[i]>.005){const p=Math.min(b[i],left);b[i]-=p;left-=p}}
+  hist.push(b.map(x=>Math.max(0,x)));ints.push(int)}
+ return{m,int,hist,ints,done:!b.some(x=>x>.005)}}
+const DM=[
+ {t:'The minimum trap',brief:'A $2,000 credit card at 24% a year. The minimum payment is $40 a month. Choose a monthly payment that defeats it within 2 years.',ds:[{n:'Credit card',bal:2000,apr:.24,min:40}],pay:[40,250,40],within:24,tip:'At 24% a year, the $40 minimum only covers the interest, so the balance never shrinks. Every dollar above the minimum attacks the debt itself.'},
+ {t:'Two monsters',brief:'You can pay $400 a month in total. Each monster gets its minimum first. Tap the monsters in the order your extra money should attack them.',ds:[{n:'Credit card',bal:1500,apr:.26,min:45},{n:'Car loan',bal:4000,apr:.06,min:120}],pay:[400],order0:[1,0],maxInt:400,best:304,tip:'Sending extra money to the highest interest rate first, the avalanche method, costs the least interest.'},
+ {t:'Avalanche or snowball',brief:'Three debts and $550 a month. The snowball pays off the smallest balance first for a quick win; the avalanche pays the highest rate first. Choose your order.',ds:[{n:'Store card',bal:600,apr:.15,min:25},{n:'Credit card',bal:3000,apr:.27,min:90},{n:'Personal loan',bal:5000,apr:.09,min:150}],pay:[550],order0:[2,0,1],maxInt:920,best:865,tip:'The avalanche (highest rate first) always costs the least. The snowball costs a bit more but gives early wins that keep some people motivated. Either beats paying minimums.'},
+];
+
+/* ---------- Deal or Scam ---------- */
+const SC=[
+ {t:'Spot the scam',l:'Scam',r:'Legit',brief:'Swipe each message right if it’s legit, left if it’s a scam. On a laptop, use the buttons.',cards:[['A text says your bank account is locked. Tap the link and enter your PIN to unlock it.',false,'banks never ask for your PIN by text or link. Call the number on your card.'],['Your bank’s app shows a notification for the $42 grocery purchase you just made.',true,'a real-time alert for something you did is normal.'],['A caller says you owe back taxes and must pay today with gift cards or be arrested.',false,'tax offices don’t take gift cards or threaten arrest by phone.'],['You “won” a car in a contest you never entered. Pay a $300 shipping fee to claim it.',false,'real prizes don’t charge you to receive them.'],['An online seller asks you to pay through the marketplace’s own checkout, with buyer protection.',true,'staying inside the platform’s checkout keeps your protection.'],['A new friend from a dating app has a “can’t-lose” trading platform and wants you to deposit money.',false,'romance plus investing is a classic scam pattern.'],['A job offer mails you a check. You deposit it and wire part of it back for “equipment”.',false,'the check bounces days later, and the money you wired is gone.'],['Your card company calls about a strange charge and tells you to hang up and call the number on your card.',true,'being told to call back on a number you trust is a good sign.'],['An investment promises a guaranteed 20% a month with no risk.',false,'guaranteed high returns with no risk don’t exist.']],tip:'Pressure, secrecy, unusual payment methods and guaranteed returns are the red flags. When in doubt, contact the company yourself on a number you trust.'},
+ {t:'Good deal or bad deal?',l:'Bad deal',r:'Good deal',brief:'Swipe right for a good deal, left for a bad one.',cards:[['Your employer matches your retirement contributions up to 5% of your salary.',true,'that match is an instant 100% return on the money you put in.'],['A payday loan: $500 now, repay $575 in two weeks.',false,'that is roughly 390% a year in interest.'],['An index fund with a 0.03% yearly fee.',true,'very low fees leave more of the growth to you.'],['Rent-to-own TV: $25 a week for 2 years, for a TV that costs $500.',false,'you would pay $2,600 for a $500 TV.'],['A government-insured savings account paying 4% a year.',true,'safe, and it beats most checking accounts.'],['A $30 extended warranty on a $40 toaster.',false,'you would pay most of the toaster’s price to insure it.'],['Buy now, pay later for a $1,200 holiday you can’t afford, with late fees if you miss a payment.',false,'splitting a cost you can’t afford doesn’t make it affordable.'],['Refinancing a 7% loan to 4.5% for a $150 fee, same length.',true,'the lower rate saves far more than the fee.'],['A fund with a 5.75% sales charge up front and a 1.2% yearly fee.',false,'cheaper funds that do the same job are easy to find.']],tip:'Compare the total cost, not the weekly payment. Fees and interest rates decide most deals.'},
+ {t:'True or false',l:'False',r:'True',brief:'Swipe right if the statement is true, left if it’s false.',cards:[['Inflation makes cash lose buying power over time.',true,'when prices rise, the same dollars buy less.'],['If an investment went up 50% last year, it will probably do it again.',false,'past returns don’t predict future ones.'],['Paying only the minimum on a credit card is the cheapest way to clear it.',false,'it’s the most expensive way: interest keeps piling up.'],['Spreading money across many companies lowers risk.',true,'one company’s collapse hurts far less.'],['After a 50% loss, you need a 100% gain to get back to even.',true,'$100 falls to $50, and $50 has to double to return to $100.'],['Using more of your credit limit improves your credit score.',false,'high use of your limit usually lowers your score.'],['An emergency fund of 3 to 6 months of expenses helps you avoid debt when surprises hit.',true,'it pays for surprises without a credit card.'],['Gross pay is the amount that lands in your bank account.',false,'that is net pay, after tax and deductions.'],['Revenue minus all costs is profit.',true,'that is the definition of profit.'],['A company that pays dividends can’t lose value.',false,'its share price can still fall.']],tip:'Most money mistakes come from a few myths. Knowing these protects you more than any single investment pick.'},
+];
+
+const GAMES=[
+ {id:'gd',name:'Compound Garden',topic:'Saving and compound interest',L:GD,blurb:'Plant money and watch it grow over years. See how time, rate, inflation and fees change the harvest.'},
+ {id:'cf',name:'Corner Café',topic:'Running a business',L:CF,blurb:'Set the price, buy the cups and open the doors. Customers decide whether your plan made a profit.'},
+ {id:'mk',name:'Market Coaster',topic:'Investing and risk',L:MK,blurb:'Split $10,000 across five investments and ride 20 years of markets, crashes included.'},
+ {id:'br',name:'Budget Rain',topic:'Budgeting',L:BR,blurb:'Catch falling bills in the right jar, then fix budgets that don’t add up.'},
+ {id:'dm',name:'Debt Monsters',topic:'Debt and interest',L:DM,blurb:'Interest feeds the monsters every month. Your payments shrink them.'},
+ {id:'sc',name:'Deal or Scam',topic:'Money smarts',L:SC,blurb:'Swipe offers and claims left or right before they cost you.'},
+];
+/*LOGIC-END*/
+
+const $=s=>document.querySelector(s),app=$('#app'),hd=$('#top'),tw=$('#townwrap');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='money-town-v1';
+let S={st:{}};try{S={st:{},...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let V={v:'hub'},timers=[];const rafs=new Set();
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const stopAll=()=>{timers.forEach(clearTimeout);timers=[];rafs.forEach(cancelAnimationFrame);rafs.clear()};
+const ease=t=>1-(1-t)**3;
+const tween=(ms,step,done)=>{if(reduced||ms<=0){step(1);if(done)done();return}let t0=null,id;const tick=now=>{rafs.delete(id);if(t0==null)t0=now;const t=Math.min(1,(now-t0)/ms);step(t);if(t<1){id=requestAnimationFrame(tick);rafs.add(id)}else if(done)done()};id=requestAnimationFrame(tick);rafs.add(id)};
+const countUp=(el,to,fmt,ms=900)=>tween(ms,t=>{el.textContent=fmt(to*ease(t))});
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const total=()=>sum(Object.values(S.st));
+const MAX=sum(GAMES.map(g=>g.L.length*3));
+const RANKS=[[0,'Piggy bank'],[8,'Saver'],[20,'Budget boss'],[35,'Investor'],[50,'Business owner'],[65,'Money master']];
+const rank=()=>RANKS.filter(r=>total()>=r[0]).at(-1)[1];
+const gs=g=>sum(g.L.map((_,i)=>S.st[g.id+i]||0));
+function burst(){if(reduced)return;const b=document.createElement('div');b.className='burst';b.innerHTML=Array.from({length:30},()=>`<i style="--x:${Math.round((Math.random()-.5)*900)}px;--y:${Math.round(-200-Math.random()*500)}px;--r:${Math.round(Math.random()*720)}deg;animation-delay:${Math.round(Math.random()*200)}ms"></i>`).join('');document.body.append(b);setTimeout(()=>b.remove(),1900)}
+
+/* ---------- the town ---------- */
+const sign=(cx,name,n,max)=>`<g transform="translate(${cx} 353)"><rect x="-90" y="-15" width="180" height="30" rx="8" class="sb"/><text x="-80" y="5" class="sn">${name}</text><text x="80" y="5" text-anchor="end" class="ss">★${n}</text></g>`;
+const BLD=[
+ `<path d="M22 332V300M42 332V300M62 332V300M158 332V300M178 332V300M198 332V300M22 308H72M150 308H202M22 324H72M150 324H202" stroke="#b07a42" stroke-width="5"/><rect x="100" y="205" width="22" height="127" rx="5" class="trunk"/><circle cx="72" cy="215" r="42" class="leaf2"/><circle cx="152" cy="212" r="44" class="leaf2"/><circle cx="111" cy="178" r="58" class="leaf"/>${[[90,160],[130,170],[105,200],[70,212],[150,206],[118,140],[84,186]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="9" class="gcoin spin" style="animation-delay:${i*-.7}s"/>`).join('')}<path d="M180 332v-14M180 320c-10-2-12-10-10-14 6 0 10 6 10 12 0-6 4-12 10-12 2 4 0 12-10 14" stroke="#2f8a47" stroke-width="3" fill="#3fae5a"/>`,
+ `<rect x="214" y="140" width="182" height="14" rx="4" fill="#7a4b2a"/><rect x="220" y="152" width="170" height="180" class="w1"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${220+i*24.3} 160h24.3v24a12.15 12.15 0 0 1-24.3 0z" fill="${i%2?'#fff':'#ff5d5d'}"/>`).join('')}<rect x="232" y="214" width="86" height="66" rx="6" class="win"/><path d="M232 247h86M275 214v66" stroke="#7a4b2a" stroke-width="4"/><rect x="334" y="222" width="44" height="110" rx="6" fill="#7a4b2a"/><circle cx="368" cy="280" r="3.5" fill="#ffbf1f"/><rect x="254" y="104" width="102" height="34" rx="8" fill="#2d4a3e"/><text x="305" y="128" text-anchor="middle" style="font:700 19px var(--f);fill:#fff">Café</text><path d="M371 102c-6-8 6-12 0-20M381 102c-6-8 6-12 0-20" stroke="#fff" stroke-width="3" fill="none" class="steam"/><rect x="364" y="102" width="24" height="18" rx="4" fill="#fff"/>`,
+ `<path d="M410 140C430 60 466 58 486 110S540 160 556 86S592 52 598 96" fill="none" stroke="#ff5d5d" stroke-width="6"/><path d="M430 140V96M466 140V70M512 140V128M556 140V90M590 140V66" stroke="#8a8fa8" stroke-width="3"/><g transform="translate(534 132) rotate(-55)"><rect x="-14" y="-16" width="28" height="13" rx="4" fill="#ffbf1f"/><circle cx="-7" cy="-2" r="4" fill="#1d1b2e"/><circle cx="7" cy="-2" r="4" fill="#1d1b2e"/></g><path d="M410 202H590L500 148Z" fill="#e8e4f4" stroke="#8a8fa8" stroke-width="3"/><polyline points="462,190 482,178 498,184 520,166 538,170" fill="none" stroke="#3fae5a" stroke-width="4"/><rect x="410" y="198" width="180" height="10" fill="#c9c4dc"/>${[0,1,2,3,4].map(i=>`<rect x="${426+i*32}" y="208" width="18" height="98" fill="#f4f1fb" stroke="#c9c4dc" stroke-width="2"/>`).join('')}<rect x="414" y="306" width="172" height="12" fill="#c9c4dc"/><rect x="404" y="318" width="192" height="14" fill="#b4aecb"/>`,
+ `<g transform="translate(690 86)"><ellipse cx="0" cy="0" rx="58" ry="24" fill="#fff"/><ellipse cx="-30" cy="-10" rx="28" ry="22" fill="#fff"/><ellipse cx="22" cy="-16" rx="32" ry="26" fill="#fff"/>${[-36,-8,20,44].map((x,i)=>`<circle cx="${x}" cy="30" r="7" class="gcoin drop" style="animation-delay:${i*-.45}s"/>`).join('')}</g><path d="M606 222L695 150L784 222Z" fill="#c0504d"/><rect x="752" y="160" width="18" height="40" fill="#8a3a38"/><rect x="620" y="218" width="150" height="114" class="w2"/><rect x="636" y="238" width="64" height="48" rx="5" class="win"/>${[650,668,686].map((x,i)=>`<rect x="${x-6}" y="${258-i*4}" width="12" height="${22+i*4}" rx="3" fill="${['#4c8dff','#ff9f1c','#3fae5a'][i]}"/>`).join('')}<rect x="718" y="258" width="38" height="74" rx="5" fill="#8a3a38"/><circle cx="748" cy="296" r="3" fill="#ffbf1f"/>`,
+ `<path d="M800 332Q802 214 870 184Q936 160 978 236Q996 290 992 332Z" class="rock"/><path d="M820 260Q850 230 870 240M930 210Q960 226 968 256" stroke="#000" stroke-opacity=".15" stroke-width="5" fill="none"/><path d="M848 332Q850 262 895 256Q940 262 942 332Z" fill="#1d1b2e"/><g class="blink"><circle cx="882" cy="296" r="9" fill="#fff"/><circle cx="908" cy="296" r="9" fill="#fff"/><circle cx="884" cy="298" r="4" fill="#ff5d5d"/><circle cx="910" cy="298" r="4" fill="#ff5d5d"/></g><path d="M876 316l6 7 6-7 6 7 6-7 6 7 6-7" stroke="#fff" stroke-width="3" fill="none"/>`,
+ `<path d="M1000 206H1170L1150 176H1020Z" fill="#4c8dff"/><rect x="1010" y="204" width="150" height="128" class="w3"/><rect x="1030" y="250" width="44" height="64" rx="16" fill="#4c8dff"/><rect x="1038" y="266" width="28" height="5" rx="2" fill="#1d1b2e"/><rect x="1090" y="222" width="58" height="40" rx="4" fill="#fffbe8" stroke="#c98a00" stroke-width="2"/><path d="M1090 224L1119 246L1148 224" stroke="#c98a00" stroke-width="2" fill="none"/><circle cx="1126" cy="286" r="16" fill="none" stroke="#1d1b2e" stroke-width="5"/><path d="M1137 297l14 14" stroke="#1d1b2e" stroke-width="7" stroke-linecap="round"/><text x="1126" y="292" text-anchor="middle" style="font:800 18px var(--f);fill:#ff5d5d">?</text>`,
+];
+const CX=[110,305,500,695,895,1085];
+function town(){tw.innerHTML=`<svg class="town" viewBox="0 0 1200 430" role="group" aria-label="Money Town: tap a building to play"><defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><rect width="1200" height="430" fill="url(#tsky)"/>
+${[[120,40],[380,70],[640,30],[930,56],[260,110],[800,120]].map(([x,y])=>`<circle class="star" cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}
+<g class="sun"><circle cx="1108" cy="64" r="36" class="gcoin spin"/><text x="1108" y="76" text-anchor="middle" style="font:800 32px var(--f);fill:#c98a00">$</text></g><g class="moon"><circle cx="1108" cy="64" r="30" fill="#f4f1d0"/><circle cx="1122" cy="56" r="26" style="fill:var(--sky1)"/></g>
+${[0,1,2].map(k=>`<g class="cloud" style="animation-delay:${-k*23}s"><g transform="translate(0 ${48+k*34})" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="46" ry="16"/><ellipse cx="-20" cy="-8" rx="22" ry="16"/><ellipse cx="18" cy="-12" rx="26" ry="18"/></g></g>`).join('')}
+<path d="M0 290Q150 226 300 272T600 262T900 252T1200 274V332H0Z" class="hill"/><rect y="332" width="1200" height="98" class="grass"/><rect y="374" width="1200" height="44" class="road"/><path d="M0 396H1200" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" opacity=".7"/>
+${GAMES.map((g,i)=>`<g class="bld" data-a="game" data-g="${i}" role="button" tabindex="0" aria-label="${g.name}, ${gs(g)} of ${g.L.length*3} stars">${BLD[i]}${sign(CX[i],g.name,gs(g),g.L.length*3)}</g>`).join('')}
+<g class="car"><g transform="translate(0 378)"><rect x="0" y="8" width="74" height="20" rx="7" fill="#ffbf1f"/><path d="M14 8L26-8H50L62 8Z" fill="#ffbf1f"/><rect x="29" y="-4" width="18" height="11" rx="2" fill="#d8efff"/><circle cx="17" cy="29" r="7" fill="#1d1b2e"/><circle cx="57" cy="29" r="7" fill="#1d1b2e"/><text x="37" y="23" text-anchor="middle" style="font:800 12px var(--f);fill:#1d1b2e">$</text></g></g></svg>`}
+
+function hdr(){const t=total();
+ hd.innerHTML=V.v==='hub'
+  ?`<div class=hero><div><h1>Money Town</h1><p>Six games about saving, investing, budgeting, debt and running a business. Tap a building to start.</p></div><div class=me><b>★ ${t}</b><span>of ${MAX} stars</span><span class=rk>${rank()}</span></div></div>`
+  :`<div class=mini><button data-a=hub>◀ Town</button><span>${esc(GAMES[V.g].name)}</span><span class=tot>★ ${t} · ${rank()}</span></div>`}
+function hub(){town();const note=navigator.serviceWorker&&navigator.serviceWorker.controller?'Saved on this device: plays with no internet. Progress stays on this device.':'To install on iPad: open in Safari, tap Share, then Add to Home Screen. After the first visit it runs with no internet.';
+ app.innerHTML=`<div class=cards>${GAMES.map((g,i)=>`<button class=gcard data-a=game data-g=${i}><b>${g.name}</b><small>${g.topic}</small><span>${g.blurb}</span><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span></button>`).join('')}</div><p class=foot>${note}</p>`}
+function levels(){const g=GAMES[V.g];
+ app.innerHTML=`<div class=bar><h2>${g.name}</h2><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span></div><p class=brief>${g.blurb}</p><div class=lvls>${g.L.map((l,i)=>{const s=S.st[g.id+i]||0,open=!i||S.st[g.id+(i-1)]>0||s>0;return`<button class=lv data-a=play data-i=${i} ${open?'':'disabled'}><small>Level ${i+1}</small><b>${l.t}</b><span class=gold>${open?stars(s):'Locked'}</span></button>`}).join('')}</div>`}
+function play(){const g=GAMES[V.g],L=g.L[V.i];
+ app.innerHTML=`<div class=bar><button data-a=game>◀ Levels</button><h2>${V.i+1}. ${L.t}</h2><span class=gold id=best>${stars(S.st[g.id+V.i]||0)}</span></div><p class=brief>${L.brief}</p><div id=stage></div><div id=res></div>`;
+ PLAY[g.id](L,$('#stage'))}
+function finish(n,msg){const g=GAMES[V.g],L=g.L[V.i],k=g.id+V.i;
+ if(n>(S.st[k]||0)){S.st[k]=n;save()}
+ if(n)burst();hdr();$('#best').textContent=stars(S.st[k]||0);
+ const next=V.i+1<g.L.length;
+ $('#res').innerHTML=`<div class="res${n?' win':''}"><div class=big>${n?stars(n):'Not yet'}</div>${msg?`<p>${msg}</p>`:''}${n?`<p><b>Takeaway:</b> ${L.tip}</p>`:''}<div class=row><button data-a=retry>Play again</button>${n&&next?'<button class=pri data-a=next>Next level</button>':''}${n&&!next?'<button class=pri data-a=hub>Back to town</button>':''}</div></div>`;
+ $('#res').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'})}
+function render(){hdr();if(V.v==='hub')hub();else{tw.innerHTML='';V.v==='game'?levels():play()}}
+function go(v){stopAll();V=v;render();scrollTo(0,0)}
+const PLAY={};
+
+/* ---------- 1. Compound Garden ---------- */
+const SKY=`<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><rect width="760" height="360" fill="url(#gsky)"/><rect y="262" width="760" height="98" class="grass"/>`;
+const treeG=(x,base,v,vmax,lab,sub)=>{const s=Math.sqrt(Math.max(0,v)/vmax),th=22+96*s,tw2=6+12*s,R=12+70*s,cy=base-th-R*.5,k=Math.min(18,Math.round(18*Math.max(0,v)/vmax));
+ let g=`<rect x="${x-tw2/2}" y="${base-th}" width="${tw2}" height="${th}" rx="3" class="trunk"/><circle cx="${x-R*.56}" cy="${cy+R*.28}" r="${R*.64}" class="leaf2"/><circle cx="${x+R*.56}" cy="${cy+R*.24}" r="${R*.68}" class="leaf2"/><circle cx="${x}" cy="${cy}" r="${R}" class="leaf"/>`;
+ for(let i=0;i<k;i++){const a=i*2.4,d=R*.78*Math.sqrt((i+.5)/18);g+=`<circle cx="${(x+Math.cos(a)*d).toFixed(1)}" cy="${(cy+Math.sin(a)*d).toFixed(1)}" r="${(3+5*s).toFixed(1)}" class="gcoin"/>`}
+ return g+`<text x="${x}" y="${base+31}" text-anchor="middle" class="tv">${money(v)}</text>${lab?`<text x="${x}" y="${base+56}" text-anchor="middle" class="tl">${esc(lab)}</text>`:''}${sub?`<text x="${x}" y="${base+(lab?81:58)}" text-anchor="middle" class="ts">${sub}</text>`:''}`};
+const lerp=(s,x)=>{const n=s.length-1,i=Math.min(n,Math.floor(x)),j=Math.min(n,i+1),f=Math.min(1,x-i);return{a:s[i].a+(s[j].a-s[i].a)*f,b:s[i].b+(s[j].b-s[i].b)*f,c:s[i].c+(s[j].c-s[i].c)*f}};
+PLAY.gd=(L,st)=>L.type==='goal'?gdGoal(L,st):L.type==='r72'?gdR72(L,st):gdPick(L,st);
+function gdGoal(L,st){let ac=L.ac0,m=L.m0,tries=0,busy=false;
+ st.innerHTML=`<div class=two><div class=panel><svg id=gs class=scene viewBox="0 0 760 360" role=img aria-label="A money tree growing over the years"></svg></div><div class=panel>
+<h3>Where the money grows</h3><div class=seg>${ACCTS.map((a,i)=>`<button data-k=ac data-i=${i} aria-pressed=${i===ac}>${a[0]}<small>${a[1]?Math.round(a[1]*100)+'% a year':'0%'}</small></button>`).join('')}</div>
+<label class=sl for=gm><span>Monthly deposit: <b id=gmv></b></span><input type=range id=gm min=0 max=${L.mmax} step=5 value=${m}></label>
+<p class=small id=gin></p><div class=row><button class=pri data-k=go>Grow it</button></div><p class=msg id=gmsg></p></div></div>`;
+ const show=(v,a,c)=>{$('#gs').innerHTML=SKY+`<text x="24" y="44" class="age">Age ${Math.floor(a)}</text><g transform="translate(456 16)"><rect width="284" height="36" rx="18" class="pbar"/><rect width="${Math.min(284,284*v/L.goal).toFixed(1)}" height="36" rx="18" class="pfill"/><text x="142" y="25" text-anchor="middle" class="ptx">${money(v)} of ${money(L.goal)}</text></g>`+treeG(380,262,v,L.goal*1.3,'',`You put in ${money(c)}`)};
+ const info=()=>{$('#gmv').textContent=money(m);$('#gin').textContent=`That’s ${money(m*12*(L.a1-L.a0))} of your own money over ${L.a1-L.a0} years.`};
+ st.oninput=e=>{if(e.target.id==='gm'){m=+e.target.value;info()}};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;
+  if(b.dataset.k==='ac'){ac=+b.dataset.i;st.querySelectorAll('[data-k=ac]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  if(b.dataset.k==='go'){busy=true;tries++;const s=grow({m,r:ACCTS[ac][1],a0:L.a0,a1:L.a1}),n=s.length-1,msg=$('#gmsg');msg.textContent='';msg.className='msg';
+   tween(2800,t=>{const p=lerp(s,ease(t)*n);show(p.b,p.a,p.c)},()=>{busy=false;const f=s[n];
+    if(f.b>=L.goal){msg.textContent='Harvest time!';msg.className='msg ok';finish(tries===1?3:tries===2?2:1,`You reached ${money(f.b)}: ${money(f.c)} of deposits plus ${money(f.b-f.c)} of growth.`)}
+    else{msg.textContent=`You reached ${money(f.b)}, short of ${money(L.goal)}.${ac<2?' Look at where the money grows, not just how much you add.':''}`;msg.className='msg no'}})}};
+ info();show(0,L.a0,0)}
+function gdPick(L,st){const race=L.type==='race',ser=race?raceSeries(L):L.ser(),labs=race?[L.A.n,L.B.n]:L.labs,n=ser[0].length-1,vmax=Math.max(...ser.flat().map(p=>p.b))*1.05;
+ let opts,ans;if(race){opts=[L.A.n,L.B.n,'About the same'];ans=raceAns(L)}else{const raw=L.opts().map(L.fmt);opts=shuffle(raw,rng(hashStr(L.t)));ans=opts.indexOf(raw[0])}
+ let tries=0,bad=new Set(),done=false,busy=false;
+ const show=x=>{const a=lerp(ser[0],x),b=lerp(ser[1],x);$('#gs').innerHTML=SKY+`<text x="24" y="44" class="age">${L.axis} ${Math.floor(a.a)}</text>`+treeG(220,262,a.b,vmax,labs[0],race?`put in ${money(a.c)}`:'')+treeG(540,262,b.b,vmax,labs[1],race?`put in ${money(b.c)}`:'')};
+ const draw=()=>{$('#gq').innerHTML=opts.map((o,i)=>`<button class="opt${bad.has(i)?' no':''}${done&&i===ans?' ok':''}" data-k=pick data-i=${i} ${done||bad.has(i)||busy?'disabled':''}>${esc(o)}</button>`).join('')};
+ st.innerHTML=`<div class=two><div class=panel><svg id=gs class=scene viewBox="0 0 760 360" role=img aria-label="Two money trees growing side by side"></svg></div><div class=panel><p><b>${L.q}</b></p><div class=opts id=gq></div><p class=msg id=gmsg>Pick an answer, then watch both trees grow.</p></div></div>`;
+ st.onclick=e=>{const b=e.target.closest('[data-k=pick]');if(!b||busy||done)return;const i=+b.dataset.i;tries++;busy=true;draw();$('#gmsg').textContent='Growing…';$('#gmsg').className='msg';
+  tween(3200,t=>show(ease(t)*n),()=>{busy=false;const f=ser.map(s=>s[n].b);
+   if(i===ans){done=true;draw();$('#gmsg').textContent='Right!';$('#gmsg').className='msg ok';finish(tries===1?3:1,`${labs[0]}: ${money(f[0])}. ${labs[1]}: ${money(f[1])}.`)}
+   else{bad.add(i);draw();$('#gmsg').textContent='Not quite. Look at the two trees and try again.';$('#gmsg').className='msg no'}})};
+ draw();show(0)}
+function gdR72(L,st){let j=0,g=15,pts=[],shown=false,busy=false;const R=L.rates;
+ const show=(y,r)=>{const v=1000*(1+r)**y;$('#gs').innerHTML=SKY+`<text x="24" y="44" class="age">Year ${y.toFixed(1)}</text><g transform="translate(456 16)"><rect width="284" height="36" rx="18" class="pbar"/><rect width="${Math.min(284,284*(v-1000)/1000).toFixed(1)}" height="36" rx="18" class="pfill"/><text x="142" y="25" text-anchor="middle" class="ptx">${money(v)} of $2,000</text></g>`+treeG(380,262,v,2600,'',`growing ${Math.round(r*100)}% a year`)};
+ const draw=()=>{const r=R[j];st.innerHTML=`<div class=two><div class=panel><svg id=gs class=scene viewBox="0 0 760 360" role=img aria-label="$1,000 growing toward $2,000"></svg></div><div class=panel><p><b>Round ${j+1} of ${R.length}.</b> $1,000 earns ${Math.round(r*100)}% a year. How many years until it doubles?</p>
+<label class=sl for=gy><span>Your guess: <b id=gyv>${g}</b> years</span><input type=range id=gy min=1 max=30 step=.5 value=${g} ${shown?'disabled':''}></label>
+<div class=row>${shown?`<button class=pri data-k=nx>${j+1<R.length?'Next rate':'See my score'}</button>`:'<button class=pri data-k=lock>Grow it</button>'}</div><p class=msg id=gmsg></p><p class=small>Points so far: ${sum(pts)} of ${R.length*100}</p></div></div>`;show(0,r)};
+ st.oninput=e=>{if(e.target.id==='gy'){g=+e.target.value;$('#gyv').textContent=g}};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;
+  if(b.dataset.k==='lock'){const r=R[j],d=dbl(r);busy=true;st.querySelector('#gy').disabled=true;b.disabled=true;tween(2600,t=>show(d*ease(t),r),()=>{busy=false;pts[j]=Math.max(0,Math.round(100-15*Math.abs(g-d)));shown=true;draw();show(d,r);const m=$('#gmsg');m.textContent=`It doubles in ${d.toFixed(1)} years. The rule of 72 says ${(72/(r*100)).toFixed(1)}. +${pts[j]} points.`;m.className='msg '+(pts[j]>=70?'ok':'no')})}
+  if(b.dataset.k==='nx'){j++;shown=false;g=15;if(j<R.length)return draw();const avg=sum(pts)/R.length;st.innerHTML=`<div class=panel><p class=msg>${sum(pts)} of ${R.length*100} points.</p></div>`;finish(starsBy(avg,85,70,55),`Average ${Math.round(avg)} points a round. One star needs 55, three need 85.`)}};
+ draw()}
+
+/* ---------- 2. Corner Café ---------- */
+PLAY.cf=(L,st)=>{let d=0,p=L.p0,q=L.q0,busy=false,tot=0,totBest=0;const multi=L.days.length>1;
+ st.innerHTML=`<div class=two><div class=panel><canvas id=cc width=760 height=330 role=img aria-label="Café with customers walking in"></canvas><div id=pl class=pl></div><p class=small id=pls></p></div>
+<div class=panel><p class=fc id=fc></p>
+<label class=sl for=cp><span>Price per cup: <b id=cpv></b></span><input type=range id=cp min=1 max=8 step=.25 value=${p}></label>
+<label class=sl for=cq><span>Cups to buy this morning: <b id=cqv></b></span><input type=range id=cq min=0 max=220 step=1 value=${q}></label>
+<p class=small id=cpl></p><div class=row><button class=pri data-k=open id=open>Open the café</button></div><p class=msg id=cm></p></div></div>`;
+ const cv=$('#cc'),ctx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);cv.width=760*dpr;cv.height=330*dpr;ctx.scale(dpr,dpr);
+ const info=()=>{const day=L.days[d];$('#fc').textContent=`${multi?`Day ${d+1} of ${L.days.length} · `:''}${day.n}: about ${Math.round(120*day.w)} people will walk past.`;$('#cpv').textContent=money(p,2);$('#cqv').textContent=q;const be=p>0?Math.ceil((CUP*q+L.F)/p):0,N=Math.round(120*day.w),want=Math.max(0,Math.round(N*(TOP-p)/TOP));$('#cpl').textContent=`At ${money(p,2)}, about ${want} of ${N} people will want a cup. Cups cost ${money(CUP*q,2)} and rent is ${money(L.F)}, so you need ${be} sales to break even${be>q?', more than the cups you bought':''}.`};
+ const scene=(t,run,elapsed)=>{ctx.fillStyle='#f6e7d4';ctx.fillRect(0,0,760,330);ctx.fillStyle='#e9d4b8';for(let x=0;x<760;x+=38)ctx.fillRect(x,0,2,250);ctx.fillStyle='#c79a6b';ctx.fillRect(0,250,760,80);ctx.fillStyle='#b5875a';for(let x=0;x<760;x+=60)ctx.fillRect(x,250,2,80);
+  ctx.fillStyle='#6b4a2f';ctx.fillRect(0,110,46,140);ctx.fillStyle='#8fd3ff';ctx.fillRect(8,122,30,50);
+  ctx.fillStyle='#2d4a3e';ctx.fillRect(420,24,180,74);ctx.fillStyle='#fff';ctx.font='700 21px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('Coffee',510,52);ctx.font='800 32px ui-rounded,system-ui,sans-serif';ctx.fillStyle='#ffbf1f';ctx.fillText(money(p,2),510,88);
+  ctx.fillStyle='#3a3a48';ctx.fillRect(560,138,56,52);ctx.fillStyle='#c0c4d0';ctx.fillRect(572,150,32,8);ctx.fillStyle='#7a4b2a';ctx.fillRect(430,190,240,62);ctx.fillStyle='#5a361d';ctx.fillRect(424,184,252,10);
+  const left=run?run.left:q;ctx.fillStyle='#1d1b2e';ctx.font='700 20px ui-rounded,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(`${left} cups left`,438,216);for(let i=0;i<Math.min(16,Math.ceil(left/Math.max(1,q)*16));i++){ctx.fillStyle='#fff';ctx.fillRect(440+i*14,224,10,14);ctx.fillStyle='#c98a00';ctx.fillRect(440+i*14,224,10,3)}
+  ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,760,8);ctx.fillStyle='#ffbf1f';ctx.fillRect(0,0,760*t,8);
+  if(run){ctx.fillStyle='#1d1b2e';ctx.font='800 30px ui-rounded,system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(`Till: ${money(run.till,2)}`,64,50);
+   run.vis.forEach(o=>{const e=elapsed-o.t0;if(e<0||e>2*WK)return;let x,c='#8aa2c8',cup=false;if(e<WK)x=-20+410*e/WK;else if(o.a==='buy'){x=390+390*(e-WK)/WK;c='#19b37d';cup=true}else{x=390-410*(e-WK)/WK;c='#ff5d5d'}
+    ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,o.y,13,0,7);ctx.fill();ctx.fillRect(x-9,o.y+10,18,20);ctx.fillStyle='#1d1b2e';ctx.beginPath();ctx.arc(x-4,o.y-3,2,0,7);ctx.arc(x+4,o.y-3,2,0,7);ctx.fill();if(cup){ctx.fillStyle='#fff';ctx.fillRect(x+10,o.y+8,8,10)}
+    if(o.a==='buy'&&e>WK&&e<WK+500){const up=(e-WK)/12;ctx.font='800 20px ui-rounded,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#0c8a5e';ctx.fillText('+'+money(p,2),664,132-up)}});
+   const k=run.cnt;let tx=64;ctx.font='700 18px ui-rounded,system-ui,sans-serif';ctx.textAlign='left';[[`Bought ${k.buy}`,'#0c8a5e'],[`Too pricey ${k.pricey}`,'#d63a3a'],[`Sold out ${k.out}`,'#d63a3a']].forEach(([t,c])=>{ctx.fillStyle=c;ctx.fillText(t,tx,84);tx+=ctx.measureText(t).width+16})}};
+ const lock=on=>{busy=on;$('#open').disabled=on;st.querySelectorAll('input').forEach(x=>x.disabled=on)};
+ const open=()=>{const day=L.days[d],r=cafeRun(day,p,q,L.F),best=cafeBest(day,L.F),D=7000,rr=rng(day.seed+99);lock(true);$('#cm').textContent='';$('#pl').innerHTML='';$('#pls').textContent='';
+  const vis=r.acts.map((a,i)=>({a,t0:i/r.N*D,y:258+rr()*34}));const run={vis,left:q,till:0,cnt:{buy:0,pricey:0,out:0}};
+  const end=()=>{run.vis=[];scene(1,run,0);lock(false);const rows=[['Revenue',r.rev,'ok'],['Cups bought',-r.cups,'no'],['Rent',-L.F,'no']];
+   $('#pl').innerHTML=rows.map(([k,v,c])=>`<div><span>${k}</span><b class=${c}>${v<0?'':'+'}<span data-v="${v}">$0</span></b></div>`).join('')+`<div class=tot><span>Profit</span><b class=${r.profit>=0?'ok':'no'} id=pf>$0</b></div>`;
+   $('#pl').querySelectorAll('[data-v]').forEach(el=>countUp(el,+el.dataset.v,v=>money(v,2)));countUp($('#pf'),r.profit,v=>money(v,2));
+   const ratio1=r.profit/best.profit,pass1=L.goal!=null?r.profit>=L.goal:ratio1>=L.rel;
+   $('#pls').textContent=`Sold ${r.sold} of ${q} cups, threw out ${r.waste}. ${r.pricey} people said too pricey${r.out?`, ${r.out} found it sold out`:''}. Best possible today: ${money(best.profit,2)}`+(multi||pass1?` at ${money(best.p,2)} with ${best.q} cups.`:'.');
+   if(multi){tot+=r.profit;totBest+=best.profit;d++;if(d<L.days.length){$('#cm').innerHTML=`Week so far: <b>${money(tot,2)}</b>. Tomorrow: ${esc(L.days[d].n)}.`;$('#cm').className='msg';info();scene(0,null,0);return}
+    const ratio=tot/totBest,n=ratio>=L.rel?starsBy(ratio,.97,.92,L.rel):0;$('#cm').innerHTML=`Week total: <b>${money(tot,2)}</b>, best possible ${money(totBest,2)}.`;$('#open').disabled=true;finish(n,n?`You earned ${Math.round(ratio*100)}% of the best possible week.`:`You need ${Math.round(L.rel*100)}% of the best possible week. Watch each forecast.`);return}
+   const ratio=ratio1,pass=pass1,n=pass?Math.max(1,starsBy(ratio,.97,.9,-99)):0;
+   if(pass)finish(n,`Profit ${money(r.profit,2)}: ${Math.round(Math.max(0,ratio)*100)}% of the best possible day.`);else{const m=$('#cm');m.textContent=L.goal!=null?'You lost money today. Check the break-even line under the sliders, then try again.':`You made ${Math.round(Math.max(0,ratio)*100)}% of the best possible profit; you need ${Math.round(L.rel*100)}%. Try another price or order size.`;m.className='msg no'}};
+  if(reduced){vis.forEach(o=>{run.cnt[o.a]++;if(o.a==='buy'){run.left--;run.till+=p}});return end()}
+  const TT=D+2*WK+100;tween(TT,t=>{const el=t*TT;vis.forEach(o=>{if(!o.c&&el-o.t0>=WK){o.c=1;run.cnt[o.a]++;if(o.a==='buy'){run.left--;run.till+=p}}});scene(t,run,el)},end)};
+ st.oninput=e=>{if(busy)return;if(e.target.id==='cp')p=+e.target.value;if(e.target.id==='cq')q=+e.target.value;info();scene(0,null,0)};
+ st.onclick=e=>{if(e.target.closest('[data-k=open]')&&!busy)open()};
+ info();scene(0,null,0)};
+
+/* ---------- 3. Market Coaster ---------- */
+const mkChart=(path,k,goal,ym)=>{const ymax=ym||Math.max(...path,goal||0)*1.12,X=y=>66+y*32.5,Y=v=>316-Math.min(1,v/ymax)*284;
+ let s=`<rect width="760" height="360" rx="14" class="cbg"/>`;for(let g=1;g<=4;g++){const v=ymax*g/4;s+=`<line x1="66" x2="740" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="58" y="${Y(v)+6}" text-anchor="end" class="ax">${money(v/1000)}k</text>`}
+ [0,5,10,15,20].forEach(y=>s+=`<text x="${X(y)}" y="346" text-anchor="${y<20?'middle':'end'}" class="ax">year ${y}</text>`);
+ if(goal)s+=`<line x1="66" x2="740" y1="${Y(goal)}" y2="${Y(goal)}" class="goal"/><text x="738" y="${Y(goal)-9}" text-anchor="end" class="gl">goal ${money(goal)}</text>`;
+ const n=Math.min(path.length-1,Math.floor(k)),f=k-n,pts=path.slice(0,n+1).map((v,y)=>[X(y),Y(v)]);let cur=path[n];if(n<path.length-1&&f>0){cur=path[n]+(path[n+1]-path[n])*f;pts.push([X(n+f),Y(cur)])}
+ s+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" class="pline"/>`;
+ const[cx,cy]=pts.at(-1),[px,py]=pts.length>1?pts.at(-2):[cx-1,cy],ang=Math.atan2(cy-py,cx-px)*180/Math.PI;
+ return s+`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${ang.toFixed(1)})"><rect x="-17" y="-19" width="30" height="14" rx="4" class="cart"/><circle cx="-10" cy="-4" r="4" class="wheel"/><circle cx="6" cy="-4" r="4" class="wheel"/><circle cx="-2" cy="-25" r="6" class="rider"/></g><text x="${Math.min(cx+12,630).toFixed(1)}" y="${Math.max(26,cy-32).toFixed(1)}" class="val">${money(cur)}</text>`};
+const mkHist=(st,goal,t)=>{const xs=st.a.map(o=>o.f),xmax=Math.max(1,xs[Math.floor(xs.length*.95)]*1.2,(goal.p50||0)*1.1),nb=32,w=xmax/nb,c=Array(nb).fill(0);xs.forEach(v=>c[Math.min(nb-1,Math.floor(v/w))]++);const mx=Math.max(...c),X=v=>40+Math.min(1,v/xmax)*680;
+ let s=`<rect width="760" height="210" rx="14" class="cbg"/><text x="40" y="28" class="ml">400 other ways the 20 years could have gone</text><text x="720" y="28" text-anchor="end" class="gl">red dashes: your goal</text>`+c.map((n,i)=>n?`<rect x="${(X(i*w)+1).toFixed(1)}" y="${(176-n/mx*90*t).toFixed(1)}" width="${(680/nb-2).toFixed(1)}" height="${(n/mx*90*t).toFixed(1)}" rx="2" class="hbar"/>`:'').join('')+`<line x1="40" x2="720" y1="176" y2="176" class="grid"/>`;
+ [[st.p10,'bad luck',54],[st.p50,'typical',78]].forEach(([v,l,y])=>{const r=X(v)>480;s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y-14}" y2="176" class="mk"/><text x="${X(v)+(r?-6:6)}" y="${y}" text-anchor="${r?'end':'start'}" class="ml">${l} ${money(v)}</text>`});
+ [goal.p50,goal.p10].filter(Boolean).forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="80" y2="176" class="goal"/>`);
+ [0,.5,1].forEach(f=>s+=`<text x="${40+f*680}" y="201" text-anchor="${f?f<1?'middle':'end':'start'}" class="ax">${money(xmax*f/1000)}k</text>`);return s};
+PLAY.mk=(L,st)=>{if(L.script)return mkScript(L,st);const w=L.w0.slice();let busy=false,tries=0;
+ st.innerHTML=`<div class=two><div><div class=panel><svg id=mc class=scene viewBox="0 0 760 360" role=img aria-label="Portfolio value over 20 years"></svg><p class=small id=tick>Place your chips, then ride.</p></div><div class=panel style="margin-top:16px" id=mhp hidden><svg id=mh class=scene viewBox="0 0 760 210" role=img aria-label="Spread of 400 possible outcomes"></svg></div></div>
+<div class=panel><h3>Split your $10,000, 10% per chip</h3><div id=alloc></div><div class=stack id=stk>${AS.map(a=>`<span style="width:0;background:${a.c}"></span>`).join('')}</div><div class=row><button class=pri data-k=ride id=ride>Ride 20 years</button></div><p class=msg id=mm></p></div></div>`;
+ const al=()=>{const left=10-sum(w);$('#alloc').innerHTML=AS.map((a,i)=>`<div class=arow><i style="background:${a.c}"></i><div><b>${a.n}</b><small>${a.d}</small></div><button data-k=dn data-i=${i} aria-label="Less ${a.n}" ${w[i]&&!busy?'':'disabled'}>−</button><b class=pc>${w[i]*10}%</b><button data-k=up data-i=${i} aria-label="More ${a.n}" ${left&&!busy?'':'disabled'}>+</button></div>`).join('')+`<p class=small>${left?`${left*10}% still to place`:'All $10,000 placed'}</p>`;[...$('#stk').children].forEach((el,i)=>el.style.width=w[i]*10+'%');$('#ride').disabled=sum(w)!==10||busy};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;const i=+b.dataset.i;
+  if(b.dataset.k==='up'&&sum(w)<10)w[i]++;if(b.dataset.k==='dn'&&w[i])w[i]--;
+  if(b.dataset.k==='ride'){busy=true;tries++;const wf=w.map(x=>x/10),stt=mktStats(wf),run=mkt(wf,stt.mid),g=L.goal.p50,mm=$('#mm');mm.textContent='';mm.className='msg';al();$('#mh').innerHTML='';
+   tween(5200,t=>{const k=t*20,y=Math.min(19,Math.floor(k)),r=run.port[y];$('#mc').innerHTML=mkChart(run.path,k,g);$('#tick').textContent=`Year ${y+1}: ${r<-.12?`ouch, the portfolio fell ${Math.round(-r*100)}%`:r>.18?`great year, up ${Math.round(r*100)}%`:`${r>=0?'up':'down'} ${Math.abs(r*100).toFixed(1)}%`}`},()=>{
+    $('#tick').textContent='This was the typical ride for your mix. Below: how 400 other runs ended.';
+    $('#mhp').hidden=false;tween(1200,t=>{$('#mh').innerHTML=mkHist(stt,L.goal,ease(t))},()=>{busy=false;al();const pass=mktPass(L.goal,stt),txt=`Typical outcome ${money(stt.p50)}; bad luck (1 in 10) ${money(stt.p10)}.`;
+     if(pass){mm.textContent='Goal reached!';mm.className='msg ok';finish(tries===1?3:tries===2?2:1,txt)}else{mm.textContent=txt+' '+(stt.p50<(L.goal.p50||0)?'The typical outcome is too low.':'The bad-luck outcome is too low.');mm.className='msg no'}})})}
+  al()};
+ al();$('#mc').innerHTML=mkChart([10000],0,L.goal.p50)};
+function mkScript(L,st){let busy=false;
+ st.innerHTML=`<div class=two><div class=panel><svg id=mc class=scene viewBox="0 0 760 360" role=img aria-label="Portfolio value over 20 years"></svg><p class=small id=tick>80% index fund, 20% bonds.</p></div><div class=panel><p>Your plan: <b>80% index fund, 20% bonds</b>, started with $10,000.</p><div class=row><button class=pri data-k=ride id=ride>Ride 20 years</button></div><div id=dec></div><p class=msg id=mm></p></div></div>`;
+ const hold=scripted('hold'),C=SCRIPT.crash+1,YM=Math.max(...scripted('add'))*1.12;
+ const ride=(path,ch,from,to,done)=>tween((to-from)*260,t=>{const k=from+(to-from)*t,y=Math.min(19,Math.floor(k));$('#mc').innerHTML=mkChart(path,k,L.goal.fin,YM);const mk=SCRIPT.ix[y],r=.8*mk+.2*SCRIPT.bd[y];
+  $('#tick').textContent=`Year ${y+1}: `+(ch==='sell'&&y>SCRIPT.crash?`stocks ${mk>=0?'rise':'fall'} ${Math.abs(mk*100).toFixed(0)}%, your cash earns 2%`:r<-.12?`markets crash, your portfolio falls ${Math.round(-r*100)}%`:`${r>=0?'up':'down'} ${Math.abs(r*100).toFixed(1)}%`)},done);
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;
+  if(b.dataset.k==='ride'){busy=true;$('#ride').disabled=true;$('#mm').textContent='';$('#dec').innerHTML='';ride(hold,'hold',0,C,()=>{busy=false;$('#dec').innerHTML=`<div class=modal><p><b>Headlines everywhere: markets crash!</b> Your portfolio just fell from ${money(hold[C-1])} to ${money(hold[C])}. What do you do?</p><div class=row><button data-k=c data-c=sell>Sell everything, go to cash</button><button data-k=c data-c=hold>Hold</button><button data-k=c data-c=add>Hold and add $2,000 of savings</button></div></div>`})}
+  if(b.dataset.k==='c'){const ch=b.dataset.c,path=scripted(ch);busy=true;$('#dec').innerHTML=`<p class=small>You chose: ${b.textContent}.</p>`;ride(path,ch,C,20,()=>{busy=false;$('#ride').disabled=false;const f=path[20],h=hold[20],mm=$('#mm');
+   if(f>=L.goal.fin){mm.textContent=`You finished with ${money(f)}.`;mm.className='msg ok';finish(3,ch==='add'?`Adding money at the bottom bought cheap shares: ${money(f)}, against ${money(h)} for holding.`:`Holding through the crash paid off: ${money(f)}.`)}
+   else{mm.textContent=`You finished with ${money(f)}. Holding would have reached ${money(h)}: selling locked in the loss and missed the recovery.`;mm.className='msg no';finish(0,'')}})}};
+ $('#mc').innerHTML=mkChart([10000],0,L.goal.fin,YM)}
+
+/* ---------- 4. Budget Rain ---------- */
+PLAY.br=(L,st)=>L.type==='fix'?brFix(L,st):brCatch(L,st);
+function brCatch(L,st){const items=shuffle(L.items,rng(Date.now()%1e6)),all=sum(L.items.map(x=>x[1])),tot={need:0,want:0,save:0};let i=0,hits=0,busy=false;
+ st.innerHTML=`<div class=panel><div class=row style="margin:0;justify-content:space-between"><b id=bc></b><span class=small id=bs>Right so far: 0</span></div><div class=rain id=rain></div>
+<div class=jars>${['need','want','save'].map(k=>`<button class="jar j${k[0]}" data-k=jar data-c=${k}><span class=fill id=f-${k}></span><b>${BL[k]}</b><small id=t-${k}>$0</small></button>`).join('')}</div><p class=msg id=bfb></p></div>`;
+ const drop=()=>{if(i>=items.length)return end();busy=false;const[n,a]=items[i];$('#bc').textContent=`Bill ${i+1} of ${items.length}`;$('#rain').innerHTML=`<div class=bill id=bill style="animation-duration:${L.T}s"><b>${esc(n)}</b><span>${money(a)}</span></div>`;$('#bfb').innerHTML='';$('#bill').onanimationend=()=>pick(null)};
+ const fly=(el,to)=>{if(reduced||!el.animate)return;const a=el.getBoundingClientRect(),b=to.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute('id');Object.assign(c.style,{position:'fixed',left:a.left+'px',top:a.top+'px',margin:0,transform:'none',animation:'none',zIndex:8,pointerEvents:'none'});document.body.append(c);c.animate([{transform:'none',opacity:1},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.3)`,opacity:.3}],{duration:420,easing:'ease-in'}).onfinish=()=>c.remove()};
+ const pick=c=>{if(busy)return;busy=true;const[n,a,k,why]=items[i],bill=$('#bill');if(!bill)return;const cur=getComputedStyle(bill).transform;bill.style.transform=cur==='none'?'':cur;bill.style.animation='none';
+  if(c===k){hits++;tot[k]+=a;$('#bs').textContent=`Right so far: ${hits}`;fly(bill,st.querySelector(`[data-c=${k}]`));bill.remove();
+   $('#f-'+k).style.height=Math.min(100,tot[k]/all/.6*100)+'%';$('#t-'+k).textContent=money(tot[k]);later(()=>{i++;drop()},reduced?120:460)}
+  else{bill.style.animation='shake .4s';$('#bfb').innerHTML=`<span class=no>${c?'✗ Not '+BL[c]+'.':'It landed!'}</span> ${esc(n)} is a <b>${BL[k]}</b>${why?': '+esc(why):'.'} <button class=pri data-k=next>Next bill</button>`}};
+ const end=()=>{const acc=hits/items.length,n=starsBy(acc,.95,.85,.7),cs=sum(Object.values(tot))||1;st.querySelector('#rain').innerHTML='';finish(n,`${hits} of ${items.length} sorted right. Of what you caught: needs ${Math.round(tot.need/cs*100)}%, wants ${Math.round(tot.want/cs*100)}%, save ${Math.round(tot.save/cs*100)}%. ${n?'':'You need 70% to clear this level.'}`)};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='jar')pick(b.dataset.c);if(b.dataset.k==='next'){i++;drop()}};
+ drop()}
+function brFix(L,st){const Sx={need:L.needs.map(()=>0),want:L.wants.map(()=>true),save:L.save0};
+ st.innerHTML=`<div class=two><div class=panel><h3>Needs</h3><div id=nd></div><h3 style="margin-top:14px">Wants: tap to cut or keep</h3><div class=chips id=wt></div>
+<label class=sl for=sv style="margin-top:14px"><span>Save each month: <b id=svv></b></span><input type=range id=sv min=0 max=${L.inc*.6} step=25 value=${Sx.save}></label></div>
+<div class=panel><div class=bj>${[['need','Needs','n',.5,'max 50%'],['want','Wants','w',.3,'max 30%'],['save','Save','s',.2,'min 20%']].map(([k,t,c,lim,lab])=>`<div><div class=bjar><span class="fill ${c}" id=j-${k}></span><span class=tgt style="bottom:${lim/.6*100}%"><span>${lab}</span></span></div><b>${t}</b><div id=p-${k} class=small></div></div>`).join('')}</div>
+<p class=msg id=bm></p><div class=row><button class=pri data-k=lock id=lock>Lock in this budget</button></div></div></div>`;
+ const draw=()=>{$('#nd').innerHTML=L.needs.map((x,i)=>`<div class=nrow><span>${x.n}</span>${x.o?`<div class=seg>${x.o.map((o,j)=>`<button data-k=nd data-i=${i} data-j=${j} aria-pressed=${Sx.need[i]===j}>${o[0]}<small>${money(o[1])}</small></button>`).join('')}</div>`:`<b>${money(x.a)}</b>`}</div>`).join('');
+  $('#wt').innerHTML=L.wants.map((x,i)=>`<button class=chip data-k=wt data-i=${i} aria-pressed=${Sx.want[i]}>${x[0]} ${money(x[1])}</button>`).join('');upd()};
+ const upd=()=>{const c=budgetCalc(L,Sx);$('#svv').textContent=money(Sx.save);['need','want','save'].forEach(k=>{$('#j-'+k).style.height=Math.min(100,c[k]/L.inc/.6*100)+'%';$('#p-'+k).textContent=`${money(c[k])} · ${Math.round(c[k]/L.inc*100)}%`});
+  const bad=[c.need>L.inc*.5&&'needs are above 50%',c.want>L.inc*.3&&'wants are above 30%',c.save<L.inc*.2&&'saving is below 20%',c.tot>L.inc&&`you’re spending ${money(c.tot-L.inc)} more than you earn`].filter(Boolean);
+  $('#bm').textContent=bad.length?'Not yet: '+bad.join('; ')+'.':`Balanced, with ${money(L.inc-c.tot)} left over. Saving ${Math.round(c.save/L.inc*100)}%.`;$('#bm').className='msg '+(bad.length?'no':'ok');$('#lock').disabled=!c.ok};
+ st.oninput=e=>{if(e.target.id==='sv'){Sx.save=+e.target.value;upd()}};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.i;
+  if(b.dataset.k==='nd'){Sx.need[i]=+b.dataset.j;draw()}if(b.dataset.k==='wt'){Sx.want[i]=!Sx.want[i];draw()}
+  if(b.dataset.k==='lock'){const c=budgetCalc(L,Sx);if(c.ok)finish(c.n,`You save ${money(c.save)} a month, ${Math.round(c.save/L.inc*100)}% of your pay.${c.n<3?' Save 30% for three stars.':''}`)}};
+ draw()}
+
+/* ---------- 5. Debt Monsters ---------- */
+const MCOL=['#ff5d5d','#ffb020','#8b5cf6'];
+PLAY.dm=(L,st)=>{const one=L.ds.length===1,N=L.ds.length,xs=N===1?[380]:N===2?[240,520]:[130,380,630],max=Math.max(...L.ds.map(d=>d.bal));let pay=one?L.pay[2]:L.pay[0],order=one?[0]:L.order0.slice(),busy=false,tries=0;
+ st.innerHTML=`<div class=two><div class=panel><svg id=dv class=scene viewBox="0 0 760 340" role=img aria-label="Debt monsters sized by balance"></svg><div class=row style="justify-content:space-between;margin-top:6px"><b id=mo>Month 0</b><span>Interest paid: <b id=ip>$0</b></span></div></div>
+<div class=panel>${one?`<label class=sl for=dp><span>Monthly payment: <b id=dpv></b></span><input type=range id=dp min=${L.pay[0]} max=${L.pay[1]} step=5 value=${pay}></label><p class=small>Minimum payment: ${money(L.ds[0].min)}. Interest this month: ${money(L.ds[0].bal*L.ds[0].apr/12)}.</p>`:`<p>Budget: <b>${money(pay)}</b> a month. Minimums are paid first; the rest goes to monster 1, then 2${N>2?', then 3':''}.</p><p id=ord></p>`}
+<div class=row><button class=pri data-k=fight id=fight>Fight</button></div><p class=msg id=dmm></p></div></div>`;
+ $('#dv').innerHTML=`<rect width="760" height="340" rx="14" class="cbg"/><rect y="250" width="760" height="90" rx="14" class="floor"/>`+L.ds.map((d,i)=>`<g class="mon" id="m${i}" data-k="mon" data-i="${i}" style="cursor:${one?'default':'pointer'}"><g transform="translate(${xs[i]} 250)"><g class="body" id="b${i}"><path d="M-80 0Q-96-110 0-140Q96-110 80 0Q40 14 0 2Q-40 14-80 0Z" fill="${MCOL[i]}"/><path d="M-50-128L-62-170L-26-140ZM50-128L62-170L26-140Z" fill="${MCOL[i]}"/><g class="blink"><circle cx="-28" cy="-84" r="18" fill="#fff"/><circle cx="28" cy="-84" r="18" fill="#fff"/><circle cx="-24" cy="-80" r="8" fill="#1d1b2e"/><circle cx="32" cy="-80" r="8" fill="#1d1b2e"/></g><path d="M-40-40Q0-8 40-40Z" fill="#1d1b2e"/><path d="M-30-38l7 10 7-10M10-38l7 10 7-10" fill="#fff"/></g></g><g id="o${i}"></g><text x="${xs[i]}" y="279" text-anchor="middle" class="ml2">${esc(d.n)}</text><text x="${xs[i]}" y="305" text-anchor="middle" class="ml2" id="v${i}"></text><text x="${xs[i]}" y="330" text-anchor="middle" class="ms">${Math.round(d.apr*100)}% a year · min ${money(d.min)}</text></g>`).join('');
+ const upd=bal=>L.ds.forEach((d,i)=>{const alive=bal[i]>.005;$('#b'+i).style.transform=`scale(${alive?(.3+.7*Math.sqrt(bal[i]/max)).toFixed(3):0})`;$('#m'+i).classList.toggle('dead',!alive);$('#v'+i).textContent=money(bal[i])});
+ const badges=()=>L.ds.forEach((d,i)=>{const o=order.indexOf(i);$('#o'+i).innerHTML=!one&&o>=0?`<circle cx="${xs[i]}" cy="40" r="20" class="badge"/><text x="${xs[i]}" y="47" text-anchor="middle" class="bt2">${o+1}</text>`:''});
+ const info=()=>{if(one)$('#dpv').textContent=money(pay);else $('#ord').innerHTML=`Attack order: <b>${order.map(i=>esc(L.ds[i].n)).join(' → ')}</b>${order.length<N?' …':''}<br><span class=small>${order.length<N?'Keep tapping monsters to finish the order.':'Tap a monster to start a new order.'}</span>`;$('#fight').disabled=busy||order.length<N;badges()};
+ st.oninput=e=>{if(e.target.id==='dp'&&!busy){pay=+e.target.value;info()}};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;
+  if(b.dataset.k==='mon'&&!one){const i=+b.dataset.i;if(order.length===N)order=[];if(!order.includes(i))order.push(i);upd(L.ds.map(d=>d.bal));$('#mo').textContent='Month 0';$('#ip').textContent='$0';info()}
+  if(b.dataset.k==='fight'){busy=true;tries++;const r=debt(L.ds,pay,order),show=Math.min(r.hist.length-1,60),dm=$('#dmm');dm.textContent='';dm.className='msg';info();if(one)$('#dp').disabled=true;let mth=0;
+   const step=()=>{upd(r.hist[mth]);$('#mo').textContent=`Month ${mth}`;$('#ip').textContent=money(r.ints[mth]);if(mth>=show)return later(end,reduced?0:600);mth++;later(step,show>36?70:130)};
+   const end=()=>{busy=false;info();if(one)$('#dp').disabled=false;
+    if(one){const ok=r.done&&r.m<=L.within;if(ok){dm.textContent=`Defeated in ${r.m} months!`;dm.className='msg ok';finish(tries===1?3:tries===2?2:1,`Paying ${money(pay)} a month cleared it in ${r.m} months with ${money(r.int)} of interest.`)}else{dm.textContent=r.done?`Defeated, but it took ${r.m} months. You need ${L.within} or fewer.`:`After ${show} months the card still owes ${money(r.hist[show][0])}, and you’ve paid ${money(r.ints[show])} in interest.`;dm.className='msg no'}}
+    else{const ok=r.done&&r.int<=L.maxInt;if(ok){dm.textContent=`All defeated in ${r.m} months!`;dm.className='msg ok';finish(r.int<=L.best+1?3:2,`Interest paid: ${money(r.int)}. Cheapest possible order: ${money(L.best)}.`)}else{dm.textContent=`Interest paid: ${money(r.int)}. Keep it under ${money(L.maxInt)}. Which monster eats the most each month?`;dm.className='msg no'}}};
+   if(reduced){mth=show;upd(r.hist[show]);$('#mo').textContent=`Month ${show}`;$('#ip').textContent=money(r.ints[show]);return end()}step()}};
+ info();upd(L.ds.map(d=>d.bal))};
+
+/* ---------- 6. Deal or Scam ---------- */
+PLAY.sc=(L,st)=>{const deck=shuffle(L.cards,rng(Date.now()%1e6));let i=0,hits=0,busy=false,dx=0,x0=null;
+ st.innerHTML=`<div class=panel><div class=row style="margin:0;justify-content:space-between"><b id=sci></b><span class=small id=scs></span></div><div class=deck id=deck></div><div class=row style="justify-content:center"><button class=lb data-k=l>◀ ${L.l}</button><button class=rb data-k=r>${L.r} ▶</button></div><p class=msg id=scm style="text-align:center"></p></div>`;
+ const bind=()=>{const sw=$('#sw');sw.onpointerdown=e=>{if(busy)return;x0=e.clientX;dx=0;try{sw.setPointerCapture(e.pointerId)}catch(x){}sw.style.transition='none'};
+  sw.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;sw.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;sw.style.setProperty('--l',Math.max(0,-dx/110));sw.style.setProperty('--r',Math.max(0,dx/110))};
+  sw.onpointerup=sw.onpointercancel=()=>{if(x0==null)return;x0=null;if(Math.abs(dx)>110)decide(dx>0);else{sw.style.transition='transform .3s';sw.style.transform='';sw.style.setProperty('--l',0);sw.style.setProperty('--r',0)}}};
+ const deal=()=>{if(i>=deck.length)return end();busy=false;$('#sci').textContent=`Card ${i+1} of ${deck.length}`;$('#scs').textContent=`Right so far: ${hits}`;$('#deck').innerHTML=`<div class="swipe in" id=sw><span class=tagl>${L.l}</span><span class=tagr>${L.r}</span>${esc(deck[i][0])}</div>`;$('#scm').innerHTML='';bind()};
+ const decide=right=>{if(busy)return;busy=true;const[,a,why]=deck[i],sw=$('#sw'),ok=right===a;if(ok)hits++;$('#scs').textContent=`Right so far: ${hits}`;
+  sw.style.transition='transform .45s ease-in, opacity .45s';sw.style.transform=`translateX(${right?900:-900}px) rotate(${right?28:-28}deg)`;sw.style.opacity='0';
+  $('#scm').innerHTML=`<span class=${ok?'ok':'no'}>${ok?'✓ Right.':'✗ Not quite.'}</span> It’s <b>${a?L.r:L.l}</b>: ${esc(why)}<br><button class=pri data-k=next style="margin-top:10px">Next card</button>`};
+ const end=()=>{const acc=hits/deck.length,n=starsBy(acc,.95,.85,.7);$('#deck').innerHTML='';finish(n,`${hits} of ${deck.length} right.${n?'':' You need 70% to clear this level.'}`)};
+ st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='l'||k==='r'){if(!busy&&$('#sw'))decide(k==='r')}if(k==='next'){i++;deal()}};
+ deal()};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+ if(a==='hub')go({v:'hub'});
+ if(a==='game')go({v:'game',g:b.dataset.g!=null?+b.dataset.g:V.g});
+ if(a==='play')go({v:'play',g:V.g,i:+b.dataset.i});
+ if(a==='retry')go({...V});
+ if(a==='next')go({v:'play',g:V.g,i:V.i+1})});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('bld')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+if(!self.claude&&'serviceWorker' in navigator&&self.isSecureContext)try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+self.claude?.hot?.snapshot?.(()=>({v:V.v,g:V.g,i:V.i}));
+const start=d=>{if(d&&(d.v==='hub'||d.v==='game'&&GAMES[d.g]||d.v==='play'&&GAMES[d.g]?.L[d.i]))V={v:d.v,g:d.g,i:d.i};render()};
+self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
