@@ -152,7 +152,62 @@ input[type=range]{width:100%;height:44px;accent-color:var(--goldink);margin:0}
 .moon,.star{display:none}
 :root[data-theme=dark] .sun{display:none}:root[data-theme=dark] .moon,:root[data-theme=dark] .star{display:inline}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sun{display:none}:root:not([data-theme=light]) .moon,:root:not([data-theme=light]) .star{display:inline}}
-@media(prefers-reduced-motion:reduce){.cloud,.car,.spin,.drop,.blink,.steam{animation:none}.bld,.stack span{transition:none}}
+
+button{transition:transform .12s ease,background-color .2s,box-shadow .2s}
+button:active:not(:disabled){transform:scale(.96)}
+@media(hover:hover){.gcard:hover,.lv:not(:disabled):hover,.char:hover,.campb:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(20,20,50,.13)}}
+.pop{display:inline-block;animation:pop .5s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes pop{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.mute{min-width:44px;padding:0 10px;background:transparent;color:inherit}
+.me .mute{margin-bottom:4px}
+.campb{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;text-align:left;padding:18px 22px;border-radius:22px;background:var(--sky2);border:3px solid var(--gold)}
+.trio{display:flex}.trio .av{margin-left:-18px;border:3px solid var(--sky2);border-radius:50%}.trio .av:first-child{margin-left:0}
+.campb .ct{display:grid;gap:4px}.campb .ct small{font-weight:800;color:var(--goldink);font-size:15px}.campb .ct b{font-size:clamp(23px,2.6vw,31px);line-height:1.15}
+.campb .cta{display:grid;justify-items:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 22px;font-weight:800;font-size:19px;line-height:1.3}.campb .cta small{font-weight:600;font-size:14px;opacity:.85}
+@media(max-width:720px){.campb{grid-template-columns:1fr}}
+.sec{font-size:26px;margin:30px 0 2px}
+.gcard .pk{font-size:14px;color:var(--mut)}.gcard .pk.on{color:var(--goldink);font-weight:700}
+.chars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px;margin-bottom:10px}
+.char{display:grid;justify-items:start;gap:6px;text-align:left;padding:18px 20px;align-content:start}.char>b{font-size:26px;line-height:1}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:8px}
+.perk{display:grid;gap:3px;border:2px dashed var(--line);border-radius:14px;padding:10px 14px;color:var(--mut)}.perk b{color:var(--ink)}.perk.on{border:2px solid var(--gold);color:var(--ink)}.perk small{font-weight:700}
+.lock{font-size:14px;color:var(--mut);border-left:3px solid var(--gold);padding:2px 0 2px 10px;margin:10px 0}
+.hud{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;background:var(--card);border-radius:18px;padding:12px 18px;margin-bottom:16px}
+.who{display:flex;gap:12px;align-items:center;margin-right:auto}.who>div{display:grid;line-height:1.25}.who small{color:var(--mut);font-size:14px}
+.stat{display:grid;line-height:1.2}.stat small{color:var(--mut);font-size:13px}.stat b{font-size:21px;font-variant-numeric:tabular-nums}
+.meter{flex:1 1 280px;display:grid;gap:5px}.meter small{font-size:14px;color:var(--mut)}.meter span{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;border-radius:7px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.tabs button{font-weight:700;background:var(--bg)}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.plan h3{margin:14px 0 6px;font-size:15px;color:var(--mut)}
+.go{width:100%;margin-top:16px;min-height:62px;font-size:21px;display:grid;justify-items:center;line-height:1.2}.go small{font-weight:400;font-size:14px;opacity:.8}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"a p" "j p";grid-template-rows:auto 1fr;gap:16px;align-items:start;margin-bottom:16px}.cj .ml{font-size:27px}.cj .ax{font-size:24px}.ca{grid-area:a}.cp{grid-area:p}.cj{grid-area:j}
+@media(max-width:860px){.cg{grid-template-columns:1fr;grid-template-areas:"a" "p" "j"}}
+.camp.busy .plan{pointer-events:none;opacity:.5;transition:opacity .3s}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}.chips2 button{background:var(--bg);border:2px solid var(--line);font-size:15px;font-weight:600}
+.plan .chips2 button{background:var(--card)}
+.debt,.bz{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;gap:8px}.bz h4{margin:0;font-size:18px}.bz.empty{border:2px dashed var(--line)}.bz p{margin:0}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:start}.dh>div{display:grid}.dh small{color:var(--mut);font-size:14px}.big2{font-size:22px}.big1{font-size:28px;font-weight:800;margin:8px 0}
+.lname{font:700 19px var(--f);fill:var(--ink)}.lsign{font:700 15px var(--f);fill:#fff}.lsale{font:700 14px var(--f);fill:#946400}.bscr{font:700 19px var(--f);fill:#0c8a5e}.soil{fill:#a07850}
+.lotg{cursor:pointer}.lotg>g{transition:transform .2s}.lotg:focus-visible{outline:none}.lotg:focus-visible .lname{text-decoration:underline}
+@media(hover:hover){.lotg:hover>g{transform:translateY(-4px)}}
+.rise{animation:rise .8s cubic-bezier(.2,1.4,.4,1) backwards;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rise{from{transform:scaleY(0)}}
+.ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(12,14,34,.55);animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}}
+.evc{background:var(--bg);color:var(--ink);width:min(100%,580px);max-height:calc(100dvh - 32px);overflow:auto;border-radius:24px;padding:22px 24px;box-shadow:0 24px 70px rgba(0,0,0,.35);animation:flip .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes flip{from{transform:perspective(900px) rotateY(75deg) scale(.85);opacity:0}}
+.evc>small{color:var(--mut);font-weight:700}.evc h3{font-size:30px;line-height:1.1;margin:4px 0 10px}
+.evo{display:grid;gap:8px;margin-top:14px}.evo button{text-align:left;font-weight:700;background:var(--card);border:2px solid var(--line);min-height:52px}.evo button.picked{border-color:var(--ink);opacity:1}
+.radar{background:color-mix(in srgb,var(--bad) 14%,var(--bg));border-left:4px solid var(--bad);border-radius:8px;padding:8px 12px;font-weight:700}
+.lesson{background:var(--card);border-radius:12px;padding:10px 12px}
+.rep{width:min(100%,900px)}.rcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 26px}.rep h4{margin:8px 0 4px;color:var(--mut);font-size:15px}
+.rrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:16px}
+.rrow i{display:block;height:10px}.rrow em{display:block;height:100%;border-radius:5px;animation:grow .8s cubic-bezier(.2,.8,.2,1) backwards}.rrow em.up{background:var(--good)}.rrow em.dn{background:var(--bad)}
+@keyframes grow{from{width:0}}
+.rrow b{font-variant-numeric:tabular-nums;text-align:right;min-width:90px}.rrow.tot{border:0;font-weight:800;font-size:18px}
+.notes{margin:8px 0;padding-left:20px}
+.endc{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:6px}.endc>div{flex:1 1 300px}.endc h2{font-size:clamp(28px,4vw,42px);margin:6px 0}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media(prefers-reduced-motion:reduce){.cloud,.car,.spin,.drop,.blink,.steam,.ov,.evc,.rise,.pop,.rrow em{animation:none}.bld,.stack span,button,.meter i{transition:none}}
 </style>
 </head>
 <body>
@@ -253,13 +308,190 @@ const GAMES=[
  {id:'dm',name:'Debt Monsters',topic:'Debt and interest',L:DM,blurb:'Interest feeds the monsters every month. Your payments shrink them.'},
  {id:'sc',name:'Deal or Scam',topic:'Money smarts',L:SC,blurb:'Swipe offers and claims left or right before they cost you.'},
 ];
+/* ---------- Campaign: a whole financial life ---------- */
+const pmt=(L,r,n)=>r?L*r/(1-(1+r)**-n):L/n;
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const HOUSE=[{n:'Shared flat',c:8400,h:-6,d:'Cheap but crowded'},{n:'Apartment',c:14400,h:0,d:'Your own space'},{n:'Nice place',c:22800,h:6,d:'Big, bright, pricey'}];
+const LIFE=[{n:'Frugal',c:7200,h:-6,d:'Cook at home, few treats'},{n:'Balanced',c:12000,h:0,d:'Some fun, some saving'},{n:'Lavish',c:21600,h:8,d:'Eat out, travel, gadgets'}];
+const CH=[
+ {n:'Maya',job:'Barista',pay:30000,cash:2500,debts:[{n:'Credit card',k:'card',bal:1800,apr:.24}],house:1,life:1,cafe:1.15,stars:[44,52],col:'#ff9f1c',blurb:'Low pay, a small card balance, and a talent for coffee: her cafés get 15% more customers.'},
+ {n:'Leo',job:'Nurse',pay:46000,cash:1500,debts:[{n:'Student loan',k:'loan',bal:28000,apr:.06,pay:3800}],house:1,life:1,stars:[40,46],col:'#4c8dff',blurb:'Steady pay and a big student loan.'},
+ {n:'Sam',job:'Software developer',pay:68000,cash:800,debts:[{n:'Student loan',k:'loan',bal:45000,apr:.068,pay:6300},{n:'Credit card',k:'card',bal:6000,apr:.24}],house:2,life:2,stars:[34,40],col:'#8b5cf6',blurb:'High pay, expensive habits and debts everywhere.'},
+];
+const CAFE={cost:18000,up:[25000,40000],N:[60,110,160],F:[56,96,134],cup:1.2,top:6.6,days:300};
+const FLAT={price:90000,rent:9000,cost:2200,down:.2,fee:.03,apr:.065,yrs:25};
+const LOTS=4,AGE0=22,AGE1=62,EXP=[.02,.04,.075,.05,-.15];
+const living=s=>(HOUSE[s.house].c+LIFE[s.life].c)*s.f+s.extra;
+const debtPay=d=>d.k==='card'?Math.min(d.bal*(1+d.apr),d.bal*d.apr+Math.max(300,d.bal*.1)):Math.min(d.bal*(1+d.apr),d.pay);
+const cafeMult=s=>CH[s.ci].cafe||1;
+const cafeProfit=(s,b,dem=1)=>CAFE.days*((b.price-CAFE.cup)*CAFE.N[b.lvl-1]*dem*cafeMult(s)*clamp01((CAFE.top-b.price)/CAFE.top)-CAFE.F[b.lvl-1])*s.f;
+const cafeCustomers=(s,b)=>Math.round(CAFE.N[b.lvl-1]*cafeMult(s)*clamp01((CAFE.top-b.price)/CAFE.top));
+const mortOf=(s,b)=>s.debts.find(d=>d.bid===b.id);
+const flatNet=(s,b)=>{const m=mortOf(s,b);return b.rent*.95-b.cost-(m?debtPay(m):0)};
+const bizVal=b=>b.k==='cafe'?.6*b.inv:b.val;
+const passive=s=>.04*s.port+.02*Math.max(0,s.cash)+sum(s.biz.map(b=>b.k==='cafe'?cafeProfit(s,b):flatNet(s,b)));
+const costs=s=>living(s)+sum(s.debts.filter(d=>d.k!=='mort').map(debtPay));
+const debtTotal=(s,all)=>sum(s.debts.filter(d=>all||d.k!=='mort').map(d=>d.bal));
+const netWorth=s=>s.cash+s.port+sum(s.biz.map(bizVal))-debtTotal(s,1);
+const snap=s=>({age:s.age,nw:netWorth(s),p:passive(s),c:costs(s)});
+function newRun(ci,seed){const c=CH[ci],s={ci,seed,t:0,age:AGE0,f:1,pay:c.pay,cash:c.cash,debts:c.debts.map(d=>({...d})),mix:[10,0,0,0,0],port:0,house:c.house,life:c.life,h:60,match:false,hustle:0,insured:false,extra:0,biz:[],nid:1,used:[],hist:[],crashAt:6+Math.floor(rng(seed*13+5)()*6),burn:false,over:null,yr:null};s.hist.push(snap(s));return s}
+function owe(s,a){let d=s.debts.find(d=>d.k==='card');if(!d){d={n:'Credit card',k:'card',bal:0,apr:.24};s.debts.push(d)}d.bal+=a}
+function spend(s,a){const c=Math.max(0,Math.min(s.cash,a));s.cash-=c;if(s.yr)s.yr.evc+=c;if(a-c>.5){owe(s,a-c);return` Your savings ran short, so ${money(a-c)} went on the credit card at 24%.`}return''}
+const fixCash=s=>{if(s.cash<0){owe(s,-s.cash);s.cash=0}};
+function payDebt(s,d,a){a=Math.max(0,Math.min(a,s.cash,d.bal));s.cash-=a;d.bal-=a;if(d.bal<.5)s.debts.splice(s.debts.indexOf(d),1);return a}
+function invest(s,a){if(a>=0){a=Math.min(a,s.cash);s.cash-=a;s.port+=a}else{a=-Math.min(-a,s.port);s.port+=a;s.cash-=a}return a}
+const lotsFree=s=>LOTS-s.biz.length;
+function buildCafe(s){const c=CAFE.cost*s.f;if(s.cash<c||!lotsFree(s))return false;s.cash-=c;s.biz.push({id:s.nid++,k:'cafe',lvl:1,price:3,inv:c,last:null});return true}
+function upCafe(s,b){if(b.lvl>=3)return false;const c=CAFE.up[b.lvl-1]*s.f;if(s.cash<c)return false;s.cash-=c;b.inv+=c;b.lvl++;return true}
+const flatCash=s=>FLAT.price*s.f*(FLAT.down+FLAT.fee);
+function buyFlat(s){const p=FLAT.price*s.f;if(s.cash<flatCash(s)||!lotsFree(s))return false;s.cash-=flatCash(s);const id=s.nid++,L=p*(1-FLAT.down);s.biz.push({id,k:'flat',val:p,rent:FLAT.rent*s.f,cost:FLAT.cost*s.f});s.debts.push({n:'Mortgage',k:'mort',bal:L,apr:FLAT.apr,pay:pmt(L,FLAT.apr,FLAT.yrs),bid:id});return true}
+const sellValue=(s,b)=>{const m=mortOf(s,b);return b.k==='cafe'?.6*b.inv:b.val*.94-(m?m.bal:0)};
+function sellBiz(s,b){const v=sellValue(s,b),m=mortOf(s,b);if(m)s.debts.splice(s.debts.indexOf(m),1);s.biz.splice(s.biz.indexOf(b),1);s.cash+=v;fixCash(s);return v}
+function yearMkt(s,t){if(t===s.crashAt)return{R:[.02,.06,-.34,-.48,-.72],hr:-.12,econ:.75,crash:1};if(t===s.crashAt+1)return{R:[.02,.05,.27,.32,.5],hr:.03,econ:.9};const r=rng(s.seed*7919+t*104729+1),R=yearRets(r);R[4]=(1+R[4])*.8-1;return{R,hr:.03+.06*gauss(r),econ:R[2]<-.15?.85:1}}
+const mixReturn=(mix,R)=>sum(mix.map((x,i)=>x/10*R[i]));
+function riskRange(mix){const g=[];for(let i=1;i<=400;i++)g.push(mixReturn(mix,yearRets(rng(i*7919+13))));g.sort((a,b)=>a-b);return{bad:g[40],typ:g[200],good:g[360]}}
+function forecast(s){const P0=s.port+Math.max(0,s.cash);let P=P0,C=costs(s),B=passive(s)-.04*s.port-.02*Math.max(0,s.cash),Sv=s.pay*(s.match?1.05:1)+(s.hustle===2?6000*s.f:0)-costs(s);const mu=P0>0?(s.port*sum(s.mix.map((x,i)=>x/10*EXP[i]))+Math.max(0,s.cash)*.02)/P0:.02;
+ for(let n=0;n<=AGE1-s.age;n++){if(.04*P+B>=C)return s.age+n;P=P*(1+mu)+Math.max(0,Sv);Sv*=1.035;C*=1.03;B*=1.03}return null}
+
+const EV=[
+ {id:'car',rep:1,w:1.4,t:'Car trouble',d:s=>`Your car needs a ${money(1600*s.f)} repair to keep running.`,o:s=>[
+  {l:'Pay from savings',good:1,do:s=>spend(s,1600*s.f)},
+  {l:'Put it on the credit card',do:s=>{owe(s,1600*s.f);return''}},
+  {l:'Sell the car and take the bus',do:s=>{s.cash+=1200*s.f;s.yr.dh-=8;return` You got ${money(1200*s.f)} for the car, but the bus is a slog.`}}],
+  lesson:'An emergency fund turns a crisis into an inconvenience. The same bill on a 24% card keeps costing you for years.'},
+ {id:'med',t:'Hospital bill',d:s=>`An emergency room visit leaves you with a ${money(2400*s.f)} bill.`,o:s=>[
+  {l:'Pay from savings',good:1,do:s=>spend(s,2400*s.f)},
+  {l:'Put it on the credit card',do:s=>{owe(s,2400*s.f);return''}},
+  {l:'Ask for a 0% payment plan',good:1,do:s=>{s.debts.push({n:'Hospital payment plan',k:'plan',bal:2400*s.f,apr:0,pay:1200*s.f});return` They agreed: ${money(1200*s.f)} a year for 2 years, no interest.`}}],
+  lesson:'Hospitals and many large providers offer 0% payment plans. Always ask before reaching for a credit card.'},
+ {id:'course',when:s=>s.age<45,t:'Level up',d:s=>`A ${money(3000*s.f)} certification course should raise your pay by about 10%.`,o:s=>[
+  {l:'Take the course',good:1,do:s=>{const m=spend(s,3000*s.f);s.pay*=1.1;return' Your pay rises 10%.'+m}},
+  {l:'Skip it',do:()=>''}],
+  lesson:'Investing in your own skills is often the best return available early in a career.'},
+ {id:'job',when:s=>s.age<50,t:'Job offer',d:s=>`A company in a bigger city offers you 20% more pay (${money(.2*s.pay)} a year). Rent there costs ${money(4000*s.f)} a year more.`,o:s=>[
+  {l:'Take the job',good:1,do:s=>{s.pay*=1.2;s.extra+=4000*s.f;s.yr.dh-=5;return' New city, bigger paycheck.'}},
+  {l:'Stay put',do:()=>''}],
+  lesson:'Compare the whole picture: extra pay minus extra costs. Here the raise beats the rent.'},
+ {id:'match',w:2,t:'Free money',d:s=>`Your employer starts a retirement match: put in 5% of your pay (${money(.05*s.pay)} a year) and they add the same amount.`,o:s=>[
+  {l:'Sign up',good:1,do:s=>{s.match=true;return' Every year 5% of your pay, doubled by your employer, goes into your investments.'}},
+  {l:'Not now, I need the cash',do:()=>''}],
+  lesson:'An employer match is an instant 100% return on the money you put in. Few deals anywhere beat it.'},
+ {id:'hype',scam:1,t:'HypeCoin mania',d:s=>`HypeCoin is up 400% this year. A friend says it’s “going to the moon” and you should put in ${money(2000*s.f)} now.`,o:s=>[
+  {l:'Buy HypeCoin',do:s=>{const a=2000*s.f,m=spend(s,a);s.yr.bets.push({n:'HypeCoin',a:4,amt:a});return' You’ll cash out at the end of the year.'+m}},
+  {l:'Pass',good:1,do:()=>''}],
+  lesson:'Buying after a huge run-up, on a tip, with nothing behind the price, is how most people lose money in hype assets.'},
+ {id:'ponzi',scam:1,t:'Guaranteed returns',d:s=>`A coworker shows you an app paying a “guaranteed 3% a week”. He says it really pays out. Minimum deposit: ${money(3000*s.f)}.`,o:s=>[
+  {l:'Deposit',do:s=>spend(s,3000*s.f)+' A few weeks later the app vanishes, with your money.'},
+  {l:'Pass',good:1,do:()=>''}],
+  lesson:'Guaranteed high returns are the signature of a Ponzi scheme: early payouts come from later victims.'},
+ {id:'phish',scam:1,t:'Urgent text',d:()=>'“Your bank account is locked. Tap this link and enter your PIN to unlock it.”',o:s=>[
+  {l:'Tap the link',do:s=>{const a=Math.min(s.cash,1500*s.f);s.cash-=a;s.yr.evc+=a;return` Scammers drained ${money(a)} from your account.`}},
+  {l:'Call the number on my card',good:1,do:()=>' The bank confirms it was a scam. Nothing lost.'}],
+  lesson:'Banks never ask for your PIN by text. Contact them on a number you already trust.'},
+ {id:'crash',t:'Market crash!',d:s=>`Headlines are screaming. Stocks have fallen over 30% this year, and your ${money(s.port)} of investments is sinking with them.`,o:s=>[
+  {l:'Sell everything',do:s=>{s.yr.crash='sell';return' You sell near the bottom and move everything to cash.'}},
+  {l:'Hold on',good:1,do:()=>' You sit tight.'},
+  {l:'Hold, and invest half my savings',good:1,do:s=>{s.yr.crash='buy';return' You buy while prices are low.'}}],
+  lesson:'Crashes are normal, and recoveries usually follow. Selling in a panic locks in the loss; buying when prices are low has historically paid off.'},
+ {id:'raise',rep:1,t:'Review time',d:()=>'Your yearly review is coming up. Do you ask for a raise?',o:s=>[
+  {l:'Ask',good:1,do:(s,r)=>{if(r()<.7){s.pay*=1.06;return' Your boss agrees: 6% more pay.'}return' Not this year, but now your boss knows you want it.'}},
+  {l:'Don’t ask',do:()=>''}],
+  lesson:'People who ask for raises get them more often than people who wait to be offered one.'},
+ {id:'wedding',t:'Destination wedding',d:s=>`Your best friend is getting married abroad. The trip costs ${money(2500*s.f)}.`,o:s=>[
+  {l:'Go',good:1,do:s=>{s.yr.dh+=10;return spend(s,2500*s.f)}},
+  {l:'Send a gift instead',good:1,do:s=>{s.yr.dh-=4;return spend(s,200*s.f)}}],
+  lesson:'Spending on what matters to you is part of a good plan. The trick is choosing on purpose.'},
+ {id:'timeshare',scam:1,t:'Free holiday',d:s=>`After a “free” weekend away, a salesperson pushes a timeshare: ${money(14000*s.f)} now plus ${money(900*s.f)} a year in fees, forever. The offer ends today.`,o:s=>[
+  {l:'Sign',do:s=>{s.extra+=900*s.f;s.yr.dh+=2;return spend(s,14000*s.f)}},
+  {l:'Walk away',good:1,do:()=>''}],
+  lesson:'High pressure, a big upfront cost and fees that never end: walk away, and never sign on the day.'},
+ {id:'inherit',t:'Inheritance',d:s=>`Your aunt leaves you ${money(10000*s.f)}.`,o:s=>[
+  {l:'Pay down my debts',good:1,do:s=>{let a=10000*s.f;for(const d of [...s.debts].sort((x,y)=>y.apr-x.apr)){const p=Math.min(a,d.bal);d.bal-=p;a-=p}s.debts=s.debts.filter(d=>d.bal>.5);s.cash+=a;return a>.5?` ${money(a)} was left over for savings.`:''}},
+  {l:'Invest it',good:1,do:s=>{s.port+=10000*s.f;return''}},
+  {l:'Treat myself',do:s=>{s.yr.dh+=12;return' A year of treats.'}}],
+  lesson:'A windfall is a chance to jump ahead: clear expensive debt first, then invest.'},
+ {id:'layoff',when:s=>s.t>2,w:1.2,t:'Laid off',d:()=>'Your company is cutting staff, and your job is gone.',o:s=>[
+  {l:'Live on savings and find a good job',good:1,do:s=>{s.yr.lost=4;return' You are out of work for 4 months.'}},
+  {l:'Take the first offer, for 10% less pay',do:s=>{s.yr.lost=1;s.pay*=.9;return' Back to work fast, but for less.'}}],
+  lesson:'An emergency fund of 3 to 6 months of costs buys time to find the right job instead of the first one.'},
+ {id:'insure',t:'Renter’s insurance',d:s=>`An insurer offers renter’s insurance: ${money(200*s.f)} a year covers theft and damage to your things.`,o:s=>[
+  {l:'Buy it',good:1,do:s=>{s.insured=true;s.extra+=200*s.f;return''}},
+  {l:'Skip it',do:()=>''}],
+  lesson:'Insure against losses you couldn’t easily absorb. A small yearly cost protects you from a big hit.'},
+ {id:'theft',when:s=>s.used.includes('insure'),t:'Break-in',d:()=>'Someone broke into your home and took your laptop, bike and more.',o:s=>[
+  {l:'Deal with it',good:1,do:s=>s.insured?` Insurance paid out; you covered the ${money(500*s.f)} deductible.`+spend(s,500*s.f):` With no insurance, replacing everything costs ${money(5000*s.f)}.`+spend(s,5000*s.f)}],
+  lesson:'This is what insurance is for: a small known cost instead of a large surprise one.'},
+ {id:'rival',when:s=>s.biz.some(b=>b.k==='cafe'),t:'New competitor',d:()=>'A chain coffee shop opens across the street from your café.',o:s=>[
+  {l:'Renovate and run promotions',good:1,do:s=>spend(s,4000*s.f)+` You spent ${money(4000*s.f)} and kept your customers.`},
+  {l:'Do nothing',do:s=>{s.yr.dem=.75;return' You lose a quarter of your customers this year.'}}],
+  lesson:'Businesses face competition. Spending to defend your customers can be cheaper than losing them.'},
+ {id:'tenant',rep:1,when:s=>s.biz.some(b=>b.k==='flat'),t:'Tenant moving out',d:()=>'Your tenant is leaving, and the flat looks tired.',o:s=>{const b=s.biz.find(b=>b.k==='flat');return[
+  {l:'Refresh it and raise the rent 8%',good:1,do:s=>{b.rent*=1.08;return spend(s,2500*s.f)+` The refresh cost ${money(2500*s.f)}.`}},
+  {l:'Relist it as it is',do:s=>{s.yr.vac=b.id;return' It sits empty for 3 months.'}}]},
+  lesson:'Landlords pay for empty months and repairs. Well-kept property rents faster and for more.'},
+ {id:'refi',when:s=>s.debts.some(d=>d.k!=='card'&&d.apr>=.06),t:'Refinance offer',d:s=>{const d=s.debts.filter(d=>d.k!=='card').sort((a,b)=>b.apr-a.apr)[0];return`A lender offers to cut your ${d.n.toLowerCase()} rate from ${(d.apr*100).toFixed(1)}% to ${((d.apr-.015)*100).toFixed(1)}% for a ${money(600*s.f)} fee.`},o:s=>[
+  {l:'Refinance',good:1,do:s=>{const d=s.debts.filter(d=>d.k!=='card').sort((a,b)=>b.apr-a.apr)[0];d.apr-=.015;return spend(s,600*s.f)}},
+  {l:'No thanks',do:()=>''}],
+  lesson:'On a large balance, a lower rate saves far more than a small fee.'},
+ {id:'seminar',scam:1,t:'Trading seminar',d:s=>`A “millionaire trader” sells a weekend course with a secret system to beat the market: ${money(2500*s.f)}.`,o:s=>[
+  {l:'Sign up',do:s=>spend(s,2500*s.f)+' The secret turns out to be “buy low, sell high”.'},
+  {l:'Pass',good:1,do:()=>''}],
+  lesson:'If someone had a system that reliably beat the market, they wouldn’t need to sell seminars.'},
+ {id:'refund',rep:1,w:.8,t:'Tax refund',d:s=>`A ${money(1500*s.f)} tax refund lands in your account.`,o:s=>[
+  {l:'Invest it',good:1,do:s=>{s.port+=1500*s.f;return''}},
+  {l:'Add it to savings',good:1,do:s=>{s.cash+=1500*s.f;return''}},
+  {l:'Spend it on fun',do:s=>{s.yr.dh+=5;return''}}],
+  lesson:'Small windfalls add up when they go to work instead of disappearing.'},
+ {id:'promo',rep:1,when:s=>s.h>=55,t:'Promotion!',d:()=>'Your manager loves your work and offers you a promotion with 12% more pay.',o:s=>[
+  {l:'Accept',good:1,do:s=>{s.pay*=1.12;return''}}],
+  lesson:'Promotions come to people who are doing well. Burned-out people rarely get them.'},
+ {id:'tip',t:'Hot stock tip',d:s=>`A coworker swears one company’s shares will double this year. Put ${money(5000*s.f)} in?`,o:s=>[
+  {l:'Buy the shares',do:s=>{const a=5000*s.f,m=spend(s,a);s.yr.bets.push({n:'Stock tip',a:3,amt:a});return' You’ll see how it went at the end of the year.'+m}},
+  {l:'Pass',good:1,do:()=>''}],
+  lesson:'One company can soar or collapse. Spreading money across many companies cuts that risk.'},
+ {id:'hustle',when:s=>s.age<50&&!s.hustle,t:'Side hustle',d:s=>`You could start a weekend side business earning about ${money(6000*s.f)} a year. It will eat into your free time.`,o:s=>[
+  {l:'Start it',good:1,do:s=>{s.hustle=2;return' You can pause it any time in the Budget tab.'}},
+  {l:'Not now',do:()=>''}],
+  lesson:'Extra income speeds everything up, but your time and happiness have limits too.'},
+];
+function startYear(s){s.yr={dh:0,lost:0,dem:1,vac:null,bets:[],crash:null,evc:0,m:yearMkt(s,s.t)};return drawEvent(s)}
+function drawEvent(s){if(s.t===s.crashAt)return EV.find(e=>e.id==='crash');if(!s.t)return null;const r=rng(s.seed*977+s.t*7+3);if(r()<.12)return null;
+ const el=EV.filter(e=>e.id!=='crash'&&(e.rep||!s.used.includes(e.id))&&(!e.when||e.when(s)));if(!el.length)return null;let x=r()*sum(el.map(e=>e.w||1));for(const e of el){x-=e.w||1;if(x<=0)return e}return el.at(-1)}
+function choose(s,e,i){s.used.push(e.id);const o=e.o(s)[i];return o.do?o.do(s,rng(s.seed*31+s.t*17))||'':''}
+function finishYear(s){const y=s.yr,m=y.m,cash=[],wealth=[],notes=[],nw0=netWorth(s),h0=s.h,rr=rng(s.seed*53+s.t*11+9),f=s.f;
+ const ci=.02*Math.max(0,s.cash);s.cash+=ci;
+ let pay=s.pay*(1-y.lost/12)*(s.burn?.85:1);const own=s.match?.05*pay:0;pay-=own;s.cash+=pay;cash.push(['Pay',pay]);
+ if(y.lost)notes.push(`Out of work for ${y.lost} month${y.lost>1?'s':''}.`);if(s.burn)notes.push('Burnout cost you 15% of your pay this year.');
+ if(s.hustle===2){const hu=6000*f;s.cash+=hu;cash.push(['Side hustle',hu]);y.dh-=6}
+ const liv=living(s);s.cash-=liv;cash.push(['Rent and living',-liv]);
+ let dp=0,di=0;for(const d of s.debts){const i=d.bal*d.apr,p=debtPay(d);d.bal+=i-p;di+=i;dp+=p}s.debts=s.debts.filter(d=>d.bal>.5);s.cash-=dp;if(dp)cash.push(['Debt payments',-dp]);
+ let bz=0;for(const b of s.biz){if(b.k==='cafe'){b.last=cafeProfit(s,b,m.econ*(.85+.3*rr())*y.dem);bz+=b.last;y.dh-=2*b.lvl}else{const v0=b.val;bz+=b.rent*(y.vac===b.id?.75:1)-b.cost;b.val*=1+m.hr;wealth.push(['Property value',b.val-v0]);b.rent*=1.03;b.cost*=1.03}}
+ if(s.biz.length){s.cash+=bz;cash.push(['Businesses',bz])}
+ if(y.evc)cash.push(['Surprises',-y.evc]);
+ for(const b of y.bets){const v=b.amt*Math.max(0,1+m.R[b.a]);s.cash+=v;cash.push([`${b.n} cashed out`,v])}
+ cash.push(['Interest on savings',ci]);
+ const g=mixReturn(s.mix,m.R),gain=s.port*g;s.port+=gain;if(gain||s.port)wealth.unshift(['Investment growth',gain]);
+ if(y.crash==='sell'){s.cash+=s.port;s.port=0;s.mix=[10,0,0,0,0];notes.push('Your investments were sold and moved to cash.')}
+ if(y.crash==='buy'){const a=Math.max(0,s.cash*.5);s.cash-=a;s.port+=a;notes.push(`You invested ${money(a)} near the bottom.`)}
+ if(s.match){s.port+=2*own;wealth.push(['Retirement plan (you + employer)',2*own])}
+ if(di)wealth.push(['Interest charged on debts',-di]);
+ if(s.cash<0){notes.push(`You ran out of cash, so ${money(-s.cash)} went on the credit card at 24%.`);fixCash(s)}
+ y.dh+=HOUSE[s.house].h+LIFE[s.life].h;s.h=Math.round(Math.max(0,Math.min(100,s.h+y.dh+.2*(60-s.h))));
+ const bn=s.h<30;if(bn&&!s.burn)notes.push('You are burning out. Next year sick days will cut your pay by 15%.');s.burn=bn;
+ const raise=s.h>=55?.045:s.h>=35?.03:.015;s.pay*=1+raise;
+ s.f*=1.03;s.extra*=1.03;s.age++;s.t++;
+ s.over=debtTotal(s)>s.cash+s.port+s.pay?'broke':passive(s)>=costs(s)?'free':s.age>=AGE1?'old':null;
+ s.hist.push(snap(s));s.yr=null;
+ return{cash,wealth,notes,nw0,nw1:netWorth(s),h0,h1:s.h,g,raise,m,over:s.over}}
+const campStars=s=>s.over!=='free'?0:s.age<=CH[s.ci].stars[0]?3:s.age<=CH[s.ci].stars[1]?2:1;
 /*LOGIC-END*/
 
 const $=s=>document.querySelector(s),app=$('#app'),hd=$('#top'),tw=$('#townwrap');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY='money-town-v1';
-let S={st:{}};try{S={st:{},...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let S={st:{},cs:{}};try{S={st:{},cs:{},...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+if(S.run&&S.run.yr)S.run.yr=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let V={v:'hub'},timers=[];const rafs=new Set();
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -268,9 +500,9 @@ const ease=t=>1-(1-t)**3;
 const tween=(ms,step,done)=>{if(reduced||ms<=0){step(1);if(done)done();return}let t0=null,id;const tick=now=>{rafs.delete(id);if(t0==null)t0=now;const t=Math.min(1,(now-t0)/ms);step(t);if(t<1){id=requestAnimationFrame(tick);rafs.add(id)}else if(done)done()};id=requestAnimationFrame(tick);rafs.add(id)};
 const countUp=(el,to,fmt,ms=900)=>tween(ms,t=>{el.textContent=fmt(to*ease(t))});
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-const total=()=>sum(Object.values(S.st));
-const MAX=sum(GAMES.map(g=>g.L.length*3));
-const RANKS=[[0,'Piggy bank'],[8,'Saver'],[20,'Budget boss'],[35,'Investor'],[50,'Business owner'],[65,'Money master']];
+const total=()=>sum(Object.values(S.st))+campTotal();
+const MAX=sum(GAMES.map(g=>g.L.length*3))+9;
+const RANKS=[[0,'Piggy bank'],[10,'Saver'],[24,'Budget boss'],[40,'Investor'],[56,'Business owner'],[72,'Money master']];
 const rank=()=>RANKS.filter(r=>total()>=r[0]).at(-1)[1];
 const gs=g=>sum(g.L.map((_,i)=>S.st[g.id+i]||0));
 function burst(){if(reduced)return;const b=document.createElement('div');b.className='burst';b.innerHTML=Array.from({length:30},()=>`<i style="--x:${Math.round((Math.random()-.5)*900)}px;--y:${Math.round(-200-Math.random()*500)}px;--r:${Math.round(Math.random()*720)}deg;animation-delay:${Math.round(Math.random()*200)}ms"></i>`).join('');document.body.append(b);setTimeout(()=>b.remove(),1900)}
@@ -296,10 +528,12 @@ ${GAMES.map((g,i)=>`<g class="bld" data-a="game" data-g="${i}" role="button" tab
 
 function hdr(){const t=total();
  hd.innerHTML=V.v==='hub'
-  ?`<div class=hero><div><h1>Money Town</h1><p>Six games about saving, investing, budgeting, debt and running a business. Tap a building to start.</p></div><div class=me><b>★ ${t}</b><span>of ${MAX} stars</span><span class=rk>${rank()}</span></div></div>`
-  :`<div class=mini><button data-a=hub>◀ Town</button><span>${esc(GAMES[V.g].name)}</span><span class=tot>★ ${t} · ${rank()}</span></div>`}
+  ?`<div class=hero><div><h1>Money Town</h1><p>Live a whole financial life in the campaign, and sharpen each skill in the Academy: saving, investing, budgeting, debt and running a business.</p></div><div class=me><button class=mute data-a=mute aria-label="Sound" aria-pressed=${!S.mute}>${spk()}</button><b>★ ${t}</b><span>of ${MAX} stars</span><span class=rk>${rank()}</span></div></div>`
+  :`<div class=mini><button data-a=hub>◀ Town</button><span>${V.v==='camp'?'Campaign':esc(GAMES[V.g].name)}</span><span class=tot>★ ${t} · ${rank()}</span><button class=mute data-a=mute aria-label="Sound" aria-pressed=${!S.mute}>${spk()}</button></div>`}
 function hub(){town();const note=navigator.serviceWorker&&navigator.serviceWorker.controller?'Saved on this device: plays with no internet. Progress stays on this device.':'To install on iPad: open in Safari, tap Share, then Add to Home Screen. After the first visit it runs with no internet.';
- app.innerHTML=`<div class=cards>${GAMES.map((g,i)=>`<button class=gcard data-a=game data-g=${i}><b>${g.name}</b><small>${g.topic}</small><span>${g.blurb}</span><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span></button>`).join('')}</div><p class=foot>${note}</p>`}
+ const r=S.run;app.innerHTML=`<button class=campb data-a=camp><span class=trio>${[0,1,2].map(i=>avatar(i,60)).join('')}</span><span class=ct><small>Strategy campaign</small><b>Live a whole financial life</b><span>Plan every year from age 22: budget, invest, crush debt, build cafés and rental flats, and survive crashes and scams. Reach financial freedom as young as you can.</span></span><span class=cta>${r&&!r.over?`Continue as ${CH[r.ci].n}<small>age ${r.age}</small>`:'Play'}<small>★ ${campTotal()} / 9</small></span></button>
+<h2 class=sec>Academy</h2><p class=small>Short games that each teach one skill. Stars here unlock perks in the campaign.</p>
+<div class=cards>${GAMES.map((g,i)=>{const pk=PERKS.find(p=>p.g===i),on=gs(g)>=pk.need;return`<button class=gcard data-a=game data-g=${i}><b>${g.name}</b><small>${g.topic}</small><span>${g.blurb}</span><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span><span class="pk${on?' on':''}">${on?'Perk unlocked':`Perk at ${pk.need}★`}: ${pk.n}</span></button>`}).join('')}</div><p class=foot>${note}</p>`}
 function levels(){const g=GAMES[V.g];
  app.innerHTML=`<div class=bar><h2>${g.name}</h2><span class=gold>★ ${gs(g)} / ${g.L.length*3}</span></div><p class=brief>${g.blurb}</p><div class=lvls>${g.L.map((l,i)=>{const s=S.st[g.id+i]||0,open=!i||S.st[g.id+(i-1)]>0||s>0;return`<button class=lv data-a=play data-i=${i} ${open?'':'disabled'}><small>Level ${i+1}</small><b>${l.t}</b><span class=gold>${open?stars(s):'Locked'}</span></button>`}).join('')}</div>`}
 function play(){const g=GAMES[V.g],L=g.L[V.i];
@@ -307,12 +541,12 @@ function play(){const g=GAMES[V.g],L=g.L[V.i];
  PLAY[g.id](L,$('#stage'))}
 function finish(n,msg){const g=GAMES[V.g],L=g.L[V.i],k=g.id+V.i;
  if(n>(S.st[k]||0)){S.st[k]=n;save()}
- if(n)burst();hdr();$('#best').textContent=stars(S.st[k]||0);
+ if(n)burst();snd(n?'good':'bad');hdr();$('#best').textContent=stars(S.st[k]||0);
  const next=V.i+1<g.L.length;
- $('#res').innerHTML=`<div class="res${n?' win':''}"><div class=big>${n?stars(n):'Not yet'}</div>${msg?`<p>${msg}</p>`:''}${n?`<p><b>Takeaway:</b> ${L.tip}</p>`:''}<div class=row><button data-a=retry>Play again</button>${n&&next?'<button class=pri data-a=next>Next level</button>':''}${n&&!next?'<button class=pri data-a=hub>Back to town</button>':''}</div></div>`;
+ $('#res').innerHTML=`<div class="res${n?' win':''}"><div class=big>${n?popStars(n):'Not yet'}</div>${msg?`<p>${msg}</p>`:''}${n?`<p><b>Takeaway:</b> ${L.tip}</p>`:''}<div class=row><button data-a=retry>Play again</button>${n&&next?'<button class=pri data-a=next>Next level</button>':''}${n&&!next?'<button class=pri data-a=hub>Back to town</button>':''}</div></div>`;
  $('#res').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'})}
-function render(){hdr();if(V.v==='hub')hub();else{tw.innerHTML='';V.v==='game'?levels():play()}}
-function go(v){stopAll();V=v;render();scrollTo(0,0)}
+function render(){hdr();app.onclick=app.oninput=null;if(V.v==='hub')hub();else{tw.innerHTML='';V.v==='camp'?campView():V.v==='game'?levels():play()}}
+function go(v){stopAll();document.querySelectorAll('.ov').forEach(x=>x.remove());CB=false;const f=()=>{V=v;render();scrollTo(0,0)};if(document.startViewTransition&&!reduced)document.startViewTransition(f);else f()}
 const PLAY={};
 
 /* ---------- 1. Compound Garden ---------- */
@@ -393,7 +627,7 @@ PLAY.cf=(L,st)=>{let d=0,p=L.p0,q=L.q0,busy=false,tot=0,totBest=0;const multi=L.
    const ratio=ratio1,pass=pass1,n=pass?Math.max(1,starsBy(ratio,.97,.9,-99)):0;
    if(pass)finish(n,`Profit ${money(r.profit,2)}: ${Math.round(Math.max(0,ratio)*100)}% of the best possible day.`);else{const m=$('#cm');m.textContent=L.goal!=null?'You lost money today. Check the break-even line under the sliders, then try again.':`You made ${Math.round(Math.max(0,ratio)*100)}% of the best possible profit; you need ${Math.round(L.rel*100)}%. Try another price or order size.`;m.className='msg no'}};
   if(reduced){vis.forEach(o=>{run.cnt[o.a]++;if(o.a==='buy'){run.left--;run.till+=p}});return end()}
-  const TT=D+2*WK+100;tween(TT,t=>{const el=t*TT;vis.forEach(o=>{if(!o.c&&el-o.t0>=WK){o.c=1;run.cnt[o.a]++;if(o.a==='buy'){run.left--;run.till+=p}}});scene(t,run,el)},end)};
+  const TT=D+2*WK+100;tween(TT,t=>{const el=t*TT;vis.forEach(o=>{if(!o.c&&el-o.t0>=WK){o.c=1;run.cnt[o.a]++;if(o.a==='buy'){run.left--;run.till+=p;if(run.cnt.buy%6===1)snd('cash')}}});scene(t,run,el)},end)};
  st.oninput=e=>{if(busy)return;if(e.target.id==='cp')p=+e.target.value;if(e.target.id==='cq')q=+e.target.value;info();scene(0,null,0)};
  st.onclick=e=>{if(e.target.closest('[data-k=open]')&&!busy)open()};
  info();scene(0,null,0)};
@@ -445,9 +679,9 @@ function brCatch(L,st){const items=shuffle(L.items,rng(Date.now()%1e6)),all=sum(
  const drop=()=>{if(i>=items.length)return end();busy=false;const[n,a]=items[i];$('#bc').textContent=`Bill ${i+1} of ${items.length}`;$('#rain').innerHTML=`<div class=bill id=bill style="animation-duration:${L.T}s"><b>${esc(n)}</b><span>${money(a)}</span></div>`;$('#bfb').innerHTML='';$('#bill').onanimationend=()=>pick(null)};
  const fly=(el,to)=>{if(reduced||!el.animate)return;const a=el.getBoundingClientRect(),b=to.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute('id');Object.assign(c.style,{position:'fixed',left:a.left+'px',top:a.top+'px',margin:0,transform:'none',animation:'none',zIndex:8,pointerEvents:'none'});document.body.append(c);c.animate([{transform:'none',opacity:1},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.3)`,opacity:.3}],{duration:420,easing:'ease-in'}).onfinish=()=>c.remove()};
  const pick=c=>{if(busy)return;busy=true;const[n,a,k,why]=items[i],bill=$('#bill');if(!bill)return;const cur=getComputedStyle(bill).transform;bill.style.transform=cur==='none'?'':cur;bill.style.animation='none';
-  if(c===k){hits++;tot[k]+=a;$('#bs').textContent=`Right so far: ${hits}`;fly(bill,st.querySelector(`[data-c=${k}]`));bill.remove();
+  if(c===k){hits++;tot[k]+=a;snd('coin');$('#bs').textContent=`Right so far: ${hits}`;fly(bill,st.querySelector(`[data-c=${k}]`));bill.remove();
    $('#f-'+k).style.height=Math.min(100,tot[k]/all/.6*100)+'%';$('#t-'+k).textContent=money(tot[k]);later(()=>{i++;drop()},reduced?120:460)}
-  else{bill.style.animation='shake .4s';$('#bfb').innerHTML=`<span class=no>${c?'✗ Not '+BL[c]+'.':'It landed!'}</span> ${esc(n)} is a <b>${BL[k]}</b>${why?': '+esc(why):'.'} <button class=pri data-k=next>Next bill</button>`}};
+  else{snd('bad');bill.style.animation='shake .4s';$('#bfb').innerHTML=`<span class=no>${c?'✗ Not '+BL[c]+'.':'It landed!'}</span> ${esc(n)} is a <b>${BL[k]}</b>${why?': '+esc(why):'.'} <button class=pri data-k=next>Next bill</button>`}};
  const end=()=>{const acc=hits/items.length,n=starsBy(acc,.95,.85,.7),cs=sum(Object.values(tot))||1;st.querySelector('#rain').innerHTML='';finish(n,`${hits} of ${items.length} sorted right. Of what you caught: needs ${Math.round(tot.need/cs*100)}%, wants ${Math.round(tot.want/cs*100)}%, save ${Math.round(tot.save/cs*100)}%. ${n?'':'You need 70% to clear this level.'}`)};
  st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='jar')pick(b.dataset.c);if(b.dataset.k==='next'){i++;drop()}};
  drop()}
@@ -495,23 +729,172 @@ PLAY.sc=(L,st)=>{const deck=shuffle(L.cards,rng(Date.now()%1e6));let i=0,hits=0,
   sw.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;sw.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;sw.style.setProperty('--l',Math.max(0,-dx/110));sw.style.setProperty('--r',Math.max(0,dx/110))};
   sw.onpointerup=sw.onpointercancel=()=>{if(x0==null)return;x0=null;if(Math.abs(dx)>110)decide(dx>0);else{sw.style.transition='transform .3s';sw.style.transform='';sw.style.setProperty('--l',0);sw.style.setProperty('--r',0)}}};
  const deal=()=>{if(i>=deck.length)return end();busy=false;$('#sci').textContent=`Card ${i+1} of ${deck.length}`;$('#scs').textContent=`Right so far: ${hits}`;$('#deck').innerHTML=`<div class="swipe in" id=sw><span class=tagl>${L.l}</span><span class=tagr>${L.r}</span>${esc(deck[i][0])}</div>`;$('#scm').innerHTML='';bind()};
- const decide=right=>{if(busy)return;busy=true;const[,a,why]=deck[i],sw=$('#sw'),ok=right===a;if(ok)hits++;$('#scs').textContent=`Right so far: ${hits}`;
+ const decide=right=>{if(busy)return;busy=true;const[,a,why]=deck[i],sw=$('#sw'),ok=right===a;if(ok)hits++;snd(ok?'coin':'bad');$('#scs').textContent=`Right so far: ${hits}`;
   sw.style.transition='transform .45s ease-in, opacity .45s';sw.style.transform=`translateX(${right?900:-900}px) rotate(${right?28:-28}deg)`;sw.style.opacity='0';
   $('#scm').innerHTML=`<span class=${ok?'ok':'no'}>${ok?'✓ Right.':'✗ Not quite.'}</span> It’s <b>${a?L.r:L.l}</b>: ${esc(why)}<br><button class=pri data-k=next style="margin-top:10px">Next card</button>`};
  const end=()=>{const acc=hits/deck.length,n=starsBy(acc,.95,.85,.7);$('#deck').innerHTML='';finish(n,`${hits} of ${deck.length} right.${n?'':' You need 70% to clear this level.'}`)};
  st.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='l'||k==='r'){if(!busy&&$('#sw'))decide(k==='r')}if(k==='next'){i++;deal()}};
  deal()};
 
+/* ---------- sound (synthesized, works offline) ---------- */
+let AC=null;
+const TONES={tap:[[660,.04]],coin:[[988,.06],[1319,.14]],cash:[[1568,.04]],good:[[523,.09],[659,.09],[784,.09],[1047,.22]],bad:[[392,.14],[294,.28]],build:[[262,.07],[330,.07],[392,.07],[523,.16]]};
+function snd(k){if(S.mute)return;try{AC=AC||new(self.AudioContext||self.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime+.01;for(const[fr,d]of TONES[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=k==='bad'?'triangle':'sine';o.frequency.value=fr;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==='cash'?.05:.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.75}}catch(e){}}
+const spk=()=>`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${S.mute?'<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>':'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}</svg>`;
+const popStars=n=>[0,1,2].map(i=>`<span class="pop" style="animation-delay:${.15+i*.18}s">${i<n?'★':'☆'}</span>`).join('');
+
+/* ---------- campaign UI ---------- */
+const PERKS=[{g:0,need:6,n:'Growth forecast',d:'See the age your current plan reaches freedom.'},{g:1,need:6,n:'Business sense',d:'See a café’s expected profit before you set its price.'},{g:2,need:6,n:'Risk radar',d:'See a good, typical and bad year for your investment mix.'},{g:3,need:6,n:'Budget planner',d:'See your needs, wants and savings split against 50/30/20.'},{g:4,need:4,n:'Debt radar',d:'See each debt’s yearly interest and which one to pay first.'},{g:5,need:4,n:'Scam radar',d:'Get a warning on offers with red flags.'}];
+const perk=i=>gs(GAMES[PERKS[i].g])>=PERKS[i].need;
+const lockTxt=i=>`<p class="lock">Locked perk, <b>${PERKS[i].n}</b>: ${PERKS[i].d.replace(/^See/,'see').replace(/^Get/,'get')} Earn ${PERKS[i].need}★ in ${GAMES[PERKS[i].g].name} to unlock it.</p>`;
+const campTotal=()=>sum(Object.values(S.cs||{}));
+const HAIR=['<path d="M18 28q0-17 14-17t14 17q-4-8-14-8t-14 8z" fill="#3b2416"/><circle cx="46" cy="17" r="6.5" fill="#3b2416"/>','<path d="M19 26q1-15 13-15t13 15q-4-7-13-7t-13 7z" fill="#1d1b2e"/>','<path d="M17 28q-2-18 15-18t15 18q-3-10-15-10t-15 10z" fill="#c26a2b"/><circle cx="27" cy="29" r="4.6" fill="none" stroke="#1d1b2e" stroke-width="1.6"/><circle cx="37" cy="29" r="4.6" fill="none" stroke="#1d1b2e" stroke-width="1.6"/><path d="M31.6 29h1" stroke="#1d1b2e" stroke-width="1.6"/>'];
+const SKIN=['#f2c7a5','#8d5a3b','#e8b48f'];
+const avatar=(ci,sz=64)=>`<svg class="av" width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${CH[ci].col}"/><path d="M11 64c2-13 10-19 21-19s19 6 21 19z" fill="#fffbe8"/><circle cx="32" cy="29" r="13" fill="${SKIN[ci]}"/>${HAIR[ci]}<circle cx="27" cy="29.5" r="1.9" fill="#1d1b2e"/><circle cx="37" cy="29.5" r="1.9" fill="#1d1b2e"/><path d="M27.5 35q4.5 3.5 9 0" stroke="#1d1b2e" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+let CT='budget',CB=false;
+const hap=h=>h>0?`happiness +${h}`:h<0?`happiness −${-h}`:'happiness steady';
+function campView(){app.onclick=campClick;app.oninput=campInput;const s=S.run;if(!s)return charSelect();if(s.over)return campEnd();campMain()}
+function charSelect(){app.innerHTML=`<div class=bar><h2>A life in Money Town</h2></div>
+<p class=brief>You start at 22 with a job, some debt and big plans. Every year you choose where to live, how to spend, what to invest in, which debts to crush and which businesses to build. Surprises will test you. Win by reaching <b>financial freedom</b>: passive income that covers all your costs. The younger you get there, the more stars.</p>
+<div class=chars>${CH.map((c,i)=>`<button class=char data-k=newrun data-i=${i}>${avatar(i,84)}<b>${c.n}</b><small>${c.job}</small><span>Take-home pay <b>${money(c.pay)}</b> a year</span><span>${c.debts.map(d=>`${d.n}: ${money(d.bal)} at ${Math.round(d.apr*100)}%`).join('<br>')}</span><span class=small>${c.blurb}</span><span class=gold>${stars(S.cs?.[i]||0)}</span><span class=small>★★★ free by ${c.stars[0]} · ★★ by ${c.stars[1]} · ★ by 62</span></button>`).join('')}</div>
+<h3 class=sec>Perks from the Academy</h3><p class=small>Earn stars in the Academy games to unlock extra information in the campaign.</p><div class=perks>${PERKS.map((p,i)=>`<div class="perk${perk(i)?' on':''}"><b>${p.n}</b><span>${p.d}</span><small>${perk(i)?'Unlocked':`Needs ${p.need}★ in ${GAMES[p.g].name} (you have ${gs(GAMES[p.g])})`}</small></div>`).join('')}</div>`}
+function campMain(){app.innerHTML=`<div class=camp id=camp><div class=hud id=hud></div>
+<div class=cg><div class="panel ca"><svg id=city class=scene viewBox="0 0 760 400" role=img aria-label="Your part of town: work, home, bank and four business lots"></svg><p class=small id=tick>Plan your year in the tabs, then press Live the year.</p></div>
+<div class="panel plan cp" id=plan><div class=tabs role=tablist>${[['budget','Budget'],['invest','Invest'],['debt','Debt'],['biz','Business']].map(([k,l])=>`<button role=tab data-k=tab data-t=${k} aria-selected=${CT===k}>${l}</button>`).join('')}</div><div id=tab></div><button class="pri go" data-k=live id=live></button></div>
+<div class="panel cj"><h3>Your journey</h3><svg id=jc class=scene viewBox="0 0 760 250" role=img aria-label="Net worth, passive income and costs by age"></svg></div></div>
+<div class=row><button data-k=quit>Start over</button><span id=qc></span></div></div>`;campRefresh()}
+const prevHud={};
+function hud(){const s=S.run,p=passive(s),c=costs(s),fr=Math.min(1,Math.max(0,p/c)),hc=s.h<30?'var(--bad)':s.h<45?'#ff9f1c':'var(--good)',el=$('#hud');if(!el)return;
+ const st=[['cash','Cash',s.cash],['port','Invested',s.port],['debt','Debt',debtTotal(s,1)],['nw','Net worth',netWorth(s)]];
+ el.innerHTML=`<div class=who>${avatar(s.ci,52)}<div><b>${CH[s.ci].n}, age ${s.age}</b><small>${CH[s.ci].job} · pay ${money(s.pay)} a year${s.hustle===2?' + side hustle':''}</small></div></div>${st.map(([k,l,v])=>`<div class=stat><small>${l}</small><b id=h-${k}${k==='debt'&&v>0?' class=no':''}>${money(v)}</b></div>`).join('')}
+ <div class=meter><small>Happiness ${s.h}${s.burn?' · burning out!':''}</small><span><i style="width:${s.h}%;background:${hc}"></i></span></div>
+ <div class=meter><small>Freedom ${Math.round(fr*100)}%: passive income ${money(p)} of ${money(c)} yearly costs</small><span><i style="width:${(fr*100).toFixed(1)}%;background:var(--gold)"></i></span></div>`;
+ for(const[k,,v]of st){if(prevHud[k]!=null&&Math.abs(prevHud[k]-v)>.5){const from=prevHud[k],e2=$('#h-'+k);tween(600,t=>{e2.textContent=money(from+(v-from)*ease(t))})}prevHud[k]=v}}
+function campRefresh(nl){const s=S.run;hud();$('#city').innerHTML=city(s,nl);renderTab();journey();$('#live').innerHTML=`Live the year<small>age ${s.age} → ${s.age+1}</small>`}
+function renderTab(){$('#tab').innerHTML=({budget:budgetTab,invest:investTab,debt:debtTab,biz:bizTab})[CT](S.run)}
+function budgetTab(s){const L=living(s),dp=sum(s.debts.map(debtPay)),bz=sum(s.biz.map(b=>b.k==='cafe'?cafeProfit(s,b):b.rent*.95-b.cost)),hu=s.hustle===2?6000*s.f:0,own=s.match?.05*s.pay:0,inc=s.pay-own+hu+bz,net=inc-L-dp;
+ let split='';if(perk(3)){const needs=HOUSE[s.house].c*s.f+LIFE[0].c*s.f+s.extra+dp,wants=(LIFE[s.life].c-LIFE[0].c)*s.f,sv=Math.max(0,net),T=needs+wants+sv||1,P=x=>Math.round(x/T*100);
+  split=`<h3>Budget planner</h3><div class=stack style="margin-top:0">${[[needs,'#4c8dff'],[wants,'#ff9f1c'],[sv,'#3fae5a']].map(([v,c])=>`<span style="width:${v/T*100}%;background:${c}"></span>`).join('')}</div><p class=small>Needs ${P(needs)}% (aim ≤ 50) · wants ${P(wants)}% (≤ 30) · saving ${P(sv)}% (≥ 20)</p>`}else split=lockTxt(3);
+ return`<h3>Home</h3><div class=seg>${HOUSE.map((h,i)=>`<button data-k=house data-i=${i} aria-pressed=${s.house===i}>${h.n}<small>${money(h.c*s.f)}/yr · ${hap(h.h)}</small></button>`).join('')}</div>
+<h3>Lifestyle</h3><div class=seg>${LIFE.map((h,i)=>`<button data-k=life data-i=${i} aria-pressed=${s.life===i}>${h.n}<small>${money(h.c*s.f)}/yr · ${hap(h.h)}</small></button>`).join('')}</div>
+${s.hustle?`<div class=nrow><span>Side hustle: ${money(6000*s.f)} a year, happiness −6</span><button data-k=hustle aria-pressed=${s.hustle===2}>${s.hustle===2?'Running':'Paused'}</button></div>`:''}
+<div class=pl><div><span>Take-home pay${s.match?' (after 5% to retirement)':''}</span><b class=ok>${money(s.pay-own)}</b></div>${hu?`<div><span>Side hustle</span><b class=ok>${money(hu)}</b></div>`:''}${s.biz.length?`<div><span>Businesses (expected)</span><b class=${bz>=0?'ok':'no'}>${money(bz)}</b></div>`:''}<div><span>Home and lifestyle${s.extra>1?' (with extras)':''}</span><b class=no>−${money(L)}</b></div>${dp?`<div><span>Debt payments</span><b class=no>−${money(dp)}</b></div>`:''}<div class=tot><span>Left to save this year</span><b class=${net>=0?'ok':'no'}>${money(net)}</b></div></div>
+${split}<p class=small>Happiness drifts back toward 60, then your choices push it. Below 30 you burn out and lose 15% of your pay; above 55 you get bigger raises.</p>`}
+function investTab(s){const mo=s.cash/(living(s)/12),rr=perk(2)?riskRange(s.mix):null,fa=perk(0)?forecast(s):0,pc=x=>(x>=0?'+':'−')+Math.abs(x*100).toFixed(0)+'%';
+ return`<p>Invested <b>${money(s.port)}</b> · cash <b>${money(s.cash)}</b>, enough for ${mo.toFixed(1)} months of costs</p>
+<h3>Your mix, rebalanced every year</h3>${AS.map((a,i)=>`<div class=arow><i style="background:${a.c}"></i><div><b>${a.n}</b><small>${i?a.d:'2% a year, never drops. Whatever you don’t place stays here.'}</small></div>${i?`<button data-k=dn data-i=${i} aria-label="Less ${a.n}" ${s.mix[i]?'':'disabled'}>−</button>`:'<span></span>'}<b class=pc>${s.mix[i]*10}%</b>${i?`<button data-k=up data-i=${i} aria-label="More ${a.n}" ${s.mix[0]?'':'disabled'}>+</button>`:'<span></span>'}</div>`).join('')}
+<div class=stack>${AS.map((a,i)=>`<span style="width:${s.mix[i]*10}%;background:${a.c}"></span>`).join('')}</div>
+${rr?`<p class=small>Risk radar: a good year ${pc(rr.good)}, a typical year ${pc(rr.typ)}, a bad year ${pc(rr.bad)}.</p>`:lockTxt(2)}
+<h3>Move money</h3><div class=chips2><button data-k=inv data-a=1000 ${s.cash>=1?'':'disabled'}>Invest $1,000</button><button data-k=inv data-a=5000 ${s.cash>=1?'':'disabled'}>Invest $5,000</button><button data-k=inv data-a=rest ${s.cash>living(s)/4?'':'disabled'}>Invest all but 3 months of costs</button></div>
+<div class=chips2 style="margin-top:8px"><button data-k=inv data-a=-1000 ${s.port>=1?'':'disabled'}>Withdraw $1,000</button><button data-k=inv data-a=-5000 ${s.port>=1?'':'disabled'}>Withdraw $5,000</button><button data-k=inv data-a=all ${s.port>=1?'':'disabled'}>Sell everything</button></div>
+${perk(0)?`<p>Growth forecast: ${fa?`on this plan you reach freedom at about <b>${fa}</b>.`:'on this plan you won’t reach freedom by 62.'}</p>`:lockTxt(0)}`}
+function debtTab(s){if(!s.debts.length)return`<p class="ok big1">Debt free!</p><p class=small>Every dollar you earn is now yours to save, invest or enjoy.</p>`;const top=[...s.debts].sort((a,b)=>b.apr-a.apr)[0];
+ return s.debts.map((d,j)=>`<div class=debt><div class=dh><div><b>${d.n}</b><small>${(d.apr*100).toFixed(1)}% a year · pays ${money(debtPay(d))} a year</small>${perk(4)?`<small>Interest this year: <b>${money(d.bal*d.apr)}</b>${d===top&&s.debts.length>1&&d.apr>0?' · <b class=no>highest rate: pay this first</b>':''}</small>`:''}</div><b class=big2>${money(d.bal)}</b></div><div class=chips2><button data-k=pay data-j=${j} data-a=500 ${s.cash>=1?'':'disabled'}>Pay $500</button><button data-k=pay data-j=${j} data-a=2000 ${s.cash>=1?'':'disabled'}>Pay $2,000</button><button data-k=pay data-j=${j} data-a=max ${s.cash>=1?'':'disabled'}>${s.cash>=d.bal?`Pay it all off: ${money(d.bal)}`:`Pay all my cash: ${money(s.cash)}`}</button></div></div>`).join('')+(perk(4)?'':lockTxt(4))+`<p class=small>Credit cards charge 24%, and the minimum payment is the interest plus 10% of the balance. Extra payments come from your cash and cut the balance straight away.</p>`}
+const cafeHint=(s,b)=>`About <b>${cafeCustomers(s,b)}</b> customers a day will pay this price.`+(perk(1)?` Expected profit: <b class=${cafeProfit(s,b)>=0?'ok':'no'}>${money(cafeProfit(s,b))}</b> a year.`:b.last!=null?` Last year’s profit: ${money(b.last)}.`:'');
+function bizTab(s){const need=x=>s.cash<x?` <small>(you need ${money(x-s.cash)} more cash)</small>`:'';
+ return`<p class=small>You own ${s.biz.length} of ${LOTS} lots. Business income counts toward freedom. Running a café costs 2 happiness a year per level.</p>`+s.biz.map(b=>b.k==='cafe'?`<div class=bz><h4>Café · level ${b.lvl}</h4><label class=sl><span>Price per cup: <b id=cpv${b.id}>${money(b.price,2)}</b></span><input type=range data-k=price data-id=${b.id} min=1.5 max=7 step=.25 value=${b.price}></label><p id=cph${b.id}>${cafeHint(s,b)}</p><div class=chips2>${b.lvl<3?`<button data-k=cup data-id=${b.id} ${s.cash<CAFE.up[b.lvl-1]*s.f?'disabled':''}>Upgrade to level ${b.lvl+1}: ${money(CAFE.up[b.lvl-1]*s.f)}</button>`:''}<button data-k=sell data-id=${b.id}>Sell for ${money(sellValue(s,b))}</button></div>${b.lvl<3?`<p class=small>Level ${b.lvl+1} serves ${Math.round(CAFE.N[b.lvl]/CAFE.N[b.lvl-1]*100-100)}% more customers but costs more to run.${need(CAFE.up[b.lvl-1]*s.f)}</p>`:''}${perk(1)?'':lockTxt(1)}</div>`
+ :(()=>{const m=mortOf(s,b),mp=m?debtPay(m):0;return`<div class=bz><h4>Rental flat</h4><div class=pl><div><span>Value</span><b>${money(b.val)}</b></div><div><span>Mortgage left</span><b class=no>${money(m?m.bal:0)}</b></div><div><span>Rent a year</span><b class=ok>${money(b.rent)}</b></div><div><span>Upkeep and taxes</span><b class=no>−${money(b.cost)}</b></div><div><span>Mortgage payments</span><b class=no>−${money(mp)}</b></div><div class=tot><span>Cash it brings in</span><b class=${flatNet(s,b)>=0?'ok':'no'}>${money(flatNet(s,b))}</b></div></div><div class=chips2><button data-k=sell data-id=${b.id}>Sell for ${money(sellValue(s,b))} after fees and mortgage</button></div></div>`})()).join('')
+ +(lotsFree(s)?`<div class="bz empty"><h4>Empty lot</h4><div class=chips2><button data-k=bcafe ${s.cash<CAFE.cost*s.f?'disabled':''}>Build a café: ${money(CAFE.cost*s.f)}</button><button data-k=bflat ${s.cash<flatCash(s)?'disabled':''}>Buy a rental flat: ${money(flatCash(s))} down</button></div><p class=small>Cafés earn more when priced well, but suffer in bad years. A flat costs ${money(FLAT.price*s.f)}: 20% down plus 3% fees from your cash, and the rest is a 25-year mortgage at 6.5%. It rents for ${money(FLAT.rent*s.f)} a year. Need more cash? Withdraw from your investments in the Invest tab.</p></div>`:'')}
+function campClick(e){const b=e.target.closest('[data-k]');if(!b||CB)return;const k=b.dataset.k,s=S.run,i=+b.dataset.i;let nl=null;
+ if(k==='newrun'){S.run=newRun(i,(Math.random()*2**31)|0);CT='budget';for(const x in prevHud)delete prevHud[x];save();snd('good');return go({v:'camp'})}
+ if(k==='again'){S.run=newRun(s.ci,(Math.random()*2**31)|0);CT='budget';for(const x in prevHud)delete prevHud[x];save();snd('good');return go({v:'camp'})}
+ if(k==='choose'||k==='quit2'){S.run=null;save();return go({v:'camp'})}
+ if(k==='quit'){$('#qc').innerHTML='Give up this life? <button class=pri data-k=quit2>Yes, start over</button> <button data-k=quit0>Keep playing</button>';return}
+ if(k==='quit0'){$('#qc').innerHTML='';return}
+ if(k==='live')return liveYear();
+ if(k==='tab'||k==='lot'){CT=k==='lot'?'biz':b.dataset.t;snd('tap');document.querySelectorAll('[data-k=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===CT));renderTab();if(k==='lot'&&innerWidth<900)$('#plan').scrollIntoView({behavior:reduced?'auto':'smooth'});return}
+ if(!s||s.over)return;
+ if(k==='house')s.house=i;if(k==='life')s.life=i;if(k==='hustle')s.hustle=s.hustle===2?1:2;
+ if(k==='up'&&s.mix[0]>0){s.mix[0]--;s.mix[i]++}if(k==='dn'&&s.mix[i]>0){s.mix[i]--;s.mix[0]++}
+ if(k==='inv'){const a=b.dataset.a,v=a==='rest'?s.cash-living(s)/4:a==='all'?-s.port:+a;if(invest(s,v))snd('coin')}
+ if(k==='pay'){const d=s.debts[+b.dataset.j];if(d&&payDebt(s,d,b.dataset.a==='max'?s.cash:+b.dataset.a))snd('coin')}
+ const bz=s.biz.find(x=>x.id===+b.dataset.id);
+ if(k==='bcafe'&&buildCafe(s)){nl=s.biz.at(-1).id;snd('build')}
+ if(k==='bflat'&&buyFlat(s)){nl=s.biz.at(-1).id;snd('build')}
+ if(k==='cup'&&bz&&upCafe(s,bz)){nl=bz.id;snd('build')}
+ if(k==='sell'&&bz){sellBiz(s,bz);snd('cash')}
+ if(['house','life','hustle','up','dn'].includes(k))snd('tap');
+ save();campRefresh(nl)}
+function campInput(e){const el=e.target;if(el.dataset.k!=='price'||CB)return;const s=S.run,b=s.biz.find(b=>b.id===+el.dataset.id);if(!b)return;b.price=+el.value;$('#cpv'+b.id).textContent=money(b.price,2);$('#cph'+b.id).innerHTML=cafeHint(s,b);save();hud()}
+
+/* ---------- the city ---------- */
+function city(s,nl){const win=(x,y,c,r,w=12,h=14,dx=20,dy=22)=>{let g='';for(let i=0;i<c;i++)for(let j=0;j<r;j++)g+=`<rect x="${x+i*dx}" y="${y+j*dy}" width="${w}" height="${h}" rx="2" class="win"/>`;return g};
+ const home=[`<rect x="140" y="196" width="110" height="104" class="w2"/>${win(150,206,4,4,14,12,24,22)}<path d="M140 196h110" stroke="#7a4f4a" stroke-width="5"/><path d="M252 230l-6 70" stroke="#8a8fa8" stroke-width="2"/>`,
+  `<rect x="148" y="140" width="96" height="160" class="w3"/>${win(158,152,3,5,16,16,28,26)}<rect x="184" y="274" width="24" height="26" fill="#4a4a58"/><path d="M148 140h96" stroke="#3b4c7a" stroke-width="6"/>`,
+  `<path d="M136 214L195 162L254 214Z" fill="#c0504d"/><rect x="146" y="212" width="98" height="88" class="w1"/>${win(156,226,2,1,24,22,58)}<rect x="183" y="254" width="22" height="46" fill="#7a4b2a"/><circle cx="252" cy="262" r="16" class="leaf"/><rect x="249" y="270" width="6" height="30" class="trunk"/><path d="M140 300v-14h116v14M150 286v14M170 286v14M230 286v14" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`][s.house];
+ const lot=i=>{const x=385+i*94,b=s.biz[i],cx=x+43;let g;
+  if(!b)g=`<rect x="${x+2}" y="284" width="82" height="16" rx="3" class="soil"/><path d="M${cx} 300V256" stroke="#7a4b2a" stroke-width="4"/><rect x="${cx-34}" y="236" width="68" height="26" rx="5" fill="#fffbe8" stroke="#c98a00" stroke-width="2"/><text x="${cx}" y="254" text-anchor="middle" class="lsale">For sale</text>`;
+  else if(b.k==='cafe'){const H=56+36*(b.lvl-1),top=300-H;g=`<rect x="${x+4}" y="${top}" width="78" height="${H}" class="w1"/>${b.lvl>1?win(x+14,top+10,3,b.lvl-1,14,14,22,36):''}<rect x="${x+2}" y="${top-7}" width="82" height="8" fill="#7a4b2a"/>${[0,1,2,3,4,5].map(j=>`<path d="M${x+4+j*13} 248h13v10a6.5 6.5 0 0 1-13 0z" fill="${j%2?'#fff':'#ff5d5d'}"/>`).join('')}<rect x="${x+10}" y="266" width="32" height="24" rx="3" class="win"/><rect x="${x+52}" y="266" width="22" height="34" fill="#7a4b2a"/><rect x="${cx-27}" y="${top-31}" width="54" height="22" rx="5" fill="#2d4a3e"/><text x="${cx}" y="${top-15}" text-anchor="middle" class="lsign">Café</text>`}
+  else g=`<path d="M${x} 176L${cx} 150L${x+86} 176Z" fill="#7a5c8a"/><rect x="${x+6}" y="174" width="74" height="126" class="w3"/>${win(x+14,186,3,4,14,16,22,26)}<rect x="${cx-10}" y="276" width="20" height="24" fill="#4a4a58"/>`;
+  return`<g class="lotg" data-k="lot" data-i="${i}" role="button" tabindex="0" aria-label="${b?(b.k==='cafe'?`Café, level ${b.lvl}`:'Rental flat'):`Lot ${i+1}, for sale`}"><g class="${b&&nl===b.id?'rise':''}">${g}</g><text x="${cx}" y="324" text-anchor="middle" class="lname">${b?(b.k==='cafe'?`Café ${'★'.repeat(b.lvl)}`:'Flat'):`Lot ${i+1}`}</text></g>`};
+ return`<defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><rect width="760" height="400" fill="url(#csky)"/>
+<g class="sun"><circle cx="700" cy="56" r="26" class="gcoin spin"/></g><g class="moon"><circle cx="700" cy="56" r="22" fill="#f4f1d0"/><circle cx="711" cy="50" r="19" style="fill:var(--sky1)"/></g>${[[90,40],[300,70],[520,34]].map(([x,y])=>`<circle class="star" cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}
+<g class="cloud" style="animation-duration:50s"><g transform="translate(0 70)" fill="#fff" opacity=".85"><ellipse rx="40" ry="14"/><ellipse cx="-18" cy="-8" rx="20" ry="14"/><ellipse cx="16" cy="-10" rx="22" ry="16"/></g></g>
+<rect y="300" width="760" height="100" class="grass"/><rect y="340" width="760" height="34" class="road"/><path d="M0 357H760" stroke="#fff" stroke-width="2.5" stroke-dasharray="18 14" opacity=".7"/>
+<rect x="22" y="104" width="96" height="196" fill="#8fa3c8"/>${win(32,116,3,7,16,14,28,24)}<rect x="40" y="82" width="60" height="22" rx="4" fill="#1d1b2e"/><text x="70" y="98" text-anchor="middle" class="lsign">WORK</text>
+${home}
+<path d="M262 172L318 140L374 172Z" fill="#e8e4f4" stroke="#8a8fa8" stroke-width="2"/><rect x="262" y="170" width="112" height="8" fill="#c9c4dc"/>${[0,1,2,3].map(j=>`<rect x="${272+j*26}" y="216" width="14" height="74" fill="#f4f1fb" stroke="#c9c4dc" stroke-width="2"/>`).join('')}<rect x="266" y="290" width="104" height="10" fill="#b4aecb"/><rect x="270" y="182" width="96" height="30" rx="5" fill="#fffbe8" stroke="#8a8fa8" stroke-width="2"/><text x="318" y="203" text-anchor="middle" class="bscr" id="bankv">${money(s.port)}</text>
+${[0,1,2,3].map(lot).join('')}
+<text x="70" y="324" text-anchor="middle" class="lname">Work</text><text x="195" y="324" text-anchor="middle" class="lname">${HOUSE[s.house].n}</text><text x="318" y="324" text-anchor="middle" class="lname">Investments</text>
+<g id="fx"></g><text x="20" y="40" class="age" id="mth"></text>`}
+function fx(s,mth,p0,g){const q=(a,c,b,t)=>[(1-t)**2*a[0]+2*(1-t)*t*c[0]+t*t*b[0],(1-t)**2*a[1]+2*(1-t)*t*c[1]+t*t*b[1]];let o='';
+ for(let k=0;k<12;k++){const t1=(mth-k)/.9;if(t1>0&&t1<1){const[x,y]=q([70,104],[130,40],[195,196],t1);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" class="gcoin"/>`}
+  const t2=(mth-k-.35)/.9;if(t2>0&&t2<1){const[x,y]=q([200,196],[260,110],[318,180],t2);o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" class="gcoin" opacity=".8"/>`}}
+ s.biz.forEach((b,i)=>{if(b.k!=='cafe')return;const x=385+i*94;for(let j=0;j<3;j++){const t=(mth*1.7+j/3)%1;o+=`<circle cx="${(x-6+t*60).toFixed(1)}" cy="${(352-t*44).toFixed(1)}" r="5" fill="${['#8aa2c8','#19b37d','#ff9f1c'][j]}"/>`}});
+ $('#fx').innerHTML=o;$('#mth').textContent=`Month ${Math.min(12,Math.floor(mth)+1)}`;$('#bankv').textContent=money(p0*(1+g*Math.min(1,mth/12)))}
+function journey(){const s=S.run,H=s.hist,X=a=>56+(a-AGE0)/(AGE1-AGE0)*680,el=$('#jc');if(!el)return;
+ const nv=H.map(h=>h.nw),hi=Math.max(1000,...nv),lo=Math.min(0,...nv),Y1=v=>128-(v-lo)/(hi-lo)*104;
+ const cm=Math.max(1,...H.map(h=>Math.max(h.p,h.c)))*1.1,Y2=v=>236-Math.max(0,v)/cm*76;
+ const pl=(f,Y)=>H.map(h=>`${X(h.age).toFixed(1)},${Y(f(h)).toFixed(1)}`).join(' '),last=H.at(-1);
+ el.innerHTML=`<rect width="760" height="250" rx="14" class="cbg"/>${[22,32,42,52,62].map(a=>`<line x1="${X(a)}" x2="${X(a)}" y1="20" y2="236" class="grid"/><text x="${X(a)}" y="250" text-anchor="middle" class="ax">${a}</text>`).join('')}
+<line x1="56" x2="736" y1="${Y1(0)}" y2="${Y1(0)}" class="grid"/><text x="62" y="20" class="ml">Net worth at ${last.age}: ${money(last.nw)}</text>
+<polyline points="${pl(h=>h.nw,Y1)}" class="pline"/><circle cx="${X(last.age)}" cy="${Y1(last.nw)}" r="6" fill="var(--good)"/>
+<text x="62" y="152" class="ml"><tspan fill="#c98a00">Passive income ${money(last.p)}</tspan> vs <tspan fill="#ff5d5d">costs ${money(last.c)}</tspan></text>
+<polyline points="${pl(h=>h.c,Y2)}" fill="none" stroke="#ff5d5d" stroke-width="3"/><polyline points="${pl(h=>h.p,Y2)}" fill="none" stroke="#ffbf1f" stroke-width="4"/>`}
+function liveYear(){const s=S.run;if(CB||s.over)return;CB=true;$('#camp').classList.add('busy');snd('tap');
+ const e=startYear(s),g=mixReturn(s.mix,s.yr.m.R),p0=s.port;
+ const months=(a,b,done)=>{let last=a;tween((b-a)*320,t=>{const m=a+(b-a)*t;fx(s,m,p0,g);if(Math.floor(m)>last){last=Math.floor(m);snd('cash')}},done)};
+ const end=()=>{const rep=finishYear(s);if(s.over)S.cs=Object.assign(S.cs||{},{[s.ci]:Math.max(S.cs?.[s.ci]||0,campStars(s))});save();hdr();report(rep)};
+ $('#tick').textContent=e?'Something is coming…':'A quiet year.';months(0,e?6:12,()=>e?evModal(e,()=>months(6,12,end)):end())}
+function overlay(html){const ov=document.createElement('div');ov.className='ov';ov.innerHTML=html;document.body.append(ov);return ov}
+function evModal(e,done){const s=S.run,os=e.o(s);snd('tap');
+ const ov=overlay(`<div class=evc role=dialog aria-modal=true aria-labelledby=evt><small>Age ${s.age} · something happened</small><h3 id=evt>${esc(e.t)}</h3><p>${esc(e.d(s))}</p>${perk(5)&&e.scam?'<p class=radar>Scam radar: this offer has red flags. Think it through.</p>':''}<div class=evo>${os.map((o,i)=>`<button data-i=${i}>${esc(o.l)}</button>`).join('')}</div><div id=evr></div></div>`);
+ ov.querySelector('.evo button').focus();
+ ov.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.go){ov.remove();return done()}if(ov.dataset.done)return;ov.dataset.done=1;const i=+b.dataset.i,o=os[i],msg=choose(s,e,i);snd(o.good?'coin':'bad');
+  ov.querySelectorAll('.evo button').forEach((x,j)=>{x.disabled=true;if(j===i)x.classList.add('picked')});
+  ov.querySelector('#evr').innerHTML=`<p>${o.good?'<b class=ok>Smart move.</b> ':''}${esc(msg.trim())}</p><p class=lesson><b>Lesson:</b> ${esc(e.lesson)}</p><button class=pri data-go=1>Continue the year</button>`;hud();ov.querySelector('[data-go]').focus()}}
+function report(rep){const s=S.run,saved=sum(rep.cash.map(x=>x[1])),mx=Math.max(1,...rep.cash.concat(rep.wealth).map(x=>Math.abs(x[1]))),H=s.hist,pf=H.at(-2),f0=Math.min(1,pf.p/pf.c),f1=Math.min(1,passive(s)/costs(s));
+ const row=([l,v])=>`<div class=rrow><span>${esc(l)}</span><i><em class=${v>=0?'up':'dn'} style="width:${(Math.abs(v)/mx*100).toFixed(1)}%"></em></i><b class=${v>=0?'ok':'no'} data-v="${v}">$0</b></div>`;
+ const head=rep.m.crash?'Market crash year':`Stocks ${rep.m.R[2]>=0?'up':'down'} ${Math.abs(rep.m.R[2]*100).toFixed(0)}% · your mix ${rep.g>=0?'+':'−'}${Math.abs(rep.g*100).toFixed(1)}%`;
+ const ov=overlay(`<div class="evc rep" role=dialog aria-modal=true aria-labelledby=rpt><small>${head}</small><h3 id=rpt>Year report: age ${s.age-1} → ${s.age}</h3>
+<div class=rcols><div><h4>Cash flow</h4>${rep.cash.map(row).join('')}<div class="rrow tot"><span>Saved this year</span><i></i><b class=${saved>=0?'ok':'no'} data-v="${saved}">$0</b></div></div>
+<div><h4>Wealth</h4>${rep.wealth.map(row).join('')||'<p class=small>Nothing invested yet: money in cash only earns 2%.</p>'}<div class="rrow tot"><span>Net worth</span><i></i><b data-v="${rep.nw1}" data-f="${rep.nw0}">$0</b></div><p class=small>${rep.nw1>=rep.nw0?'Up':'Down'} ${money(Math.abs(rep.nw1-rep.nw0))} · happiness ${rep.h0} → ${rep.h1}${rep.raise?` · pay rises ${(rep.raise*100).toFixed(1)}%`:''}</p></div></div>
+${rep.notes.length?`<ul class=notes>${rep.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+<div class=meter><small>Freedom ${Math.round(f1*100)}%: passive income ${money(passive(s))} of ${money(costs(s))} costs</small><span><i id=rfm style="width:${f0*100}%;background:var(--gold)"></i></span></div>
+<div class=row><button class=pri data-go=1>${s.over?'See how it turned out':'Plan the next year'}</button></div></div>`);
+ ov.querySelectorAll('[data-v]').forEach(el=>{const to=+el.dataset.v,from=+(el.dataset.f||0);tween(900,t=>{el.textContent=money(from+(to-from)*ease(t))})});
+ later(()=>{const m=ov.querySelector('#rfm');if(m)m.style.width=f1*100+'%'},300);
+ snd(rep.over==='free'?'good':rep.nw1>=rep.nw0?'coin':'bad');ov.querySelector('[data-go]').focus();
+ ov.onclick=ev=>{if(!ev.target.closest('[data-go]'))return;ov.remove();CB=false;if(s.over)return go({v:'camp'});$('#camp').classList.remove('busy');$('#tick').textContent='Plan your year in the tabs, then press Live the year.';campRefresh()}}
+function campEnd(){const s=S.run,n=campStars(s),c=CH[s.ci],ratio=passive(s)/costs(s);
+ const T={free:`Financially free at ${s.age}!`,broke:'Bankrupt',old:'Out of time'}[s.over];
+ const D={free:`${c.n}’s passive income of ${money(passive(s))} a year now covers all ${money(costs(s))} of yearly costs. Work is optional from here.`,broke:`${c.n}’s debts grew bigger than everything ${c.n} owned plus a year’s pay. Expensive debt and no safety net is a dangerous mix.`,old:`At 62, ${c.n}’s passive income covers ${Math.round(ratio*100)}% of yearly costs. Close, but not free yet.`}[s.over];
+ app.innerHTML=`<div class=bar><h2>A life in Money Town</h2></div><div class="res endc${n?' win':''}">${avatar(s.ci,110)}<div><div class=big>${popStars(n)}</div><h2>${T}</h2><p>${D}</p><p class=small>Net worth ${money(netWorth(s))} · ${s.biz.length} business${s.biz.length===1?'':'es'} · happiness ${s.h} · stars: free by ${c.stars[0]} for ★★★, by ${c.stars[1]} for ★★, by 62 for ★</p></div></div>
+<div class=panel style="margin-top:16px"><h3>Your journey</h3><svg id=jc class=scene viewBox="0 0 760 250" role=img aria-label="Net worth, passive income and costs by age"></svg></div>
+<div class=row><button class=pri data-k=again>Play ${c.n} again</button><button data-k=choose>Choose another person</button><button data-a=hub>Back to town</button></div>`;journey();if(n){burst();snd('good')}else snd('bad')}
+
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(a==='hub')go({v:'hub'});
+ if(a==='camp')go({v:'camp'});
+ if(a==='mute'){S.mute=!S.mute;save();hdr();snd('tap')}
  if(a==='game')go({v:'game',g:b.dataset.g!=null?+b.dataset.g:V.g});
  if(a==='play')go({v:'play',g:V.g,i:+b.dataset.i});
  if(a==='retry')go({...V});
  if(a==='next')go({v:'play',g:V.g,i:V.i+1})});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('bld')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.bld,.lotg')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 if(!self.claude&&'serviceWorker' in navigator&&self.isSecureContext)try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 self.claude?.hot?.snapshot?.(()=>({v:V.v,g:V.g,i:V.i}));
-const start=d=>{if(d&&(d.v==='hub'||d.v==='game'&&GAMES[d.g]||d.v==='play'&&GAMES[d.g]?.L[d.i]))V={v:d.v,g:d.g,i:d.i};render()};
+const start=d=>{if(d&&(d.v==='hub'||d.v==='camp'||d.v==='game'&&GAMES[d.g]||d.v==='play'&&GAMES[d.g]?.L[d.i]))V={v:d.v,g:d.g,i:d.i};render()};
 self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data??{});
 }
 </script>
