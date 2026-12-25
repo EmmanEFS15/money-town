@@ -1,7 +1,7 @@
 {
   "name": "Money Town",
   "short_name": "Money Town",
-  "description": "Philippine money strategy game in pesos: run a business, live a life, grow a brand, plus six quick lessons.",
+  "description": "Philippine money strategy game in pesos: run a business, live a life, grow a brand.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
