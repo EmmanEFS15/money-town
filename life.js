@@ -206,17 +206,27 @@ ${live?`<div class=res><p><b>Life in progress:</b> ${LIFE_PEOPLE[s.person].n}, a
   if(k==='new'){if(live&&!b.dataset.sure){b.dataset.sure=1;b.querySelector('small').textContent='Tap again to replace the life in progress';snd('tap');return}S.life=lifeNew(LPICK.person,LPICK.fam,Date.now()%2147483647);save();go({v:'life',play:1})}}}
 
 function lPlay(){const s=S.life;
- app.innerHTML=`<div class=hud id=lhud></div><div id=lworld></div><div class="row tact"><button class=pri data-k=next>Next month</button><button data-k=run>Play until something happens</button><button data-k=plan>Plan your week</button><button data-k=money>Money</button><button data-k=work>Work</button><button data-k=setup>Change life</button></div>
+ app.innerHTML=`<div class=hud id=lhud></div><div id=coach class=coach hidden></div><div id=lworld></div><div class="row tact"><button class=pri data-k=next>Next month</button><button data-k=run>Play until something happens</button><button data-k=plan>Plan your week</button><button data-k=money>Money</button><button data-k=work>Work</button><button data-k=setup>Change life</button></div>
 <div class="row lplaces"><span class=small>Places:</span>${[['gov','Government office'],['training','Training center'],['padala','Remittance'],['fam','Family'],['mall','Mall'],['hospital','Clinic']].map(([k,n])=>`<button data-k=pl data-v=${k}>${n}</button>`).join('')}</div>
 <p class=small>Or walk into any building on the map. Home plans your week and ends the month.</p>`;
- makeWorld(lifeMap(s.person),{host:$('#lworld'),player:LIFE_PEOPLE[s.person].look,npcs:L_NPCS,label:'Your neighbourhood. Walk into a building to go in. Home plans your week and ends the month.',onEnter:lEnter});$('#world').classList.add('inset');
+ makeWorld(lifeMap(s.person),{host:$('#lworld'),player:LIFE_PEOPLE[s.person].look,npcs:L_NPCS,label:'Your neighbourhood. Walk into a building to go in. Home plans your week and ends the month.',onEnter:lEnter});$('#world').classList.add('inset');lCrowd(s);
  lHud();
  app.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||LBUSY)return;const k=b.dataset.k;
-  if(k==='next')lEnd(1);if(k==='run')lEnd(24);if(k==='plan')lPlan().then(n=>{if(n)lEnd(n)});if(k==='money')lMoney();if(k==='work')lWork();if(k==='pl')({gov:lGov,training:lTrain,padala:lPadala,fam:lFamily,mall:lMall,hospital:lClinic})[b.dataset.v]?.();if(k==='setup')go({v:'life'})};
+  if(k==='coach')COACH?.go(S.life);if(k==='next')lEnd(1);if(k==='run')lEnd(24);if(k==='plan')lPlan().then(n=>{if(n)lEnd(n)});if(k==='money')lMoney();if(k==='work')lWork();if(k==='pl')({gov:lGov,training:lTrain,padala:lPadala,fam:lFamily,mall:lMall,hospital:lClinic})[b.dataset.v]?.();if(k==='setup')go({v:'life'})};
  if(s.ev)later(lEvent,700)}
 
-function lHud(){const s=S.life,el=$('#lhud');if(!el)return;const pas=lifePassive(s),need=lifeNeedA(s),a=lifeAge(s);
- el.innerHTML=`<div class=stat><small>${PH.MONTHS[s.m]} ${PH.year0+Math.floor(s.t/12)}</small><b>Age ${a}</b></div><div class=stat><small>${esc(lifeTitle(s))}</small><b class=gold>${a<=45?'★★★':a<=52?'★★':'★'} pace</b></div><div class=stat><small>Cash</small><b>${peso(s.cash)}</b></div><div class=stat><small>Net worth</small><b>${pesoK(lifeNW(s))}</b></div>
+// Neighbours head to work, the mall and the market; it rains from July to October.
+const LIFE_STEPS=[
+ {t:'Plan your week',d:()=>'At home, choose what you do each evening, set your budget and how much to save. Follow the yellow arrow, or tap the button.',done:s=>!!s.planned||s.t>0,at:()=>'home',btn:()=>'Plan my week',go:()=>lPlan().then(n=>{if(n)lEnd(n)})},
+ {t:'Live your first month',d:()=>'Payday comes in, bills go out, and life happens.',done:s=>s.t>0,at:()=>'home',end:1,btn:()=>'Next month',go:()=>lEnd(1)},
+ {goal:1,t:'Save one month of costs',d:()=>'An emergency fund pays for surprises so they do not go on a credit card. Your savings go there first.',done:s=>(s.hold.dbank||0)>=lifeNeed(s),prog:s=>[s.hold.dbank||0,lifeNeed(s)],at:()=>'bank',btn:()=>'Bank',go:()=>lMoney()},
+ {goal:1,t:'Join Pag-IBIG MP2',d:()=>'MP2 is a government savings plan that has paid about 6 to 7% a year, tax-free. Sign up at the government office.',done:s=>(s.hold.mp2||0)>0,at:()=>'gov',btn:()=>'Government office',go:()=>lGov()},
+ {goal:1,t:'Save three months of costs',d:()=>'Three months covers a job loss or a hospital bill without debt.',done:s=>(s.hold.dbank||0)>=3*lifeNeed(s),prog:s=>[s.hold.dbank||0,3*lifeNeed(s)]},
+ {goal:1,t:'Investments pay a quarter of your costs',d:()=>'At the bank, put savings into funds or stocks. Their returns are your passive income.',done:s=>lifePassive(s)>=lifeNeed(s)/4,prog:s=>[lifePassive(s),lifeNeed(s)/4],at:()=>'bank',btn:()=>'Bank',go:()=>lMoney()},
+ {goal:1,t:'Financial freedom',d:()=>'Passive income covers your usual spending. Then work is a choice.',done:s=>s.over==='win',prog:s=>[lifePassive(s),lifeNeedA(s)]}];
+function lCrowd(s){const w=self.WORLD;if(!w)return;w.crowd(w.map.objs.filter(o=>o.door&&o.id!=='home').map(o=>({id:o.id,w:o.id==='work'||o.id==='mall'?2:1})));w.rain=s.m>=6&&s.m<=9}
+function lHud(){lCrowd(S.life);coach(LIFE_STEPS,S.life);const s=S.life,el=$('#lhud');if(!el)return;const pas=lifePassive(s),need=lifeNeedA(s),a=lifeAge(s);
+ el.innerHTML=`<div class=stat><small>${PH.MONTHS[s.m]} ${PH.year0+Math.floor(s.t/12)}</small><b>Age ${a}</b></div><div class=stat><small>${esc(lifeTitle(s))}</small><b class=gold>${a<=45?'★★★':a<=52?'★★':'★'} pace</b></div><div class=stat><small>Cash</small><b id=lcash>${peso(s.cash)}</b></div><div class=stat><small>Net worth</small><b>${pesoK(lifeNW(s))}</b></div>
 <div class=meter><small>Passive income ${peso(pas)} of ${peso(need)} a month needed (your usual spending)</small><span><i style="width:${clamp(pas/need,0,1)*100}%"></i></span></div>
 <div class=lbars>${lBar('Energy',s.en,'#4c8dff')}${lBar('Health',s.hl,'#3fae5a')}${lBar('Happiness',s.h,'#ff9f1c')}</div>`}
 
@@ -227,7 +237,7 @@ function lEnter(o,w){const out=()=>w.exit();
 // Estimated month: take-home, spending, saving
 function lEst(s){const p=lifePay(s),take=p.slip.net+p.hust,exp=lifeExp(s),dues=sum(s.debts.map(minDue));return{p,take,exp,dues,left:take-exp-dues-Math.min(s.save,Math.max(0,s.cash+take-exp-dues))}}
 const lSum=e=>`<div class=trow><span>Take-home pay and side income</span><span></span><b class=tup>${peso(e.take)}</b></div><div class=trow><span>Spending<small>home, food, transport, wants, padala${e.dues?', loan payments':''}</small></span><span></span><b class=tdn>${peso(-(e.exp+e.dues))}</b></div><div class=trow><span>Left after saving<small>${e.left<0?'Too little: the shortfall comes out of your wallet, then goes on a loan.':'Stays in your wallet.'}</small></span><span></span><b class=${tCls(e.left)}>${peso(e.left)}</b></div>`;
-function lPlan(){const s=S.life,P=LIFE_PEOPLE[s.person],keys=Object.keys(LIFE_ACT);
+function lPlan(){const s=S.life,P=LIFE_PEOPLE[s.person],keys=Object.keys(LIFE_ACT);s.planned=1;
  const body=()=>{const e=lEst(s),mx=Math.max(5000,Math.ceil(e.take/1000)*1000);return`<small>Home</small><h3>Plan your week</h3><p class=small>Tap an evening or weekend slot to change what you do with it.</p>
 <div class=lsch>${s.sched.map((a,i)=>`<button data-k="sl:${i}" style="--c:${LIFE_ACT[a].c}"><small>${LIFE_SLOTS[i]}</small><b>${LIFE_ACT[a].n}</b></button>`).join('')}</div>
 <p class=small>${keys.map(k=>`<b>${LIFE_ACT[k].n}</b>: ${LIFE_ACT[k].d}`).join(' · ')}</p>
@@ -293,12 +303,12 @@ function lClinic(){const s=S.life,own=LIFE_PEOPLE[s.person].hmo;let msg='';
 <div class=trow><span>Term life insurance<small>₱900 a month. Pays your family if something happens to you.</small></span><span></span><button data-k=life aria-pressed=${!!s.life}>${s.life?'On':'Off'}</button></div>`,
   (k,b,rr)=>{if(k==='check'){msg='All clear.'+spend(s,priced(s,1500));s.hl=Math.min(100,s.hl+6)}if(k==='hmo')s.hmo=s.hmo?0:1;if(k==='life')s.life=s.life?0:1;snd('tap');save();rr();lHud()})}
 
-async function lEnd(n){const s=S.life,w=self.WORLD;if(LBUSY||!s||s.over)return;if(s.ev)return lEvent();LBUSY=1;const reps=[];
+async function lEnd(n){const s=S.life,w=self.WORLD;if(LBUSY||!s||s.over)return;if(s.ev)return lEvent();LBUSY=1;const reps=[],c0=s.cash;
  for(let i=0;i<n;i++){const r=lifeMonth(s);if(!r)break;reps.push(r);if(s.ev||s.over||r.newMiss||r.notes.some(x=>/Milestone|Promoted|took back|foreclosed/.test(x)))break}
- save();lHud();const r=reps.at(-1);if(r&&w){const v=r.pay.slip.net+r.pay.bonus+r.pay.hust-r.exp;w.pop(w.p.x,w.p.y-1,pesoK(v),v<0?'#ff8a8a':'#7dff9a');snd(v<0?'bad':'pay');await hold(900);if(self.WORLD!==w)return}
+ save();lHud();const r=reps.at(-1);if(r&&w){const v=r.pay.slip.net+r.pay.bonus+r.pay.hust-r.exp;await playTurn(w,{cash:'#lcash',c0,c1:s.cash,banner:k=>reps.length>1?MON3(reps[Math.min(reps.length-1,Math.floor(k*reps.length))].m):`${MON3(r.m)} DAY ${1+Math.floor(k*29)}`,pops:[{x:w.p.x,y:w.p.y-1,text:pesoK(v),col:v<0?'#ff8a8a':'#7dff9a',snd:v<0?'bad':'pay'}]});if(self.WORLD!==w)return}
  if(r)await lReport(reps);if(self.WORLD!==w)return;if(s.ev&&!s.over)await lEvent();LBUSY=0;if(s.over)go({v:'life'})}
 function lReport(reps){const s=S.life,r=reps.at(-1),sl=r.pay.slip,row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c||tCls(v)}>${peso(v)}</b></div>`,ret=sum(Object.values(r.ret));
- return tSheet(()=>`<small>${PH.MONTHS[r.m]} ${PH.year0+Math.floor(r.t/12)} · age ${23+Math.floor(r.t/12)}</small><h3>Month report</h3>${reps.length>1?`<p class=small>${reps.length} months passed. This is the last one.</p>`:''}
+ return tSheet(()=>`<small>${PH.MONTHS[r.m]} ${PH.year0+Math.floor(r.t/12)} · age ${23+Math.floor(r.t/12)}</small><h3>Month report</h3>${(()=>{const v=sl.net+r.pay.bonus+r.pay.hust-r.exp-r.debt.paid,h=s.hist,d=h.length>1?h.at(-1).nw-h.at(-2).nw:0;return`<div class=hl><span>${v>=0?'Left over after spending and loans':'Short this month'}</span><b class=${tCls(v)}>${signed(v)}</b><small>${r.saved?`You put ${peso(r.saved)} into savings. `:''}Net worth ${pesoK(lifeNW(s))}${h.length>1?`, ${d>=0?'up':'down'} ${pesoK(Math.abs(d))}`:''} · passive income ${peso(lifePassive(s))} a month</small></div>`})()}${reps.length>1?`<p class=small>${reps.length} months passed. This is the last one.</p>`:''}
 ${row('Take-home pay',`gross ${peso(sl.gross)}, deductions ${peso(sl.gross-sl.net)}`,sl.net)}${r.pay.bonus?row(r.m===11?'13th month pay':'Mid-year bonus','',r.pay.bonus):''}${r.pay.hust?row('Side hustle','',r.pay.hust):''}
 ${row('Spending','',-r.exp)}${r.debt.paid?row('Loan payments',`interest ${peso(r.debt.interest)}`,-r.debt.paid):''}${row('Saved and invested','',r.saved,'gold')}${row('Investment gains or losses','',ret)}
 ${r.notes.length?`<ul class=notes>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}

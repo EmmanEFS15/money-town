@@ -243,22 +243,34 @@ ${live?`<div class=res><p><b>Brand in progress:</b> ${esc(s.br[0].n)}, ${brQName
   if(k==='new'){if(live&&!b.dataset.sure){b.dataset.sure=1;b.querySelector('small').textContent='Tap again to replace the brand in progress';snd('tap');return}S.brand=brandNew(BPICK.prod,BPICK.fund,Date.now()%2147483647,BPICK.name.trim().slice(0,16)||undefined);BPREV={};save();go({v:'brand',play:1})}}}
 
 function bPlay(){const s=S.brand;
- app.innerHTML=`<div class=hud id=bhud></div><div id=bworld></div><div class="row tact"><button class=pri data-k=end>End quarter</button><button data-k=strat>Strategy</button><button data-k=bank>Bank</button><button data-k=setup>Change brand</button></div>
-<p class=small>Walk into a district’s building to open branches there, into head office (HQ) to set strategy, and into the bank to borrow. A district’s sign takes the colour of the brand that leads it.</p><div id=blist></div>`;
+ app.innerHTML=`<div class=hud id=bhud></div><div id=coach class=coach hidden></div><div id=bworld></div><div class="row tact"><button class=pri data-k=end>End quarter</button><button data-k=strat>Strategy</button><button data-k=bank>Bank</button><button data-k=setup>Change brand</button></div>
+<details class=more><summary>All districts and who leads them</summary><div id=blist></div></details>`;
  makeWorld(brandMap(s),{host:$('#bworld'),player:S.look||LOOK0,npcs:bNpcs(s),label:'The metro map: eight districts, your head office and the bank. Walk into a building to go in.',onEnter:bEnter});$('#world').classList.add('inset');
  bSync();
  app.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||BBUSY)return;const k=b.dataset.k;
-  if(k==='end')bEnd();if(k==='strat')bStrat().then(bSync);if(k==='bank')bBank().then(bSync);if(k==='dist')bDist(b.dataset.d).then(bSync);if(k==='setup')go({v:'brand'})};
+  if(k==='coach')COACH?.go(s);if(k==='end')bEnd();if(k==='strat')bStrat().then(bSync);if(k==='bank')bBank().then(bSync);if(k==='dist')bDist(b.dataset.d).then(bSync);if(k==='setup')go({v:'brand'})};
  if(s.ev)later(bEvent,700)}
 function bEnter(o,w){const f=o.id==='hq'?bStrat:o.id==='bank'?bBank:BR_DX[o.id]?()=>bDist(o.id):null;
  if(f)return f().then(()=>{w.exit();bSync()});w.say('','Closed today.').then(()=>w.exit())}
 
 function bSync(){const s=S.brand,w=self.WORLD;if(!s||!w||!$('#bworld'))return;let ch=0;
  for(const o of w.map.objs)if(BR_DX[o.id]){const c=bLead(s,o.id);if(c!==o.opt.signbg){o.opt={...o.opt,signbg:c};ch=1}}
- if(ch)w.rebuild();bHud();bList()}
+ if(ch)w.rebuild();bCrowd(s,w);bHud();bList();coach(BRAND_STEPS,s)}
+// Buyers walk into each district in its brands' colours: count the shirts to see who is winning there. Rain in Q3.
+const bRival=(s,ai)=>s.br.find(b=>b.ai===ai);
+const BRAND_STEPS=[
+ {t:'Open your first branch',d:()=>'Quezon City has lots of buyers and fair rent. Follow the yellow arrow to QC, or tap the button, and open a kiosk.',done:s=>brUnits(brMe(s))>0||s.t>0,at:()=>'qc',btn:()=>'Go to Quezon City',go:()=>bDist('qc').then(bSync)},
+ {t:'Set your strategy',d:()=>'At head office (HQ) choose your price, quality and marketing. The forecast shows next quarter.',done:s=>!!s.hqSeen||s.t>0,at:()=>'hq',btn:()=>'Open strategy',go:()=>bStrat().then(bSync)},
+ {t:'End the quarter',d:()=>'Watch the buyers: shirts in your colour are buying from you.',done:s=>s.t>0,end:1,btn:()=>'End quarter',go:()=>bEnd()},
+ {goal:1,t:'Make a profitable quarter',d:()=>'Price close to your rivals and keep marketing steady while branches find their customers.',done:s=>brMe(s).hist.some(h=>h.ni>0)},
+ {goal:1,t:'Open in three districts',d:()=>'More districts means more buyers, but each branch needs time to earn back its setup.',done:s=>Object.values(brMe(s).u).filter(u=>u.k+u.s+u.f).length>=3,prog:s=>[Object.values(brMe(s).u).filter(u=>u.k+u.s+u.f).length,3]},
+ {goal:1,t:'Lead a district',d:()=>'Win the most buyers in one district. Its sign turns your colour.',done:s=>BR_D.some(D=>bLead(s,D.id)===brMe(s).col)},
+ {goal:1,t:'Grow bigger than Sulit Foods',d:s=>`Your company is worth ${pesoK(brScore(s,brMe(s)))}; Sulit is worth ${pesoK(brScore(s,bRival(s,'sulit')))}.`,done:s=>brScore(s,brMe(s))>brScore(s,bRival(s,'sulit')),prog:s=>[brScore(s,brMe(s)),brScore(s,bRival(s,'sulit'))]},
+ {goal:1,t:'Grow bigger than Altura Brands',d:s=>`Your company is worth ${pesoK(brScore(s,brMe(s)))}; Altura is worth ${pesoK(brScore(s,bRival(s,'altura')))}.`,done:s=>brScore(s,brMe(s))>brScore(s,bRival(s,'altura')),prog:s=>[brScore(s,brMe(s)),brScore(s,bRival(s,'altura'))]}];
+function bCrowd(s,w){w.crowd(BR_D.map(D=>{const cols=[];for(const b of s.br){const x=b.hist.at(-1)?.d[D.id]?.share||0;for(let i=0;i<Math.round(x*24);i++)cols.push(b.col)}while(cols.length<12)cols.push(['#9aa0ad','#c9c4b8','#7f8796'][cols.length%3]);return{id:D.id,w:D.D/500,cols,mine:bUnits(brMe(s).u[D.id])?1:0,mcol:brMe(s).col}}));w.rain=s.t%4===2}
 const bGrow=el=>requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('[data-w]').forEach(i=>{i.style.width=i.dataset.w+'%'})));
 function bHud(){const s=S.brand,el=$('#bhud');if(!el)return;const me=brMe(s),last=me.hist.at(-1),v=s.br.map(b=>brScore(s,b)),mx=Math.max(...v,1);
- el.innerHTML=`<div class=stat><small>Quarter ${Math.min(s.t+1,BR_T)} of ${BR_T}</small><b>${brQName(s.t)}</b></div><div class=stat><small>Cash</small><b>${peso(me.cash)}</b></div><div class=stat><small>Debt</small><b>${peso(me.debt)}</b></div>
+ el.innerHTML=`<div class=stat><small>Quarter ${Math.min(s.t+1,BR_T)} of ${BR_T}</small><b>${brQName(s.t)}</b></div><div class=stat><small>Cash</small><b id=bcash>${peso(me.cash)}</b></div><div class=stat><small>Debt</small><b>${peso(me.debt)}</b></div>
 <div class=stat><small>Last quarter’s profit</small><b class="${last?tCls(last.ni):''}">${last?peso(last.ni):'—'}</b></div><div class=stat><small>Reputation</small><b>${Math.round(me.rep)}</b></div>
 <div class=bvals role=list aria-label="Value: your stake against each rival">${s.br.map((b,i)=>{const w=v[i]/mx*100,p=BPREV['v'+i]??w;BPREV['v'+i]=w;return`<div role=listitem><small>${i?esc(b.n):`You: ${me.own<1?Math.round(me.own*100)+'% of ':''}${esc(me.n)}`}</small><span><i style="width:${p}%;background:${b.col}" data-w=${w}></i></span><b>${pesoK(v[i])}</b></div>`}).join('')}</div>`;bGrow(el)}
 function bList(){const s=S.brand,el=$('#blist');if(!el)return;const me=brMe(s);
@@ -282,7 +294,7 @@ ${u.k||u.s||u.f?`<h4>Shrink</h4><div class=row>${u.k?`<button data-k=shut data-v
   if(k==='shut'){if(v!=='f'&&conf!==v){conf=v;return rr()}conf='';brandClose(s,d,v);msg=v==='f'?'Franchise ended.':`Closed a ${v==='s'?'store':'kiosk'}.`;snd('tap')}
   save();rr();bHud()})}
 
-function bStrat(){const s=S.brand,me=brMe(s),P=BR_PROD[s.prod],each=P.unit==='meals'?'meal':'cup';
+function bStrat(){const s=S.brand;s.hqSeen=1;const me=brMe(s),P=BR_PROD[s.prod],each=P.unit==='meals'?'meal':'cup';
  const fc=()=>{if(!brUnits(me))return'<p class=small>Open a kiosk or store first. The forecast needs at least one branch.</p>';const f=brandForecast(s,null,'me',0),l=me.hist.at(-1);return`<div class=trow><span>Revenue</span><span>${l?peso(l.rev):'—'}</span><b>${peso(f.rev)}</b></div><div class=trow><span>Profit before tax</span><span>${l?peso(l.ebt):'—'}</span><b class=${tCls(f.ebt)}>${peso(f.ebt)}</b></div><div class=trow><span>Share of all buyers</span><span>${l?(l.share*100).toFixed(1)+'%':'—'}</span><b>${(f.share*100).toFixed(1)}%</b></div>`};
  const body=()=>`<small>Head office</small><h3>Strategy</h3>
 <label class=tlab><span>Price: <b id=bpv>${peso(P.price*me.price)}</b> a ${each} (<span id=bpp>${Math.round(me.price*100)}</span>% of the usual ${peso(P.price)})</span><input type=range min=60 max=160 step=5 value=${Math.round(me.price*100)} data-k=price></label>
@@ -303,12 +315,12 @@ ${me.debt?`<div class=row><button data-k=repay data-v=500000 ${me.cash<1?'disabl
 <p class=small>Borrow when a branch earns more than the loan costs. If cash runs out, the bank covers the gap only up to your limit; past that, you are bankrupt.</p>`};
  return tSheet(body,(k,b,rr)=>{if(k==='loan')msg=brandLoan(s,+b.dataset.v)||'Approved. The cash is in your account.';if(k==='repay')msg=`Repaid ${peso(brandRepay(s,b.dataset.v==='all'?Infinity:+b.dataset.v))}.`;snd('tap');save();rr();bHud()})}
 
-async function bEnd(){const s=S.brand,w=self.WORLD;if(BBUSY||!s||s.over)return;if(s.ev)return bEvent();BBUSY=1;
+async function bEnd(){const s=S.brand,w=self.WORLD;if(BBUSY||!s||s.over)return;if(s.ev)return bEvent();BBUSY=1;const c0=brMe(s).cash,q0=s.t,u0=s.br.map(b=>Object.fromEntries(BR_D.map(D=>[D.id,brUnits({u:{x:b.u[D.id]||{k:0,s:0,f:0}}},1)])));
  const rep=brandQuarter(s);save();bSync();const r=rep&&rep.res.me;
- if(r&&w){Object.keys(r.d).forEach((d,i)=>{const o=w.map.objs.find(o=>o.id===d);if(o)w.pop(o.tx+Math.floor(o.w/2),o.ty,pesoK(r.d[d].net),r.d[d].net>=0?'#7dff9a':'#ff8a8a',i*.12)});snd(r.ni>=0?'good':'bad');await hold(1100);if(self.WORLD!==w)return}
+ if(r&&w){await playTurn(w,{cash:'#bcash',c0,c1:brMe(s).cash,banner:k=>`Q${q0%4+1} WEEK ${1+Math.floor(k*12)}`,pops:Object.keys(r.d).map(d=>{const o=w.map.objs.find(o=>o.id===d);return o&&{x:o.tx+Math.floor(o.w/2),y:o.ty,text:pesoK(r.d[d].net),col:r.d[d].net>=0?'#7dff9a':'#ff8a8a',snd:r.d[d].net>0?'coin':''}}).filter(Boolean).concat(s.br.slice(1).flatMap((b,i)=>BR_D.map(D=>{const n=brUnits({u:{x:b.u[D.id]||{k:0,s:0,f:0}}},1)-u0[i+1][D.id],o=w.map.objs.find(o=>o.id===D.id);return n&&o?{x:o.tx+Math.floor(o.w/2),y:o.ty+1,text:`${b.n.split(' ')[0]} ${n>0?'+':''}${n}`,col:b.ai==='sulit'?'#ffd84a':'#dcc6ff',snd:n>0?'alert':''}:null}).filter(Boolean)))});if(self.WORLD!==w)return;snd(r.ni>=0?'good':'bad')}
  if(rep)await bReport(rep);if(self.WORLD!==w)return;if(s.ev&&!s.over)await bEvent();BBUSY=0;if(s.over)go({v:'brand'})}
 function bReport(rep){const s=S.brand,r=rep.res.me,me=brMe(s),h=me.hist,sh=h.at(-1).share,sh0=h.at(-2)?.share,row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c??tCls(v)}>${peso(v)}</b></div>`;
- return tSheet(()=>`<small>${brQName(rep.t)}</small><h3>Quarter report</h3>
+ return tSheet(()=>`<small>${brQName(rep.t)}</small><h3>Quarter report</h3><div class=hl><span>Quarter profit</span><b class=${tCls(r.ni)}>${signed(r.ni)}</b><small>Your share of buyers ${(sh*100).toFixed(1)}%${sh0!=null?`, ${sh>=sh0?'up':'down'} from ${(sh0*100).toFixed(1)}%`:''}</small></div>
 ${row('Revenue',r.sold?`about ${Math.round(r.sold/BR_DAYS).toLocaleString('en')} ${BR_PROD[s.prod].unit} a day`:'no branches open yet',r.rev,'')}${row('Ingredients and packaging','',-r.cogs)}${row('Rent','',-r.rent)}${row('Crew wages and training','',-r.staff)}${row('Supplies, power and fees','',-r.other)}
 ${r.roy+r.fee?row('Franchise fees and royalties','',r.roy+r.fee):''}${r.ovh?row('Head office','',-r.ovh):''}${r.mkt?row('Marketing','',-r.mkt):''}${r.pen?row('Launches and one-off costs','',-r.pen):''}${r.int?row('Interest','',-r.int):''}${r.dep?row('Wear on equipment (depreciation)','',-r.dep):''}${r.wo?row('Closed branches written off','',-r.wo):''}${r.tax?row('Corporate income tax, 25%','',-r.tax):''}
 <div class="trow tot"><span>Net profit</span><span></span><b class=${tCls(r.ni)}>${peso(r.ni)}</b></div>

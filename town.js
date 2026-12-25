@@ -267,7 +267,27 @@ const T_FLAV={palengke:['Palengke','Hundreds of shoppers pass every day. Carinde
 let TBUSY=0;const TPICK={place:'prov',start:'save'},TPV={};
 const tStars=l=>{const a=S.town.lots.map(x=>x.tt),lo=Math.min(...a),hi=Math.max(...a),n=1+Math.round(4*(l.tt-lo)/(hi-lo||1));return'★'.repeat(n)+'☆'.repeat(5-n)};
 const tNear=l=>Object.entries(l.T).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>T_SRC[e[0]]).join(' and ');
-const tLook=(s,l)=>{if(!l.shop)return['lot',l.own==='me'?{sign:l.ten==='own'?'OWNED':'YOURS',signbg:'#ffd84a',flood:l.flood}:{flood:l.flood}];const R=RIVALS[l.own];return[BIZ[l.shop.b].kind,R?{roof:R.col,signbg:R.col}:{}]};
+const tLook=(s,l)=>{if(!l.shop)return['lot',l.own==='me'?{sign:l.ten==='own'?'OWNED':'YOURS',signbg:'#ffd84a',flood:l.flood}:{sign:'LOT '+l.id.slice(1),flood:l.flood}];const R=RIVALS[l.own];return[BIZ[l.shop.b].kind,R?{roof:R.col,signbg:R.col}:{roof:'#2f9e57',signbg:'#2f9e57'}]};
+// Shoppers on the map follow each shop's customers. At your shops a few say what they think of the price or the queue.
+function tCrowd(s,w){const L=[];for(const l of s.lots)if(l.shop){const sh=l.shop,me=l.own==='me',f=townForecast(s,l.id,sh.b,{p:sh.p,staff:sh.staff,lev:sh.lev,lvl:sh.lvl,fr:sh.fr}),ref=tRef(s,sh.b),say=[];
+  if(me){say.push(sh.p>ref*1.12?'TOO PRICEY!':sh.p<ref*.9?'SO CHEAP!':'SULIT!');if(f.lost>1)say.push('LONG LINE!','LONG LINE!')}
+  L.push({id:l.id,w:sh.b==='boarding'?.6:clamp(f.cust/35,.4,5),mine:me,say})}
+ for(const o of w.map.objs)if(['palengke','school','mall','hospital'].includes(o.kind))L.push({id:o.id,w:.8});
+ w.crowd(L);w.rain=s.m>=6&&s.m<=9}
+// The coach's best lot: the busiest spot where you can afford the rent plus the shop that would earn most there.
+let TREC={};
+const tRec=s=>{const k=s.t+':'+s.lots.filter(l=>l.own).length+':'+Math.round(s.cash/1e4);if(TREC.k===k)return tLot(s,TREC.id);let best=null,bv=-1e12;
+ for(const l of s.lots)if(!l.own)for(const b of BIZ_IDS){if(BIZ[b].own||l.rent*2+tSetup(s,b)>s.cash)continue;const v=townForecast(s,l.id,b,{year:1}).net;if(v>bv){bv=v;best=l}}
+ best=best||s.lots.filter(l=>!l.own).sort((a,b)=>a.rent-b.rent)[0];TREC={k,id:best?.id};return best};
+const tEmpty=s=>s.lots.find(l=>l.own==='me'&&!l.shop);
+const TOWN_STEPS=[
+ {t:'Rent a lot',d:s=>tRec(s)?`${lotName(tRec(s))} is the best spot you can afford. Follow the yellow arrow, or tap the button to see it.`:'Every lot is taken.',done:s=>s.lots.some(l=>l.own==='me'),at:s=>tRec(s)?.id,btn:s=>tRec(s)?'See '+lotName(tRec(s)):'',go:s=>tLotSheet(tRec(s).id)},
+ {t:'Build a shop',d:()=>'Pick the business with the biggest green profit. That is what it should earn in an average month.',done:s=>tMine(s).length>0,at:s=>tEmpty(s)?.id,btn:s=>tEmpty(s)?'Build on '+lotName(tEmpty(s)):'',go:s=>tLotSheet(tEmpty(s).id)},
+ {t:'End the month',d:()=>'Watch the customers come in, then read your report.',done:s=>s.hist.length>0,at:()=>'home',end:1,btn:()=>'End month',go:()=>tEnd(1)},
+ {goal:1,t:'Earn ₱30,000 in one month',d:()=>'Listen to your shoppers: TOO PRICEY! means lower the price, LONG LINE! means add staff. Walk into your shop to change it.',done:s=>s.hist.some(h=>h.net>=3e4),prog:s=>[Math.max(0,...s.hist.map(h=>h.net)),3e4]},
+ {goal:1,t:'Run two shops',d:()=>'Do not open next to a shop of the same kind: you would split its customers.',done:s=>tMine(s).length>=2,prog:s=>[tMine(s).length,2],at:s=>tEmpty(s)?.id||tRec(s)?.id,btn:s=>tEmpty(s)?'Build on '+lotName(tEmpty(s)):tRec(s)?'See '+lotName(tRec(s)):'',go:s=>tLotSheet((tEmpty(s)||tRec(s)).id)},
+ {goal:1,t:'Reach half your target',d:s=>`Get your average monthly profit to ${peso(townTarget(s)/2)}.`,done:s=>s.hist.length>=3&&townAvg(s)>=townTarget(s)/2,prog:s=>[Math.max(0,townAvg(s)),townTarget(s)/2]},
+ {goal:1,t:'Hit your target',d:s=>`Average ${peso(townTarget(s))} profit a month over 12 months to win.`,done:s=>!!s.over,prog:s=>[Math.max(0,townAvg(s)),townTarget(s)]}];
 const tCls=v=>(v=Math.round(v))>0?'tup':v<0?'tdn':'';
 function tPreview(p){if(TPV[p])return TPV[p];const m=PX.map(townMap(p)),c=PX.cv(m.W*16,m.H*16),g=c.getContext('2d');
  for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++)PX.tile(g,m.tiles[y*m.W+x],x*16,y*16,PX.hash(x,y));
@@ -291,13 +311,13 @@ ${live?`<div class=res><p><b>Town in progress:</b> ${TOWN_PLACES[s.place].n}, ye
   if(k==='new'){if(live&&!b.dataset.sure){b.dataset.sure=1;b.querySelector('small').textContent='Tap again to replace the town in progress';snd('tap');return}S.town=townNew(TPICK.place,TPICK.start,Date.now()%2147483647);save();go({v:'town',play:1})}}}
 
 function tPlay(){const s=S.town;
- app.innerHTML=`<div class=hud id=thud></div><div id=tworld></div><div class="row tact"><button class=pri data-k=end>End month</button><button data-k=end3>Run 3 months</button><button data-k=bank>Bank</button><button data-k=setup>Change town</button></div>
-<p class=small>Walk into a lot or a shop to manage it. Your house ends the month and the bank is beside it. You can also use the list below.</p><div id=tlist></div>`;
+ app.innerHTML=`<div class=hud id=thud></div><div id=coach class=coach hidden></div><div id=tworld></div><div class="row tact"><button class=pri data-k=end>End month</button><button data-k=end3>Run 3 months</button><button data-k=bank>Bank</button><button data-k=setup>Change town</button></div>
+<details class=more><summary>All lots and shops</summary><div id=tlist></div></details>`;
  const def=townMap(s.place);for(const o of def.objs)if(o.lot){o.w=4;o.h=3;o.door=[1,2];[o.kind,o.opt]=tLook(s,tLot(s,o.id))}
  makeWorld(def,{host:$('#tworld'),player:S.look||LOOK0,npcs:T_NPCS,label:'Your barangay. Walk into a lot or shop to manage it. Go home to end the month; the bank is beside it.',onEnter:tEnter});$('#world').classList.add('inset');
- tHud();tList();
+ tHud();tList();tCrowd(s,self.WORLD);coach(TOWN_STEPS,s);
  app.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||TBUSY)return;const k=b.dataset.k;
-  if(k==='end')tEnd(1);if(k==='end3')tEnd(3);if(k==='bank')tBank();if(k==='lot')tLotSheet(b.dataset.id);if(k==='setup')go({v:'town'})};
+  if(k==='coach')COACH?.go(s);if(k==='end')tEnd(1);if(k==='end3')tEnd(3);if(k==='bank')tBank();if(k==='lot')tLotSheet(b.dataset.id);if(k==='setup')go({v:'town'})};
  if(s.ev)later(tEvent,700)}
 
 function tEnter(o,w){const out=()=>w.exit();
@@ -309,10 +329,10 @@ function tEnter(o,w){const out=()=>w.exit();
 
 function tSync(){const s=S.town,w=self.WORLD;if(!s||!w||!$('#tworld'))return;let ch=0;
  for(const o of w.map.objs)if(o.lot){const[k,op]=tLook(s,tLot(s,o.id));if(o.kind!==k||JSON.stringify(o.opt)!==JSON.stringify(op)){o.kind=k;o.opt=op;ch=1}}
- if(ch)w.rebuild();tHud();tList()}
+ if(ch)w.rebuild();tCrowd(s,w);tHud();tList();coach(TOWN_STEPS,s)}
 
 function tHud(){const s=S.town,el=$('#thud');if(!el)return;const avg=townAvg(s),tg=townTarget(s),y=Math.floor(s.t/12)+1,n=Math.min(12,s.hist.length);
- el.innerHTML=`<div class=stat><small>Date</small><b>${PH.MONTHS[s.m]}, year ${y}</b></div><div class=stat><small>Win this year for</small><b class=gold>${y<=4?'★★★':y<=7?'★★':'★'}</b></div><div class=stat><small>Cash</small><b>${peso(s.cash)}</b></div><div class=stat><small>Debt</small><b>${peso(debtSum(s))}</b></div><div class=stat><small>Tax due end of quarter</small><b>${peso(townTaxEst(s))}</b></div>
+ el.innerHTML=`<div class=stat><small>Date</small><b>${PH.MONTHS[s.m]}, year ${y}</b></div><div class=stat><small>Win this year for</small><b class=gold>${y<=4?'★★★':y<=7?'★★':'★'}</b></div><div class=stat><small>Cash</small><b id=tcash>${peso(s.cash)}</b></div><div class=stat><small>Debt</small><b>${peso(debtSum(s))}</b></div><div class=stat><small>Tax due end of quarter</small><b>${peso(townTaxEst(s))}</b></div>
 <div class=meter><small>Average profit${n?`, last ${n} month${n>1?'s':''}`:''}: ${peso(avg)} of ${peso(tg)}</small><span><i style="width:${clamp(avg/tg,0,1)*100}%"></i></span></div>`}
 
 function tList(){const s=S.town,el=$('#tlist');if(!el)return;
@@ -374,13 +394,13 @@ ${s.debts.length?s.debts.map(d=>`<div class=trow><span>${esc(d.n)}<small>${(d.mo
 function tHome(){const s=S.town,P=TOWN_PLACES[s.place];
  return tSheet(()=>`<small>Home</small><h3>Rest for the month?</h3><p>Living costs are ${peso(P.living)} a month. Loan payments ${peso(sum(s.debts.map(minDue)))}.${s.m%3===2?` Quarterly tax is due this month: about ${peso(townTaxEst(s))}.`:''}</p><div class=row><button class=pri data-k=one>Sleep: end the month</button><button data-k=three>Run 3 months</button></div>`,(k,b,rr,close)=>close(k==='one'?1:3))}
 
-async function tEnd(n){const s=S.town,w=self.WORLD;if(TBUSY||!s||s.over)return;if(s.ev)return tEvent();TBUSY=1;const reps=[];
+async function tEnd(n){const s=S.town,w=self.WORLD;if(TBUSY||!s||s.over)return;if(s.ev)return tEvent();TBUSY=1;const reps=[],c0=s.cash,own0=Object.fromEntries(s.lots.map(l=>[l.id,l.shop&&RIVALS[l.own]?l.own:'']));
  for(let i=0;i<n;i++){const r=townMonth(s);if(!r)break;reps.push(r);if(s.ev||s.over)break}
- save();tSync();const r=reps.at(-1);if(r&&w)r.shops.forEach((x,i)=>{const l=tLot(s,x.id);w.pop(l.tx+2,l.ty,pesoK(x.net),x.net>=0?'#7dff9a':'#ff8a8a',i*.12);if(x.net>0&&i<5)later(()=>snd('coin'),i*120)});
- if(r&&w&&r.shops.length){await hold(1100);if(self.WORLD!==w)return}snd(r&&r.net>=0?'good':'bad');if(r)await tReport(reps);if(self.WORLD!==w)return;if(s.ev&&!s.over)await tEvent();TBUSY=0;if(s.over)go({v:'town'})}
+ save();tSync();const r=reps.at(-1);
+ if(r&&w){await playTurn(w,{cash:'#tcash',c0,c1:s.cash,banner:k=>reps.length>1?MON3(reps[Math.min(reps.length-1,Math.floor(k*reps.length))].m):`${MON3(r.m)} DAY ${1+Math.floor(k*29)}`,pops:r.shops.map(x=>{const l=tLot(s,x.id);return{x:l.tx+2,y:l.ty,text:pesoK(x.net),col:x.net>=0?'#7dff9a':'#ff8a8a',snd:x.net>0?'coin':''}}).concat(s.lots.flatMap(l=>{const o=l.shop&&RIVALS[l.own]?l.own:'',w=own0[l.id];return o===w?[]:[{x:l.tx+2,y:l.ty+1,text:o?RIVALS[o].n.split(' ').at(-1)+' OPENS':RIVALS[w].n.split(' ').at(-1)+' CLOSES',col:o?'#ffb3b3':'#d7d7ff',snd:o?'alert':''}]}))});if(self.WORLD!==w)return}snd(r&&r.net>=0?'good':'bad');if(r)await tReport(reps);if(self.WORLD!==w)return;if(s.ev&&!s.over)await tEvent();TBUSY=0;if(s.over)go({v:'town'})}
 
 function tReport(reps){const s=S.town,r=reps.at(-1),row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c||tCls(v)}>${peso(v)}</b></div>`;
- return tSheet(()=>`<small>${PH.MONTHS[r.m]}, year ${Math.floor(r.t/12)+1}</small><h3>Month report</h3>${reps.length>1?`<p class=small>${reps.map(x=>`${PH.MONTHS[x.m]} ${pesoK(x.net)}`).join(' · ')}</p>`:''}
+ return tSheet(()=>`<small>${PH.MONTHS[r.m]}, year ${Math.floor(r.t/12)+1}</small><h3>Month report</h3>${r.shops.length?(()=>{const b=[...r.shops].sort((a,c)=>c.net-a.net)[0],p=s.hist.at(-2);return`<div class=hl><span>Your shops earned</span><b class=${tCls(r.net)}>${signed(r.net)}</b><small>${p?`${r.net>=p.net?'Up':'Down'} ${peso(Math.abs(r.net-p.net))} from the month before. `:''}Best: ${BIZ[b.b].n}, ${lotName(tLot(s,b.id))}, ${peso(b.net)}</small></div>`})():`<div class=hl><span>No shops yet</span><b>${peso(0)}</b><small>Rent a lot and build a shop to start earning.</small></div>`}${reps.length>1?`<p class=small>${reps.map(x=>`${PH.MONTHS[x.m]} ${pesoK(x.net)}`).join(' · ')}</p>`:''}
 <h4>Your shops</h4>${r.shops.map(x=>`<div class=trow><span>${BIZ[x.b].n}<small>${lotName(tLot(s,x.id))} · sales ${peso(x.rev)}, costs ${peso(x.rev-x.net)}</small></span><span>${x.b==='boarding'?`${x.cust.toFixed(1)} rooms filled`:`${Math.round(x.cust)} a day`}<small>${x.lost>1?`${Math.round(x.lost)} turned away`:''}</small></span><b class=${tCls(x.net)}>${peso(x.net)}</b></div>`).join('')||'<p class=small>No shops yet.</p>'}
 ${row('Shops and lots, total','',r.net)}${row('Living costs','',-r.living)}${r.tax?row('BIR tax','paid each quarter',-r.tax):''}${r.debt.paid?row('Loan payments',`interest ${peso(r.debt.interest)}`,-r.debt.paid):''}
 ${r.notes.length?`<h4>Notes</h4><ul class=notes>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}${r.rv.length?`<h4>Rivals</h4><ul class=notes>${r.rv.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}

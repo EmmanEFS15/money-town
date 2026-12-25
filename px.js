@@ -158,7 +158,7 @@ PX.map=def=>{const H=def.rows.length,W=def.rows[0].length,L=def.legend||PX.LEGEN
 
 /* ---------- the world ---------- */
 PX.World=class{
- constructor(host,map,o={}){this.host=host;this.map=map;this.o=o;this.npcs=[];this.pops=[];this.cars=[];this.path=[];this.keys=[];this.busy=0;this.inside=null;
+ constructor(host,map,o={}){this.host=host;this.map=map;this.o=o;this.npcs=[];this.pops=[];this.cars=[];this.walkers=[];this.cw=[];this.cwT=0;this.fx=[];this.path=[];this.keys=[];this.busy=0;this.inside=null;
   const sp=map.spawn;this.p={x:sp[0],y:sp[1],tx:sp[0],ty:sp[1],t:1,dir:'down',f:0,look:o.player||{},name:'You'};
   host.classList.add('pxw');
   host.innerHTML=`<canvas class="pxc" tabindex="0" aria-label="${o.label||'Town map: tap a place to walk there. Arrow keys also move you, Enter talks or goes in.'}"></canvas><div class="pxui"><div class="dpad">${['up','left','right','down'].map(d=>`<button type="button" tabindex="-1" aria-label="Walk ${d}" data-d="${d}" class="dp dp-${d}"></button>`).join('')}</div><button type="button" tabindex="-1" class="pxa" aria-label="Talk or go in">A</button></div>`;
@@ -181,10 +181,13 @@ PX.World=class{
  get night(){const t=document.documentElement.dataset.theme;return t?t==='dark':this.dark.matches}
  rebuild(){const m=this.map,W=m.W*16,H=m.H*16;this.g=PX.cv(W,H);this.ov=PX.cv(W,H+16);const g=this.g.getContext('2d'),ov=this.ov.getContext('2d');this.water=[];this.lights=[];this.lamps=[];
   for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++){const n=m.tiles[y*m.W+x],v=PX.hash(x,y);PX.tile(g,n,x*16,y*16,v);if(n==='water')this.water.push([x,y,v]);if(n==='lamp')this.lamps.push([x,y]);if(n==='tree'||n==='coco'||n==='lamp')PX.over(ov,n,x*16,y*16+16,v)}
-  for(const o of m.objs){const{c,L}=PX.bimg(o.kind,{...o.opt,door:o.door},o.w,o.h);g.drawImage(c,o.tx*16,o.ty*16);for(const[a,b,w,h]of L)this.lights.push([o.tx*16+a,o.ty*16+b,w,h])}}
+  for(const o of m.objs){const{c,L}=PX.bimg(o.kind,{...o.opt,door:o.door},o.w,o.h);g.drawImage(c,o.tx*16,o.ty*16);for(const[a,b,w,h]of L)this.lights.push([o.tx*16+a,o.ty*16+b,w,h])}
+  // passers-by enter from open tiles on the map edge (anywhere open if the edge is closed)
+  const open=(x,y)=>!m.solid[y*m.W+x]&&m.door[y*m.W+x]<0;this.spawns=[];for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++)if((x===0||y===0||x===m.W-1||y===m.H-1)&&open(x,y))this.spawns.push([x,y]);
+  if(this.spawns.length<2)for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++)if(open(x,y))this.spawns.push([x,y])}
  setObj(id,kind,opt){const o=this.map.objs.find(o=>o.id===id);if(!o)return;o.kind=kind;o.opt=opt||{};this.rebuild()}
  resize(){const hw=this.host.clientWidth||600,k=hw>=560?3:2,m=this.map;this.k=k;
-  const vw=Math.min(m.W*16,Math.floor(hw/k)),maxH=Math.max(144,Math.floor(Math.min(innerHeight*.6,hw*.75)/k));this.vw=vw;this.vh=Math.min(m.H*16,maxH);
+  const vw=Math.min(m.W*16,Math.floor(hw/k)),maxH=Math.max(144,Math.floor(Math.min(innerHeight*(this.o.hf||.6),hw*.75)/k));this.vw=vw;this.vh=Math.min(m.H*16,maxH);
   this.cv.width=this.vw;this.cv.height=this.vh;this.cv.style.width=this.vw*k+'px';this.cv.style.height=this.vh*k+'px'}
  // ---- movement ----
  npcAt(x,y){return this.npcs.find(n=>n.x===x&&n.y===y||n.t<1&&n.tx===x&&n.ty===y)}
@@ -222,6 +225,16 @@ PX.World=class{
   d.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();if(e.key==='Escape'&&full&&!choices.length)cT.querySelector('button')?.click()});
   d.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&choices.length&&performance.now()-t0<300)return;if(b){d.remove();this.busy--;res(+b.dataset.k);if(!this.busy&&!this.inside)this.cv.focus({preventScroll:true})}else show()})})}
  pop(x,y,text,col='#ffd84a',delay=0){this.pops.push({x:x*16+8,y:y*16,text:String(text),col,t:-delay})}
+ // Shoppers are only for show: they never block anyone. list: [{id of a building, w: how busy, cols: shirt colours, say: lines a shopper may call out, mine: the player's shop}]
+ crowd(list){this.cw=(list||[]).filter(c=>c.w>0)}
+ _spawn(){const m=this.map,sp=this.spawns,cw=this.cw,tot=cw.reduce((a,c)=>a+c.w,0),r=Math.random;if(!sp.length)return;let c=null,to;
+  if(tot&&r()<.8){let k=r()*tot;c=cw.find(x=>(k-=x.w)<0)||cw[0];const o=m.objs.find(o=>o.id===c.id);if(!o||!o.door)return;to=[o.tx+o.door[0],o.ty+o.door[1]]}
+  else if(r()<.5){const ds=m.objs.filter(o=>o.door);if(!ds.length)return;const o=ds[r()*ds.length|0];to=[o.tx+o.door[0],o.ty+o.door[1]]}else to=sp[r()*sp.length|0];
+  const from=sp[r()*sp.length|0],path=PX.path(m.solid,m.W,m.H,from,to);if(!path||path.length<4)return;
+  const h=r()*1e4|0,cols=c?.cols||['#4c8dff','#3fae5a','#ff9f1c','#c94f7c','#8c5a8a','#e8e8e8'];
+  this.walkers.push({x:from[0],y:from[1],tx:from[0],ty:from[1],t:1,f:0,dir:'down',path,c,look:{skin:['#c68642','#8d5524','#e0ac69','#f1c9a0'][h%4],hair:['#2b1d14','#1d1b2e','#5a3a22','#b9b9b9'][(h>>2)%4],style:['short','long','bun','cap'][(h>>4)%4],hat:['#ff5d5d','#ffd84a','#3fae5a'][h%3],shirt:cols[(h>>6)%cols.length],pants:['#3a3f58','#4a3a2a','#2a2433'][(h>>3)%3]}})}
+ spark(x,y){this.fx.push({k:'coin',x:x*16+8,y:y*16,t:0})}
+ bubble(x,y,text){if(this.fx.some(f=>f.k==='say'&&f.t<1.2))return;this.fx.push({k:'say',x:x*16+8,y:y*16-4,text,t:0})}
  update(dt){const p=this.p,sp=7;
   // player
   this._ov=0;if(p.t<1){p.t+=dt*sp;p.f+=dt*sp*2;if(p.t>=1){this._ov=Math.min(p.t-1,.9);p.t=1;p.x=p.tx;p.y=p.ty;this.arrive()}}
@@ -235,6 +248,12 @@ PX.World=class{
     for(const t of tg){const r=PX.path(m.solid,m.W,m.H,[n.x,n.y],t,(a,b)=>!!this.npcs.find(o=>o!==n&&o.x===a&&o.y===b));if(r&&(!best||r.length<best.length))best=r}
     if(best&&best.length){const[nx,ny]=best[0];this.step(n,nx>n.x?'right':nx<n.x?'left':ny>n.y?'down':'up')}else n.goalT+=dt*3;continue}
    if(n.wander&&!this.busy){n.wait-=dt;if(n.wait<=0){n.wait=1.5+Math.random()*3;const ds=['up','down','left','right'].filter(d=>{const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];return Math.abs(n.x+D[0]-n.hx)+Math.abs(n.y+D[1]-n.hy)<=n.wander});if(ds.length)this.step(n,ds[Math.floor(Math.random()*ds.length)])}}}
+  // shoppers walk their path and go in; one in two at your shop drops a coin, a few say what they think
+  for(const k of this.walkers){if(k.t<1){k.t=Math.min(1,k.t+dt*2.6);k.f+=dt*10;if(k.t<1)continue;k.x=k.tx;k.y=k.ty}
+   if(!k.path.length){k.done=1;if(k.c?.mine&&(!k.c.mcol||k.look.shirt===k.c.mcol)&&Math.random()<.5)this.spark(k.x,k.y);if(k.c?.say?.length&&Math.random()<.3)this.bubble(k.x,k.y,k.c.say[Math.random()*k.c.say.length|0]);continue}
+   const[nx,ny]=k.path.shift();k.dir=nx>k.x?'right':nx<k.x?'left':ny>k.y?'down':'up';k.tx=nx;k.ty=ny;k.t=0}
+  this.walkers=this.walkers.filter(k=>!k.done);this.fx=this.fx.filter(f=>(f.t+=dt)<(f.k==='say'?1.8:.8));
+  const cap=(reduced?4:this.cw.length?14:8)*(this.rush||1);if((this.cwT-=dt*(this.rush||1))<=0){this.cwT=this.cw.length?.8:2;if(this.walkers.length<cap)this._spawn()}
   for(const c of this.cars){c.x+=c.dir*(c.speed||40)*dt;const W=this.map.W*16;if(c.x>W+40)c.x=-60;if(c.x<-60)c.x=W+40}
   this.pops=this.pops.filter(q=>(q.t+=dt)<1.4);if(this.mark&&(this.mark.t+=dt)>.45)this.mark=null}
  draw(now){const x=this.ctx,m=this.map,p=this.p,vw=this.vw,vh=this.vh;
@@ -244,13 +263,22 @@ PX.World=class{
   const fr=reduced?0:(now/450|0)%2;for(const[wx,wy,v]of this.water)if(wx*16-cx>-16&&wx*16-cx<vw&&wy*16-cy>-16&&wy*16-cy<vh)PX.tile(x,'water',wx*16-cx,wy*16-cy,v,fr);
   for(const c of [...this.cars].sort((a,b)=>a.dir-b.dir)){c.spr=c.spr||PX.bimg('jeep',{col:c.col,route:c.route,flip:c.dir<0}).c;x.drawImage(c.spr,Math.round(c.x-cx),c.row*16+(c.dir<0?-6:4)-cy)}
   if(this.mark){const k=this.mark,mx=k.x*16-cx,my=k.y*16-cy,c=k.bad?'#ff5d5d':'#ffffff';for(const[a,b]of[[0,0],[13,0],[0,13],[13,13]])pxr(x,c,mx+a,my+b,3,3)}
-  const ents=[...this.npcs,p].map(e=>({e,X:(e.x+(e.tx-e.x)*e.t)*16,Y:(e.y+(e.ty-e.y)*e.t)*16})).sort((a,b)=>a.Y-b.Y);
+  const ents=[...this.npcs,...this.walkers,p].map(e=>({e,X:(e.x+(e.tx-e.x)*e.t)*16,Y:(e.y+(e.ty-e.y)*e.t)*16})).sort((a,b)=>a.Y-b.Y);
   for(const{e,X,Y}of ents){const fr=PX.person(e.look||{})[e.dir||'down'],k=e.t<1?(Math.floor(e.f||0)%2?1:2):0;x.fillStyle='rgba(0,0,0,.2)';x.fillRect(Math.round(X-cx)+4,Math.round(Y-cy)+14,8,2);x.drawImage(fr[k],Math.round(X-cx),Math.round(Y-cy)-2);
    if(e.bubble){const bx=Math.round(X-cx)+5,by=Math.round(Y-cy)-12+(reduced||Math.sin(now/150)>0?0:1);pxr(x,PX.OUT,bx-1,by-1,8,10);pxr(x,'#fff',bx,by,6,8);PX.text(x,e.bubble,bx+2,by+2,'#c0392b')}}
   x.drawImage(this.ov,-cx,-cy-16);
   if(this.night){x.globalCompositeOperation='multiply';x.fillStyle='#4f5c9c';x.fillRect(0,0,vw,vh);x.globalCompositeOperation='lighter';x.fillStyle='rgba(255,200,90,.55)';
    for(const[a,b,w,h]of this.lights)if(a-cx<vw&&a+w-cx>0&&b-cy<vh&&b+h-cy>0)x.fillRect(a-cx,b-cy,w,h);
    for(const[lx,ly]of this.lamps){const g=x.createRadialGradient(lx*16+8-cx,ly*16-3-cy,1,lx*16+8-cx,ly*16-3-cy,26);g.addColorStop(0,'rgba(255,220,140,.5)');g.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=g;x.fillRect(lx*16-20-cx,ly*16-30-cy,56,56)}
-   x.globalCompositeOperation='source-over'}
+   x.globalCompositeOperation='source-over';
+   // people stay readable at night: draw them again, half-lit, over the tint
+   x.globalAlpha=.55;for(const{e,X,Y}of ents)x.drawImage(PX.person(e.look||{})[e.dir||'down'][e.t<1?(Math.floor(e.f||0)%2?1:2):0],Math.round(X-cx),Math.round(Y-cy)-2);x.globalAlpha=1}
+  if(this.rain){const T=reduced?0:now/1000;x.fillStyle='rgba(50,70,110,.16)';x.fillRect(0,0,vw,vh);x.fillStyle='rgba(215,230,255,.6)';
+   for(let i=0;i<80;i++){const sx=Math.round((i*73+T*50)%(vw+30))-15,sy=Math.round((i*131+T*240)%(vh+24))-12;x.fillRect(sx,sy,1,4);x.fillRect(sx-1,sy+4,1,2)}}
+  for(const f of this.fx){const fx=Math.round(f.x-cx),fy=Math.round(f.y-cy);if(f.k==='coin'){const r=reduced?0:f.t*14;x.globalAlpha=1-f.t/.8;pxr(x,PX.OUT,fx-3,fy-r-4,7,7);pxr(x,'#ffd84a',fx-2,fy-r-3,5,5);pxr(x,'#c98a00',fx,fy-r-2,1,3);x.globalAlpha=1}
+   else{const w=PX.tw(f.text)+6,bx=clamp(fx-w/2,2,vw-w-2)|0,by=clamp(fy-14,2,vh-12)|0;pxr(x,PX.OUT,bx-1,by-1,w+2,11);pxr(x,'#ffffff',bx,by,w,9);PX.text(x,f.text,bx+3,by+2,'#1d1b2e')}}
+  if(this.hint){const h=this.hint,b=reduced?0:Math.abs(Math.sin(now/220))*4,tx=h.x*16+8-cx,ty=h.y*16-cy-6,ax=clamp(tx,12,vw-12),ay=clamp(ty-b,18,vh-6),on=ax===tx&&ay===ty-b;
+   x.save();x.translate(Math.round(ax),Math.round(ay));if(!on)x.rotate(Math.atan2(ty-ay,tx-ax)-Math.PI/2);x.beginPath();x.moveTo(0,0);x.lineTo(-7,-8);x.lineTo(-3,-8);x.lineTo(-3,-16);x.lineTo(3,-16);x.lineTo(3,-8);x.lineTo(7,-8);x.closePath();x.fillStyle='#ffd84a';x.fill();x.lineWidth=2;x.strokeStyle=PX.OUT;x.stroke();x.restore()}
+  if(this.banner){const t=this.banner,w=PX.tw(t,2)+12;pxr(x,PX.OUT,(vw-w)/2|0,4,w,18);pxr(x,'#fff8e0',((vw-w)/2|0)+1,5,w-2,16);PX.text(x,t,((vw-w)/2|0)+6,7,'#1d1b2e',2)}
   for(const q of this.pops){if(q.t<0)continue;const a=1-q.t/1.4,rise=reduced?0:q.t*18;x.globalAlpha=Math.max(0,a);const w=PX.tw(q.text,2),sx=Math.round(clamp(q.x-cx,w/2+3,vw-w/2-3)-w/2),sy=Math.round(clamp(q.y-cy-rise,14,vh-4));pxr(x,PX.OUT,sx-2,sy-12,w+4,14);PX.text(x,q.text,sx,sy-10,q.col,2);x.globalAlpha=1}}
 };
