@@ -54,8 +54,32 @@ function lifeExp(s,home){const P=LIFE_PEOPLE[s.person],F=LIFE_FAM[s.fam],c=s.cpi
  const H=s.home?2000:LIFE_HOUSE[s.house].c*P.cm,living=away?0:H+LIFE_FOOD[s.food].c*P.cm+(s.person==='rider'?1500:3500);
  return Math.round((away?95000*s.raise:0)+s.want+c*(living+F.pad+s.mar*8000+s.kids*9000+lifeCnt(s,'barkada')*1200)+(s.hmo&&!P.hmo?1800:0)+(s.life?900:0)+(s.vul?5000:0))}
 const lifeNeed=s=>lifeExp(s,1)+sum(s.debts.map(minDue));
-const lifeNeedA=s=>{const n=lifeNeed(s),h=s.hist.slice(-11);return Math.max(n,(sum(h.map(x=>x.need))+n)/(h.length+1))};
+// Living costs: the usual monthly spending plus a Pag-IBIG home loan. Other loans end, so they are not part of the target.
+const lifeCost=s=>lifeExp(s,1)+sum(s.debts.filter(d=>d.k==='pagibig').map(minDue));
+// Regular monthly payments on loans other than the home loan, while they last (a balance falling due counts as its usual payment).
+const lifeDues=s=>sum(s.debts.filter(d=>d.k!=='pagibig').map(d=>d.k==='card'?Math.min(d.bal,Math.max(500,d.bal*.03)):Math.min(d.bal,d.pay||0)));
+const lifeNeedA=s=>{const n=lifeCost(s),h=s.hist.slice(-11);return Math.max(n,(sum(h.map(x=>x.cost??x.need))+n)/(h.length+1))};
 const lifePassive=s=>lifeInv(s)*.04/12;
+// Freedom forecast in today's pesos: the savings mix earns its expected return after tax, fees and swings, less 3.5% inflation.
+// Freedom comes when the Freedom Fund (everything invested) reaches 300 months of usual spending, so 4% a year pays the bills.
+const lifeRate=(s,al=s.alloc)=>{const tot=sum(LIFE_INV.map(k=>al[k]||0))||1;return sum(LIFE_INV.map(k=>{const A=ASSET[k];return(al[k]||0)/tot*(A.mean*(1-(A.tax||0))-(A.fee||0)-A.sd*A.sd/2)}))};
+const lifeGoal=s=>(lifeNeedA(s)+lifeDues(s))*300;
+const lifeStarsAt=a=>a==null||a>60?0:a<=45?3:a<=52?2:1;
+// Age of freedom if nothing changes, or null if not by 60. o tests a change: {save, alloc, pay: extra take-home a month}.
+// lifeProj gives {a: age of freedom or null, pct: share of the goal the fund reaches by 60}.
+const lifeRoom=s=>{const p=lifePay(s);return p.slip.net+p.hust-lifeExp(s)-sum(s.debts.map(minDue))};
+function lifeProj(s,o={}){const c=Math.max(0,Math.min(o.save??s.save,lifeRoom(s)+(o.pay||0))),
+ g=((1+lifeRate(s,o.alloc||s.alloc))/(1+PH.inflMean))**(1/12)-1,T=lifeGoal(s),end=(61-lifeAge(s))*12-s.t%12;let B=lifeInv(s),m=0,a=null;
+ while(m<end){B=B*(1+g)+c;m++;if(a==null&&B>=T)a=Math.floor(23+(s.t+m)/12)}return{a:a!=null&&a<=60?a:null,pct:Math.min(1,B/T)}}
+const lifeFree=(s,o)=>lifeProj(s,o).a;
+// The change that brings freedom closest right now: save more, invest the savings better (once an emergency fund exists), or a promotion.
+function lifeTip(s){const P=LIFE_PEOPLE[s.person],now=lifeProj(s),na=now.a??99,room=lifeRoom(s),c=[],add=(t,o,go)=>{const r=lifeProj(s,o);c.push({t,go,a:r.a??99,pct:r.pct})};
+ if(room-s.save>=1000){const d=Math.min(2000,Math.floor((room-s.save)/500)*500);add(`save ${peso(d)} more a month`,{save:s.save+d},'home')}
+ else if(s.want>=1000){const d=Math.min(2000,s.want);add(`spend ${peso(d)} less on wants and save it`,{pay:d,save:s.save+d},'home')}
+ if(!lifeCnt(s,'hustle')&&!s.abroad){const h=(s.person==='teacher'?2200:s.sk>=40?3000:1200)*(s.cpi||1)*1.6;add('turn one rest evening into a side hustle and save what it earns',{pay:h,save:s.save+h},'home')}
+ if((s.hold.dbank||0)>=lifeCost(s)&&lifeRate(s)<.05)add('send new savings to MP2 and a global index fund at the bank',{alloc:{dbank:20,mp2:40,global:40}},'bank');
+ if(P.pay&&!s.abroad&&s.lvl<P.pay.length-1)add(`raise your skill to ${P.sk[s.lvl+1]} for a promotion to ${P.titles[s.lvl+1]}`,{pay:(P.pay[s.lvl+1]-P.pay[s.lvl])*s.raise*.75},'training');
+ return c.filter(x=>x.a<na||x.a===99&&na===99&&Math.floor(x.pct*100)>Math.floor(now.pct*100)).sort((x,y)=>x.a-y.a||y.pct-x.pct)[0]||(room<=0?{t:'cut costs at home (cheaper food or housing, fewer wants) until your pay covers your bills and some saving',go:'home',fix:1}:null)}
 
 /* ---------- player actions: each returns '' on success or the reason it can't be done ---------- */
 function lifeSet(s,k,v){if(k==='slot'){s.sched[v[0]]=v[1];return''}if(['house','food'].includes(k)&&s.home&&k==='house')return'You own your home.';s[k]=v;return''}
@@ -157,8 +181,8 @@ function lifeMonth(s){if(s.over||s.ev)return null;const P=LIFE_PEOPLE[s.person],
  const got=(k,n)=>{if(!B[k]){B[k]=s.t+1;rep.notes.push('Milestone: '+n+'!')}};
  if(ef>=6*exp)got('ef','6-month emergency fund');if(s.hadDebt&&!s.debts.some(d=>d.k!=='pagibig'))got('debt','debt-free');
  if(s.mp2t>=0&&s.t-s.mp2t>=60)got('mp2','MP2 matured');if(nw>=1e6)got('m1','first million');if(s.home)got('home','own home');
- const pas=lifePassive(s),need=lifeNeed(s);s.hist.push({t:s.t,nw:Math.round(nw),pas:Math.round(pas),need:Math.round(need)});rep.pas=pas;rep.need=need;
- const n12=s.hist.slice(-12),needA=Math.max(need,sum(n12.map(h=>h.need))/n12.length);if(pas>=needA){s.win=s.t+1;const a=lifeAge(s);s.stars=a<=45?3:a<=52?2:1;s.over='win'}
+ const pas=lifePassive(s),need=lifeNeed(s);s.hist.push({t:s.t,nw:Math.round(nw),pas:Math.round(pas),need:Math.round(need),cost:Math.round(lifeCost(s))});rep.pas=pas;rep.need=need;
+ const n12=s.hist.slice(-12),needA=Math.max(lifeCost(s),sum(n12.map(h=>h.cost??h.need))/n12.length)+lifeDues(s);if(pas>=needA){s.win=s.t+1;const a=lifeAge(s);s.stars=a<=45?3:a<=52?2:1;s.over='win'}
  s.t++;s.m=(s.m+1)%12;if(!s.over&&lifeAge(s)>=60)s.over='time';
  if(!s.over&&rnd(s)<.3){const e=pickEvent(s,lifePool(s).map(e=>s.fam==='bread'&&['utang','hospital','xmas'].includes(e.id)?{...e,w:(e.w||1)*1.6}:e));if(e&&e.text(s)){s.ev=e.id;s.evLast[e.id]=s.t;if(e.once)s.used.push(e.id)}}
  return rep}
@@ -194,7 +218,7 @@ function lifeView(){const s=S.life;if(s&&s.over&&!s.ack)return lEndScreen();if(s
 
 function lSetup(){const s=S.life,ms=S.ms.life||{},live=s&&!s.over;
  app.innerHTML=`<div class=bar><h2>Life</h2><span class=gold>★ ${sum(Object.values(ms))} / 12</span></div>
-<p class=brief>Live from 23 to 60 on a real Filipino salary. Plan your week, set your budget, save and invest. You win at financial freedom: when 4% a year of your investments covers your monthly costs. By 45 earns ★★★, by 52 ★★, by 60 ★.</p>
+<p class=brief>Live from 23 to 60 on a real Filipino salary. <b>Your goal: be financially free as young as you can.</b> Everything you save and invest is your Freedom Fund. You are free when 4% a year of it pays your monthly bills, so work becomes a choice. Free by 45 earns ★★★, by 52 ★★, by 60 ★. The game always shows the age you are on track for, so you see what every choice does.</p>
 ${live?`<div class=res><p><b>Life in progress:</b> ${LIFE_PEOPLE[s.person].n}, age ${lifeAge(s)}, net worth ${peso(lifeNW(s))}.</p><div class=row><button class=pri data-k=cont>Continue</button></div></div>`:''}
 <h3>1. Who are you?</h3><div class=cards>${Object.entries(LIFE_PEOPLE).map(([k,P])=>`<button class=gcard data-k=person data-v=${k} aria-pressed=${LPICK.person===k}><span class=lpw data-p=${k}></span><b>${P.n}, ${P.where}</b><span>${P.d}</span><span class=gold>${stars(ms[k]||0)}</span></button>`).join('')}</div>
 <h3>2. Your family</h3><div class=cards>${Object.entries(LIFE_FAM).map(([k,F])=>`<button class=gcard data-k=fam data-v=${k} aria-pressed=${LPICK.fam===k}><b>${F.n}</b><span>${F.d}</span></button>`).join('')}</div>
@@ -216,18 +240,40 @@ function lPlay(){const s=S.life;
  if(s.ev)later(lEvent,700)}
 
 // Neighbours head to work, the mall and the market; it rains from July to October.
+// Coach goals: concrete amounts and star ages. Time goals say how many months at your current saving and have no arrow;
+// forecast goals name the best move and point to where you make it.
+const lShare=(s,k)=>(s.alloc[k]||0)/(sum(LIFE_INV.map(x=>s.alloc[x]||0))||1);
+const lEta=(s,cur,goal,share)=>{if(cur>=goal)return'';if(lifeRoom(s)<=0)return` Right now your bills take all your pay, so nothing goes in. At home, ${s.want>=1000?`cut wants by ${peso(Math.min(2000,s.want))}`:'pick cheaper food or housing'}${!lifeCnt(s,'hustle')&&!s.abroad?' or turn a rest evening into a side hustle':''}.`;const c=Math.min(s.save,lifeRoom(s))*share;if(c<=0)return' You are not saving into it yet: raise "Save and invest" at home.';const n=Math.ceil((goal-cur)/c);return` About ${n} month${n>1?'s':''} at your current saving.`};
+const lPct=p=>Math.floor(p*100)+'%';
+const lNow=s=>{const p=lifeProj(s);return p.a?`on track to be free at ${p.a}`:`on pace to reach ${lPct(p.pct)} of your Freedom Fund goal by 60`};
+const LGO={home:['Plan my week',()=>lPlan().then(n=>{if(n)lEnd(n)})],bank:['Bank',()=>lMoney()],training:['Training center',()=>lTrain()]};
+const lTipLine=s=>{const t=lifeTip(s);return t?` Best move: ${t.t}${t.fix?'':t.a<99?`, and you would be free at ${t.a}`:`, which lifts that to ${lPct(t.pct)}`}.`:' Keep going: raises and growth on your fund will move it.'};
+const lStarGoal=(n,age)=>({goal:1,t:`Get on track to be free by ${age} (${'★'.repeat(n)})`,d:s=>`Right now you are ${lNow(s)}.${lTipLine(s)}`,done:s=>lifeStarsAt(lifeFree(s))>=n||s.over==='win',skip:s=>lifeAge(s)>=age,prog:n===1?s=>[lifeProj(s).pct,1]:undefined,
+ at:s=>lifeTip(s)?.go,btn:s=>lifeTip(s)?LGO[lifeTip(s).go][0]:'',go:s=>LGO[lifeTip(s).go][1]()});
+const lFundGoal=(amt,t,why)=>({goal:1,t:`Freedom Fund: ${t}`,d:s=>why+lEta(s,lifeInv(s),amt,1),done:s=>lifeInv(s)>=amt||s.over==='win',prog:s=>[lifeInv(s),amt],end:1});
 const LIFE_STEPS=[
- {t:'Plan your week',d:()=>'At home, choose what you do each evening, set your budget and how much to save. Follow the yellow arrow, or tap the button.',done:s=>!!s.planned||s.t>0,at:()=>'home',btn:()=>'Plan my week',go:()=>lPlan().then(n=>{if(n)lEnd(n)})},
- {t:'Live your first month',d:()=>'Payday comes in, bills go out, and life happens.',done:s=>s.t>0,at:()=>'home',end:1,btn:()=>'Next month',go:()=>lEnd(1)},
- {goal:1,t:'Save one month of costs',d:()=>'An emergency fund pays for surprises so they do not go on a credit card. Your savings go there first.',done:s=>(s.hold.dbank||0)>=lifeNeed(s),prog:s=>[s.hold.dbank||0,lifeNeed(s)],at:()=>'bank',btn:()=>'Bank',go:()=>lMoney()},
- {goal:1,t:'Join Pag-IBIG MP2',d:()=>'MP2 is a government savings plan that has paid about 6 to 7% a year, tax-free. Sign up at the government office.',done:s=>(s.hold.mp2||0)>0,at:()=>'gov',btn:()=>'Government office',go:()=>lGov()},
- {goal:1,t:'Save three months of costs',d:()=>'Three months covers a job loss or a hospital bill without debt.',done:s=>(s.hold.dbank||0)>=3*lifeNeed(s),prog:s=>[s.hold.dbank||0,3*lifeNeed(s)]},
- {goal:1,t:'Investments pay a quarter of your costs',d:()=>'At the bank, put savings into funds or stocks. Their returns are your passive income.',done:s=>lifePassive(s)>=lifeNeed(s)/4,prog:s=>[lifePassive(s),lifeNeed(s)/4],at:()=>'bank',btn:()=>'Bank',go:()=>lMoney()},
- {goal:1,t:'Financial freedom',d:()=>'Passive income covers your usual spending. Then work is a choice.',done:s=>s.over==='win',prog:s=>[lifePassive(s),lifeNeedA(s)]}];
+ {t:'Plan your week',d:()=>'At home, choose your evenings, your budget and how much to save each month. What you save builds your Freedom Fund.',done:s=>!!s.planned||s.t>0,at:()=>'home',btn:()=>'Plan my week',go:()=>lPlan().then(n=>{if(n)lEnd(n)})},
+ {t:'Live your first month',d:()=>'Payday comes in, bills go out, and what you save goes into your Freedom Fund.',done:s=>s.t>0,end:1,btn:()=>'Next month',go:()=>lEnd(1)},
+ {goal:1,t:'Starter cushion: ₱10,000',d:s=>`Keep ₱10,000 in the digital bank for small surprises, so they never go on a credit card or a 5-6 loan.${lEta(s,s.hold.dbank||0,1e4,lShare(s,'dbank'))}`,done:s=>(s.hold.dbank||0)>=1e4,skip:s=>s.t>=120,prog:s=>[s.hold.dbank||0,1e4],end:1,at:s=>lifeRoom(s)<=0?'home':null,btn:s=>lifeRoom(s)<=0?'Plan my week':'',go:()=>LGO.home[1]()},
+ {goal:1,t:'Emergency fund: one month of costs',d:s=>`Keep ${peso(lifeCost(s))} in the digital bank so a surprise bill never goes on a credit card.${lEta(s,s.hold.dbank||0,lifeCost(s),lShare(s,'dbank'))}`,done:s=>(s.hold.dbank||0)>=lifeCost(s),skip:s=>s.t>=120,prog:s=>[s.hold.dbank||0,lifeCost(s)],end:1,at:s=>lifeRoom(s)<=0?'home':null,btn:s=>lifeRoom(s)<=0?'Plan my week':'',go:()=>LGO.home[1]()},
+ lStarGoal(1,60),
+ {goal:1,t:'Join Pag-IBIG MP2',d:()=>'A government savings plan that has paid about 7% a year, tax-free, beating inflation. Join at the government office.',done:s=>(s.alloc.mp2||0)>0||(s.hold.mp2||0)>0,at:()=>'gov',btn:()=>'Government office',go:()=>lGov()},
+ lFundGoal(1e5,'₱100,000','Your first hundred thousand pesos working for you.'),
+ {goal:1,t:'Earn a promotion',d:s=>{const P=LIFE_PEOPLE[s.person],w=s.person==='nurse'?' and a government nurse post opens':'';return(s.sk>=P.sk[1]?`You have the skill. The promotion can come any month while your health and energy stay up${w}.`:`Raise your skill to ${P.sk[1]} with courses at the training center or Study evenings. Then the promotion can come any month while your health and energy stay up${w}.`)+` ${P.titles[1]} pays about ${peso(P.pay[1])} basic.`},done:s=>s.lvl>=1||s.abroad,skip:s=>!LIFE_PEOPLE[s.person].pay,prog:s=>[s.sk,LIFE_PEOPLE[s.person].sk[1]],at:()=>'training',btn:()=>'Training center',go:()=>lTrain()},
+ lStarGoal(2,52),
+ lFundGoal(5e5,'₱500,000','Half a million: its returns now add up to a real monthly sum.'),
+ lFundGoal(1e6,'₱1 million','A million pesos earning for you while you sleep.'),
+ lStarGoal(3,45),
+ {goal:1,t:'Freedom Fund: a quarter of the way',d:s=>`${pesoK(lifeGoal(s)/4)} of ${pesoK(lifeGoal(s))}. Its returns now pay a quarter of your bills.`,done:s=>lifeInv(s)>=lifeGoal(s)/4||s.over==='win',prog:s=>[lifeInv(s),lifeGoal(s)/4],end:1},
+ {goal:1,t:'Freedom Fund: halfway',d:s=>`${pesoK(lifeGoal(s)/2)} of ${pesoK(lifeGoal(s))}. From here, growth on the fund does more of the work than your saving.`,done:s=>lifeInv(s)>=lifeGoal(s)/2||s.over==='win',prog:s=>[lifeInv(s),lifeGoal(s)/2],end:1},
+ {goal:1,t:'Freedom Fund: three-quarters',d:s=>`${pesoK(lifeGoal(s)*.75)} of ${pesoK(lifeGoal(s))}. Keep your spending steady: a bigger lifestyle raises the target.`,done:s=>lifeInv(s)>=lifeGoal(s)*.75||s.over==='win',prog:s=>[lifeInv(s),lifeGoal(s)*.75],end:1},
+ {goal:1,t:'Financial freedom',d:s=>`Grow your Freedom Fund to ${pesoK(lifeGoal(s))}. Then 4% a year of it pays your bills and work becomes a choice.`,done:s=>s.over==='win',prog:s=>[lifeInv(s),lifeGoal(s)],end:1}];
+
 function lCrowd(s){const w=self.WORLD;if(!w)return;w.crowd(w.map.objs.filter(o=>o.door&&o.id!=='home').map(o=>({id:o.id,w:o.id==='work'||o.id==='mall'?2:1})));w.rain=s.m>=6&&s.m<=9}
-function lHud(){lCrowd(S.life);coach(LIFE_STEPS,S.life);const s=S.life,el=$('#lhud');if(!el)return;const pas=lifePassive(s),need=lifeNeedA(s),a=lifeAge(s);
- el.innerHTML=`<div class=stat><small>${PH.MONTHS[s.m]} ${PH.year0+Math.floor(s.t/12)}</small><b>Age ${a}</b></div><div class=stat><small>${esc(lifeTitle(s))}</small><b class=gold>${a<=45?'★★★':a<=52?'★★':'★'} pace</b></div><div class=stat><small>Cash</small><b id=lcash>${peso(s.cash)}</b></div><div class=stat><small>Net worth</small><b>${pesoK(lifeNW(s))}</b></div>
-<div class=meter><small>Passive income ${peso(pas)} of ${peso(need)} a month needed (your usual spending)</small><span><i style="width:${clamp(pas/need,0,1)*100}%"></i></span></div>
+function lHud(){lCrowd(S.life);coach(LIFE_STEPS,S.life);const s=S.life;if(!s.yr)s.yr=lYear(s);const el=$('#lhud');if(!el)return;const a=lifeAge(s),inv=lifeInv(s),T=lifeGoal(s),pj=lifeProj(s),fa=pj.a;
+ el.innerHTML=`<div class=stat><small>${PH.MONTHS[s.m]} ${PH.year0+Math.floor(s.t/12)}</small><b>Age ${a}</b></div><div class=stat><small>Job</small><b>${esc(lifeTitle(s))}</b></div><div class=stat><small>Cash</small><b id=lcash>${peso(s.cash)}</b></div><div class=stat><small>Net worth</small><b>${pesoK(lifeNW(s))}</b></div>
+<div class=ffund><div class=fftop><b>Freedom Fund</b><span>${pesoK(inv)} of ${pesoK(T)}</span></div><span class=ffbar role=img aria-label="${(inv/T*100).toFixed(1)}% of the Freedom Fund"><i style="width:${clamp(inv/T,0,1)*100}%"></i></span>
+<p>${fa?`On track to be free at <b>age ${fa}</b> <span class=gold>${'★'.repeat(lifeStarsAt(fa))}</span>`:`<b>Not on track yet</b>: at this pace the fund reaches ${lPct(pj.pct)} of the goal by 60.`}<small>${lifeDues(s)>0?` The goal includes ${peso(lifeDues(s))} a month of loan payments until you pay them off.`:''} · Free by 45 earns ★★★, by 52 ★★, by 60 ★. Free means 4% a year of the fund pays your bills.</small></p></div>
 <div class=lbars>${lBar('Energy',s.en,'#4c8dff')}${lBar('Health',s.hl,'#3fae5a')}${lBar('Happiness',s.h,'#ff9f1c')}</div>`}
 
 function lEnter(o,w){const out=()=>w.exit();
@@ -236,8 +282,11 @@ function lEnter(o,w){const out=()=>w.exit();
 
 // Estimated month: take-home, spending, saving
 function lEst(s){const p=lifePay(s),take=p.slip.net+p.hust,exp=lifeExp(s),dues=sum(s.debts.map(minDue));return{p,take,exp,dues,left:take-exp-dues-Math.min(s.save,Math.max(0,s.cash+take-exp-dues))}}
+// One line: the age this plan makes you free, and what it was before the change.
+const lProjTxt=p=>p.a?`free at age ${p.a}`:`${lPct(p.pct)} of the goal by 60`;
+const lFreeLine=(s,p0)=>{const p=lifeProj(s);return`With this plan: <b>${lProjTxt(p)}</b> <span class=gold>${'★'.repeat(lifeStarsAt(p.a))}</span>${p0&&lProjTxt(p)!==lProjTxt(p0)?` <small>(was ${lProjTxt(p0)})</small>`:''}${s.save>lifeRoom(s)+250?`<br><small>Your pay covers only ${peso(Math.max(0,lifeRoom(s)))} of saving a month on this budget. To save more, spend less on wants, food or home, or add a side hustle.</small>`:''}`};
 const lSum=e=>`<div class=trow><span>Take-home pay and side income</span><span></span><b class=tup>${peso(e.take)}</b></div><div class=trow><span>Spending<small>home, food, transport, wants, padala${e.dues?', loan payments':''}</small></span><span></span><b class=tdn>${peso(-(e.exp+e.dues))}</b></div><div class=trow><span>Left after saving<small>${e.left<0?'Too little: the shortfall comes out of your wallet, then goes on a loan.':'Stays in your wallet.'}</small></span><span></span><b class=${tCls(e.left)}>${peso(e.left)}</b></div>`;
-function lPlan(){const s=S.life,P=LIFE_PEOPLE[s.person],keys=Object.keys(LIFE_ACT);s.planned=1;
+function lPlan(){const s=S.life,P=LIFE_PEOPLE[s.person],keys=Object.keys(LIFE_ACT);s.planned=1;const a0=lifeProj(s);
  const body=()=>{const e=lEst(s),mx=Math.max(5000,Math.ceil(e.take/1000)*1000);return`<small>Home</small><h3>Plan your week</h3><p class=small>Tap an evening or weekend slot to change what you do with it.</p>
 <div class=lsch>${s.sched.map((a,i)=>`<button data-k="sl:${i}" style="--c:${LIFE_ACT[a].c}"><small>${LIFE_SLOTS[i]}</small><b>${LIFE_ACT[a].n}</b></button>`).join('')}</div>
 <p class=small>${keys.map(k=>`<b>${LIFE_ACT[k].n}</b>: ${LIFE_ACT[k].d}`).join(' · ')}</p>
@@ -245,8 +294,8 @@ function lPlan(){const s=S.life,P=LIFE_PEOPLE[s.person],keys=Object.keys(LIFE_AC
 <div class=lopt><span>Food</span><span class=stp>${Object.entries(LIFE_FOOD).map(([k,F])=>`<button data-k="fo:${k}" aria-pressed=${s.food===k}>${F.n} ${pesoK(F.c*P.cm*(s.cpi||1))}</button>`).join('')}</span></div>
 <label class=tlab><span>Wants: shopping, gimmicks, treats: <b id=lwv>${peso(s.want)}</b> a month</span><input type=range min=0 max=30000 step=500 value=${s.want} data-k=want></label>
 <label class=tlab><span>Save and invest each month: <b id=lsv>${peso(s.save)}</b></span><input type=range min=0 max=${mx} step=500 value=${Math.min(s.save,mx)} data-k=save></label>
-<div id=lsum>${lSum(e)}</div><div class=row><button class=pri data-k=one>Sleep: end the month</button><button data-k=run>Play until something happens</button></div>`};
- return tSheet(body,(k,b,rr,close)=>{if(k==='input'){s[b.dataset.k]=+b.value;$(b.dataset.k==='want'?'#lwv':'#lsv').textContent=peso(+b.value);$('#lsum').innerHTML=lSum(lEst(s));save();lHud();return}
+<div id=lsum>${lSum(e)}</div><p id=lfree class=lfree>${lFreeLine(s,a0)}</p><div class=row><button class=pri data-k=one>Sleep: end the month</button><button data-k=run>Play until something happens</button></div>`};
+ return tSheet(body,(k,b,rr,close)=>{if(k==='input'){s[b.dataset.k]=+b.value;$(b.dataset.k==='want'?'#lwv':'#lsv').textContent=peso(+b.value);$('#lsum').innerHTML=lSum(lEst(s));$('#lfree').innerHTML=lFreeLine(s,a0);save();lHud();return}
   if(k==='one')return close(1);if(k==='run')return close(24);
   const[t,v]=k.split(':');if(t==='sl'){const i=+v;s.sched[i]=keys[(keys.indexOf(s.sched[i])+1)%keys.length]}if(t==='ho')s.house=v;if(t==='fo')s.food=v;snd('tap');save();rr();lHud()})}
 
@@ -261,7 +310,7 @@ function lWork(){const s=S.life,P=LIFE_PEOPLE[s.person];let msg='';
   snd('tap');save();rr();lHud()})}
 
 function lMoney(){const s=S.life;let msg='';
- const body=()=>{const tot=sum(LIFE_INV.map(k=>s.alloc[k]||0))||1;return`<small>Bank</small><h3>Savings and debts</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}<p>Cash ${peso(s.cash)} · you save ${peso(s.save)} a month (change it at home), split like this:</p>
+ const body=()=>{const tot=sum(LIFE_INV.map(k=>s.alloc[k]||0))||1;return`<small>Bank</small><h3>Savings and debts</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}<p>Cash ${peso(s.cash)} · you save ${peso(s.save)} a month (change it at home), split like this:</p><p class=lfree>${lFreeLine(s,null).replace('With this plan','With this split')}</p>
 ${LIFE_INV.map(k=>{const A=ASSET[k],p=Math.round((s.alloc[k]||0)/tot*100);return`<div class=trow><span>${A.n}<small>${A.d}</small></span><span><b>${peso(s.hold[k])}</b><small>${p}% of new savings</small></span><span class=stp><button data-k="a-:${k}" aria-label="Less to ${A.n}">−</button><button data-k="a+:${k}" aria-label="More to ${A.n}">+</button><button data-k="sell:${k}" ${s.hold[k]<1?'disabled':''}>Sell ₱10k</button></span></div>`}).join('')}
 <h4>Debts</h4>${s.debts.length?s.debts.map(d=>`<div class=trow><span>${esc(d.n)}<small>${(d.mo*100).toFixed(1)}% a month${d.left?` · ${d.left} payments left`:''}${d.coll?' · in collections':''}</small></span><span>${peso(d.bal)}<small>pays ${peso(minDue(d))} a month</small></span><span class=stp><button data-k="p:${d.id}:10000" ${s.cash<1?'disabled':''}>Pay ₱10k</button><button data-k="p:${d.id}:all" ${s.cash<1?'disabled':''}>Pay all</button></span></div>`).join(''):'<p class=small>No debts.</p>'}
 <h4>Borrow</h4><div class=row><button data-k=bank>Bank personal loan (${pesoK(3*lifeBasic(s))}, 1.25% a month add-on)</button></div><p class=small>Shortfalls are covered automatically: a credit card if you have one, otherwise an online lending app at 15% a month.</p>`};
@@ -273,10 +322,10 @@ ${LIFE_INV.map(k=>{const A=ASSET[k],p=Math.round((s.alloc[k]||0)/tot*100);return
 
 function lGov(){const s=S.life,P=LIFE_PEOPLE[s.person];let msg='';
  return tSheet(()=>`<small>Government office</small><h3>SSS, GSIS and Pag-IBIG</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}
-<div class=trow><span>Pag-IBIG MP2<small>About 7% a year, tax-free, locked for 5 years. Add it to your savings split at the bank.</small></span><span>${peso(s.hold.mp2)}</span><span></span></div>
+<div class=trow><span>Pag-IBIG MP2<small>About 7% a year, tax-free, locked for 5 years. Join here; change how much goes in at the bank.</small></span><span>${peso(s.hold.mp2)}</span>${(s.alloc.mp2||0)>0?'<span class=small>Joined</span>':'<button data-k=mp2>Join MP2</button>'}</div>
 <div class=trow><span>${P.job==='gov'?'GSIS':'SSS'} salary loan<small>About 10% a year, up to 2 months of pay, paid over 2 years.</small></span><span></span><button data-k=sss>Apply</button></div>
 <div class=trow><span>Pag-IBIG housing loan<small>A ${pesoK(priced(s,2400000)*P.cm)} home: 10% down plus about 5% fees, the rest at 5.75% for 25 years. No more rent.</small></span><span></span><button data-k=house ${s.home?'disabled':''}>${s.home?'You own a home':'Buy a home'}</button></div>`,
-  (k,b,rr)=>{if(k==='sss')msg=lifeLoan(s,'sss')||'Approved. The cash is in your wallet; payments come out monthly.';if(k==='house')msg=lifeBuyHome(s)||'Congratulations, you own a home!';snd('tap');save();rr();lHud()})}
+  (k,b,rr)=>{if(k==='mp2'){s.alloc.mp2=30;if((s.alloc.dbank||0)>=60)s.alloc.dbank-=30;msg='You joined MP2. Part of what you save each month now goes there; change the split at the bank.'}if(k==='sss')msg=lifeLoan(s,'sss')||'Approved. The cash is in your wallet; payments come out monthly.';if(k==='house')msg=lifeBuyHome(s)||'Congratulations, you own a home!';snd('tap');save();rr();lHud()})}
 
 function lPadala(){const s=S.life,F=LIFE_FAM[s.fam];let msg='';
  return tSheet(()=>`<small>Remittance center</small><h3>Padala</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}<p>You send ${peso(F.pad*(s.cpi||1))} home every month${F.tuition?', plus tuition every June':''}.</p><div class=row><button data-k=extra>Send an extra ₱5,000 this month</button></div><p class=small>Compare fees: e-wallets and banks often charge less than the counter.</p>`,
@@ -307,12 +356,13 @@ async function lEnd(n){const s=S.life,w=self.WORLD;if(LBUSY||!s||s.over)return;i
  for(let i=0;i<n;i++){const r=lifeMonth(s);if(!r)break;reps.push(r);if(s.ev||s.over||r.newMiss||r.notes.some(x=>/Milestone|Promoted|took back|foreclosed/.test(x)))break}
  save();lHud();const r=reps.at(-1);if(r&&w){const v=r.pay.slip.net+r.pay.bonus+r.pay.hust-r.exp;await playTurn(w,{cash:'#lcash',c0,c1:s.cash,banner:k=>reps.length>1?MON3(reps[Math.min(reps.length-1,Math.floor(k*reps.length))].m):`${MON3(r.m)} DAY ${1+Math.floor(k*29)}`,pops:[{x:w.p.x,y:w.p.y-1,text:pesoK(v),col:v<0?'#ff8a8a':'#7dff9a',snd:v<0?'bad':'pay'}]});if(self.WORLD!==w)return}
  if(r)await lReport(reps);if(self.WORLD!==w)return;if(s.ev&&!s.over)await lEvent();LBUSY=0;if(s.over)go({v:'life'})}
-function lReport(reps){const s=S.life,r=reps.at(-1),sl=r.pay.slip,row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c||tCls(v)}>${peso(v)}</b></div>`,ret=sum(Object.values(r.ret));
- return tSheet(()=>`<small>${PH.MONTHS[r.m]} ${PH.year0+Math.floor(r.t/12)} · age ${23+Math.floor(r.t/12)}</small><h3>Month report</h3>${(()=>{const v=sl.net+r.pay.bonus+r.pay.hust-r.exp-r.debt.paid,h=s.hist,d=h.length>1?h.at(-1).nw-h.at(-2).nw:0;return`<div class=hl><span>${v>=0?'Left over after spending and loans':'Short this month'}</span><b class=${tCls(v)}>${signed(v)}</b><small>${r.saved?`You put ${peso(r.saved)} into savings. `:''}Net worth ${pesoK(lifeNW(s))}${h.length>1?`, ${d>=0?'up':'down'} ${pesoK(Math.abs(d))}`:''} · passive income ${peso(lifePassive(s))} a month</small></div>`})()}${reps.length>1?`<p class=small>${reps.length} months passed. This is the last one.</p>`:''}
+const lYear=s=>{const p=lifeProj(s);return{y:Math.floor(s.t/12),fund:lifeInv(s),a:p.a,pct:p.pct}};
+function lReport(reps){const s=S.life,r=reps.at(-1),bd=(()=>{if(!s.yr){s.yr=lYear(s);return null}const n=lYear(s);if(n.y<=s.yr.y)return null;const o=s.yr;s.yr=n;save();if(n.a&&(!o.a||n.a<o.a)||!n.a&&!o.a&&n.pct>o.pct)later(burst,300);return{o,n}})(),sl=r.pay.slip,row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c||tCls(v)}>${peso(v)}</b></div>`,ret=sum(Object.values(r.ret));
+ return tSheet(()=>`<small>${PH.MONTHS[r.m]} ${PH.year0+Math.floor(r.t/12)} · age ${23+Math.floor(r.t/12)}</small><h3>Month report</h3>${bd?`<div class=bday><b>Happy New Year! You turn ${23+bd.n.y}.</b><span>This year your Freedom Fund went from ${pesoK(bd.o.fund)} to ${pesoK(bd.n.fund)}, and your forecast from ${lProjTxt(bd.o)} to ${lProjTxt(bd.n)}.${bd.n.a&&(!bd.o.a||bd.n.a<bd.o.a)||!bd.n.a&&!bd.o.a&&bd.n.pct>bd.o.pct?' A good year.':lTipLine(s)}</span></div>`:''}${(()=>{const v=sl.net+r.pay.bonus+r.pay.hust-r.exp-r.debt.paid,h=s.hist,d=h.length>1?h.at(-1).nw-h.at(-2).nw:0;return`<div class=hl><span>${v>=0?'Left over after spending and loans':'Short this month'}</span><b class=${tCls(v)}>${signed(v)}</b><small>${(()=>{const f=lifeFree(s);return f?`On track to be free at ${f}. `:`On pace for ${lPct(lifeProj(s).pct)} of the goal by 60. `})()}${r.saved?`You put ${peso(r.saved)} into savings. `:''}Net worth ${pesoK(lifeNW(s))}${h.length>1?`, ${d>=0?'up':'down'} ${pesoK(Math.abs(d))}`:''} · passive income ${peso(lifePassive(s))} a month</small></div>`})()}${reps.length>1?`<p class=small>${reps.length} months passed. This is the last one.</p>`:''}
 ${row('Take-home pay',`gross ${peso(sl.gross)}, deductions ${peso(sl.gross-sl.net)}`,sl.net)}${r.pay.bonus?row(r.m===11?'13th month pay':'Mid-year bonus','',r.pay.bonus):''}${r.pay.hust?row('Side hustle','',r.pay.hust):''}
 ${row('Spending','',-r.exp)}${r.debt.paid?row('Loan payments',`interest ${peso(r.debt.interest)}`,-r.debt.paid):''}${row('Saved and invested','',r.saved,'gold')}${row('Investment gains or losses','',ret)}
 ${r.notes.length?`<ul class=notes>${r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
-<p><b>Passive income ${peso(r.pas)} of ${peso(r.need)} needed</b> · net worth ${peso(lifeNW(s))}</p>`)}
+<p><b>Passive income ${peso(r.pas)} of ${peso(lifeGoal(s)/300)} a month needed to be free</b> · net worth ${peso(lifeNW(s))}</p>`)}
 
 async function lEvent(){const s=S.life,w=self.WORLD,e=lifeEvent(s);if(!e||!w)return;LBUSY=1;const os=e.opts(s),who=L_WHO[e.who]||'Someone',sp=['nature','phone'].includes(e.who)?null:tSpot(w);
  if(sp){w.addNpc({id:'ev',name:who,x:sp[0],y:sp[1],look:tEvLook(e.who)});await w.approach('ev')}
@@ -325,7 +375,7 @@ function lEndScreen(){const s=S.life,P=LIFE_PEOPLE[s.person],win=s.over==='win',
  if(!s.rec){s.rec=1;S.ms.life=S.ms.life||{};if(s.stars>(S.ms.life[s.person]||0))S.ms.life[s.person]=s.stars;save();hdr()}
  const names={ef:'6-month emergency fund',debt:'Debt-free',mp2:'MP2 matured',m1:'First million',home:'Own home'};
  app.innerHTML=`<div class="res${win?' win':''}"><small>${P.n} · ${LIFE_FAM[s.fam].n}</small><div class=big>${win?popStars(s.stars):'No stars this time'}</div><h2>${win?`Financially free at ${a}!`:'You reached 60'}</h2>
-<p>${win?`Your investments now earn ${peso(lifePassive(s))} a month at 4% a year, enough for your ${peso(lifeNeed(s))} of monthly costs. Work is now a choice.`:`At 60 your investments earn ${peso(lifePassive(s))} a month, short of the ${peso(lifeNeed(s))} you spend. Your SSS or GSIS pension will help, but freedom came too late.`}</p>
+<p>${win?`Your investments now earn ${peso(lifePassive(s))} a month at 4% a year, enough for your ${peso(lifeCost(s))} of monthly costs. Work is now a choice.`:`At 60 your investments earn ${peso(lifePassive(s))} a month, short of the ${peso(lifeCost(s))} you spend. Your SSS or GSIS pension will help, but freedom came too late.`}</p>
 <p><b>Milestones:</b> ${Object.keys(names).map(k=>B[k]?`✓ ${names[k]} (age ${23+Math.floor((B[k]-1)/12)})`:`<span class=small>✗ ${names[k]}</span>`).join(' · ')}</p>${lChart(s)}
 <div class=row><button class=pri data-k=again>Play again</button><button data-a=hub>Back to town</button></div></div>`;
  if(win){burst();starSnd(s.stars)}else snd('bad');

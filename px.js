@@ -163,7 +163,7 @@ PX.World=class{
   host.classList.add('pxw');
   host.innerHTML=`<canvas class="pxc" tabindex="0" aria-label="${o.label||'Town map: tap a place to walk there. Arrow keys also move you, Enter talks or goes in.'}"></canvas><div class="pxui"><div class="dpad">${['up','left','right','down'].map(d=>`<button type="button" tabindex="-1" aria-label="Walk ${d}" data-d="${d}" class="dp dp-${d}"></button>`).join('')}</div><button type="button" tabindex="-1" class="pxa" aria-label="Talk or go in">A</button></div>`;
   this.cv=host.querySelector('canvas');this.ctx=this.cv.getContext('2d');this.ui=host.querySelector('.pxui');
-  this.dark=matchMedia('(prefers-color-scheme: dark)');
+  this.nk=0;
   map.cars.forEach((c,i)=>this.cars.push({...c,x:(i*211)%(map.W*16),spr:null}));
   this.rebuild();this.resize();
   this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(host);
@@ -178,7 +178,7 @@ PX.World=class{
  }
  start(){if(!this.raf)this.raf=requestAnimationFrame(this._loop);return this}
  stop(){cancelAnimationFrame(this.raf);this.raf=0;this.ro?.disconnect();removeEventListener('keydown',this._kd);removeEventListener('keyup',this._ku)}
- get night(){const t=document.documentElement.dataset.theme;return t?t==='dark':this.dark.matches}
+ get night(){return this.nk>.02}
  rebuild(){const m=this.map,W=m.W*16,H=m.H*16;this.g=PX.cv(W,H);this.ov=PX.cv(W,H+16);const g=this.g.getContext('2d'),ov=this.ov.getContext('2d');this.water=[];this.lights=[];this.lamps=[];
   for(let y=0;y<m.H;y++)for(let x=0;x<m.W;x++){const n=m.tiles[y*m.W+x],v=PX.hash(x,y);PX.tile(g,n,x*16,y*16,v);if(n==='water')this.water.push([x,y,v]);if(n==='lamp')this.lamps.push([x,y]);if(n==='tree'||n==='coco'||n==='lamp')PX.over(ov,n,x*16,y*16+16,v)}
   for(const o of m.objs){const{c,L}=PX.bimg(o.kind,{...o.opt,door:o.door},o.w,o.h);g.drawImage(c,o.tx*16,o.ty*16);for(const[a,b,w,h]of L)this.lights.push([o.tx*16+a,o.ty*16+b,w,h])}
@@ -267,12 +267,12 @@ PX.World=class{
   for(const{e,X,Y}of ents){const fr=PX.person(e.look||{})[e.dir||'down'],k=e.t<1?(Math.floor(e.f||0)%2?1:2):0;x.fillStyle='rgba(0,0,0,.2)';x.fillRect(Math.round(X-cx)+4,Math.round(Y-cy)+14,8,2);x.drawImage(fr[k],Math.round(X-cx),Math.round(Y-cy)-2);
    if(e.bubble){const bx=Math.round(X-cx)+5,by=Math.round(Y-cy)-12+(reduced||Math.sin(now/150)>0?0:1);pxr(x,PX.OUT,bx-1,by-1,8,10);pxr(x,'#fff',bx,by,6,8);PX.text(x,e.bubble,bx+2,by+2,'#c0392b')}}
   x.drawImage(this.ov,-cx,-cy-16);
-  if(this.night){x.globalCompositeOperation='multiply';x.fillStyle='#4f5c9c';x.fillRect(0,0,vw,vh);x.globalCompositeOperation='lighter';x.fillStyle='rgba(255,200,90,.55)';
+  if(this.night){const nk=this.nk;x.globalAlpha=nk;x.globalCompositeOperation='multiply';x.fillStyle='#4f5c9c';x.fillRect(0,0,vw,vh);x.globalCompositeOperation='lighter';x.fillStyle='rgba(255,200,90,.55)';
    for(const[a,b,w,h]of this.lights)if(a-cx<vw&&a+w-cx>0&&b-cy<vh&&b+h-cy>0)x.fillRect(a-cx,b-cy,w,h);
    for(const[lx,ly]of this.lamps){const g=x.createRadialGradient(lx*16+8-cx,ly*16-3-cy,1,lx*16+8-cx,ly*16-3-cy,26);g.addColorStop(0,'rgba(255,220,140,.5)');g.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=g;x.fillRect(lx*16-20-cx,ly*16-30-cy,56,56)}
    x.globalCompositeOperation='source-over';
    // people stay readable at night: draw them again, half-lit, over the tint
-   x.globalAlpha=.55;for(const{e,X,Y}of ents)x.drawImage(PX.person(e.look||{})[e.dir||'down'][e.t<1?(Math.floor(e.f||0)%2?1:2):0],Math.round(X-cx),Math.round(Y-cy)-2);x.globalAlpha=1}
+   x.globalAlpha=.55*nk;for(const{e,X,Y}of ents)x.drawImage(PX.person(e.look||{})[e.dir||'down'][e.t<1?(Math.floor(e.f||0)%2?1:2):0],Math.round(X-cx),Math.round(Y-cy)-2);x.globalAlpha=1}
   if(this.rain){const T=reduced?0:now/1000;x.fillStyle='rgba(50,70,110,.16)';x.fillRect(0,0,vw,vh);x.fillStyle='rgba(215,230,255,.6)';
    for(let i=0;i<80;i++){const sx=Math.round((i*73+T*50)%(vw+30))-15,sy=Math.round((i*131+T*240)%(vh+24))-12;x.fillRect(sx,sy,1,4);x.fillRect(sx-1,sy+4,1,2)}}
   for(const f of this.fx){const fx=Math.round(f.x-cx),fy=Math.round(f.y-cy);if(f.k==='coin'){const r=reduced?0:f.t*14;x.globalAlpha=1-f.t/.8;pxr(x,PX.OUT,fx-3,fy-r-4,7,7);pxr(x,'#ffd84a',fx-2,fy-r-3,5,5);pxr(x,'#c98a00',fx,fy-r-2,1,3);x.globalAlpha=1}
