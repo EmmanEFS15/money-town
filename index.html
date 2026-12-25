@@ -129,7 +129,34 @@ button:active:not(:disabled){transform:scale(.96)}
 .bday{display:grid;gap:4px;padding:12px 14px;border-radius:14px;background:#fff1c9;color:#3a2a00;margin:8px 0;font-size:17px}.bday b{font-size:19px}
 .ffund{flex-basis:100%;display:grid;gap:4px}.fftop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.fftop b{font-size:20px}.fftop span{font-weight:800}.ffbar{display:block;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.ffbar i{display:block;height:100%;min-width:3px;background:linear-gradient(90deg,#1b9e8f,#3fae5a)}.ffund p{margin:0;font-size:17px}.ffund small{color:var(--mut);font-size:14px}.lfree{background:var(--card);border-radius:14px;padding:10px 14px;font-size:17px}
 .coach{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--goldink);border-radius:18px;padding:12px 16px;margin:0 0 14px}.coach[hidden]{display:none}.coach .ck{font-size:14px;font-weight:800;background:var(--gold);color:#1d1b2e;border-radius:999px;padding:4px 12px;white-space:nowrap}.coach>div{flex:1;min-width:0}.coach b{font-size:19px}.coach p{margin:2px 0 0;color:var(--mut);font-size:15px}.cbar{display:block;height:9px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.cbar i{display:block;height:100%;background:var(--good)}.cgo{white-space:nowrap;animation:cpulse 1.8s infinite}@keyframes cpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,191,31,.9)}50%{box-shadow:0 0 0 9px rgba(255,191,31,0)}}@media (prefers-reduced-motion:reduce){.cgo{animation:none}}@media (max-width:640px){.coach{flex-wrap:wrap}.cgo{width:100%}}details.more{margin-top:16px}details.more>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}.pxui .dpad{opacity:.6}.pxui .dpad:active,.pxui .dpad:focus-within{opacity:1}
-.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:800;padding:12px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:toast 3.2s forwards}@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.toast{animation:none}}.tsh{width:min(100%,680px)}.tsh>.row:last-child{position:sticky;bottom:-22px;z-index:2;background:var(--bg);padding:10px 0 14px;margin:6px 0 -8px}.tsh>.row:last-child .tmsg{flex-basis:100%;margin:0}.tsh h3{margin:4px 0 6px;font-size:26px}.tsh h4{margin:14px 0 2px;color:var(--mut);font-size:15px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-weight:800;padding:12px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:toast 3.2s forwards}@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.toast{animation:none}}.tsh{width:min(100%,680px)}
+.pxmini{position:absolute;top:8px;right:8px;width:min(32%,150px);image-rendering:pixelated;border:2px solid #1d1b2e;border-radius:8px;background:#3d5f3a;cursor:pointer;touch-action:none}
+.tplaces{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
+.tplaces .small{align-self:center}
+.chip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:none;min-height:48px;padding:6px 14px;border-radius:14px;border:2px solid var(--line);text-align:left;line-height:1.15;font-weight:800;font-size:15px}
+.chip>span{display:flex;align-items:center;gap:6px}
+.chip i,.stag i{flex:none;width:10px;height:10px;border-radius:3px;background:var(--c,var(--mut))}
+.chip small{color:var(--mut);font-weight:400;font-size:13px}
+.stag{display:inline-flex;align-items:center;gap:5px;font-weight:800;color:var(--ink)}
+.tday{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;height:36px;align-items:end;background:var(--card);border-radius:12px;padding:5px 8px 12px;margin:0}
+.tact>.row{margin-top:6px}
+.tact .tdcap{margin:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc{position:relative;height:100%;display:flex;align-items:flex-end;border-radius:3px}
+.dc i{display:block;width:100%;border-radius:2px 2px 0 0;background:#3fae5a}
+.dc.we{background:rgba(127,127,127,.14)}
+.dc.rain i{background:#4c8dff}
+.dc.pay::after{content:'';position:absolute;left:50%;bottom:-8px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--gold)}
+.dc.now{outline:2px solid var(--ink);outline-offset:1px}
+.tdcap{margin:0 0 10px;font-size:15px;color:var(--mut)}
+.tdcap b{color:var(--ink)}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.ptabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.deal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0}
+.deal>div{display:grid;align-content:start}
+.deal small{color:var(--mut);font-size:13px}
+.deal b{font-size:18px;font-variant-numeric:tabular-nums}
+.deal .wide{grid-column:1/-1}
+.deal .vd{font-size:20px}.tsh>.row:last-child{position:sticky;bottom:-22px;z-index:2;background:var(--bg);padding:10px 0 14px;margin:6px 0 -8px}.tsh>.row:last-child .tmsg{flex-basis:100%;margin:0}.tsh h3{margin:4px 0 6px;font-size:26px}.tsh h4{margin:14px 0 2px;color:var(--mut);font-size:15px}
 .tmsg{font-weight:700;background:var(--card);border-radius:10px;padding:8px 12px}
 .trow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
 .trow small{display:block;color:var(--mut);font-size:14px;font-weight:400}.trow b{font-variant-numeric:tabular-nums}.trow>b{text-align:right;min-width:90px}
@@ -261,7 +288,7 @@ let COACH=null;
 // A step with skip(s) true (say, a star age already passed) is stepped over without a cheer.
 function coach(steps,s){const el=$('#coach'),w=self.WORLD;if(!el||!s)return;const i=steps.findIndex(x=>!x.done(s)&&!x.skip?.(s)),n=steps.filter(x=>!x.goal).length,at=i<0?steps.length:i;
  if(s.cdone==null)s.cdone=at;else if(at>s.cdone){const x=steps[at-1];if(x.done(s)){toast((x.goal?'Goal reached: ':'Done: ')+x.t+' ✓');if(x.goal){burst();snd('win')}else snd('star',1.3)}s.cdone=at;save()}else if(at<s.cdone)s.cdone=at;
- const st=COACH=steps[i];document.querySelectorAll('.tact [data-k=end],.tact [data-k=next]').forEach(b=>b.classList.toggle('pri',!st||!!st.end||!!st.goal));
+ const st=COACH=steps[i];document.querySelectorAll('.tact [data-k=end],.tact [data-k=play],.tact [data-k=next]').forEach(b=>b.classList.toggle('pri',!st||!!st.end||!!st.goal));
  if(!st){el.hidden=true;if(w)w.hint=null;return}
  const id=st.at?.(s),o=id&&w?w.map.objs.find(o=>o.id===id):null;if(w)w.hint=o&&o.door?{x:o.tx+o.door[0],y:o.ty+o.door[1]}:null;const pr=st.prog?.(s),b=st.btn?.(s);el.hidden=false;
  el.innerHTML=`<span class=ck>${st.goal?`Goal ${i-n+1} of ${steps.length-n}`:`Step ${i+1} of ${n}`}</span><div><b>${esc(st.t)}</b><p>${esc(st.d(s))}</p>${pr?`<span class=cbar aria-hidden=true><i style="width:${clamp(pr[0]/(pr[1]||1),0,1)*100}%"></i></span>`:''}</div>${b?`<button class="pri cgo" data-k=coach>${esc(b)}</button>`:''}`}

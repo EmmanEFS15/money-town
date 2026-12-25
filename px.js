@@ -160,6 +160,8 @@ PX.World=class{
   host.innerHTML=`<canvas class="pxc" tabindex="0" aria-label="${o.label||'Town map: tap a place to walk there. Arrow keys also move you, Enter talks or goes in.'}"></canvas><div class="pxui"><div class="dpad">${['up','left','right','down'].map(d=>`<button type="button" tabindex="-1" aria-label="Walk ${d}" data-d="${d}" class="dp dp-${d}"></button>`).join('')}</div><button type="button" tabindex="-1" class="pxa" aria-label="Talk or go in">A</button></div>`;
   this.cv=host.querySelector('canvas');this.ctx=this.cv.getContext('2d');this.ui=host.querySelector('.pxui');
   this.nk=0;
+  if(o.mini){const c=this.mc=document.createElement('canvas');c.className='pxmini';c.setAttribute('aria-hidden','true');c.width=map.W*2;c.height=map.H*2;this.ui.append(c);
+   c.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(this.busy||this.inside)return;const r=c.getBoundingClientRect();this.fast=1;this.goTile(clamp(Math.floor((e.clientX-r.left-c.clientLeft)/c.clientWidth*map.W),0,map.W-1),clamp(Math.floor((e.clientY-r.top-c.clientTop)/c.clientHeight*map.H),0,map.H-1))})}
   map.cars.forEach((c,i)=>this.cars.push({...c,x:(i*211)%(map.W*16),spr:null}));
   this.rebuild();this.resize();
   this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(host);
@@ -190,8 +192,11 @@ PX.World=class{
  free(x,y,who){const m=this.map;if(x<0||y<0||x>=m.W||y>=m.H||m.solid[y*m.W+x])return false;if(this.npcs.some(n=>n!==who&&(n.x===x&&n.y===y||n.tx===x&&n.ty===y)))return false;
   if(who!==this.p&&(this.p.x===x&&this.p.y===y||this.p.tx===x&&this.p.ty===y))return false;if(who!==this.p&&m.door[y*m.W+x]>=0)return false;return true}
  step(e,dir){const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];e.dir=dir;const nx=e.x+D[0],ny=e.y+D[1];if(!this.free(nx,ny,e))return false;e.tx=nx;e.ty=ny;e.t=e===this.p?this._ov||0:0;this._ov=0;return true}
- walkTo(x,y,then){const m=this.map,p=this.p;const r=PX.path(m.solid,m.W,m.H,[p.x,p.y],[x,y],(a,b)=>!!this.npcs.find(n=>n.x===a&&n.y===b));if(!r)return false;this.path=r;this.then=then||null;if(!r.length)this.arrive();return true}
- tap(e){if(this.busy||this.inside)return;const r=this.cv.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*this.vw+this.cx)/16),y=Math.floor(((e.clientY-r.top)/r.height*this.vh+this.cy)/16),m=this.map;
+ travel(x,y,then){this.fast=1;return this.walkTo(x,y,then)||(this.fast=0)}
+ walkTo(x,y,then){const m=this.map,p=this.p;const r=PX.path(m.solid,m.W,m.H,p.t<1?[p.tx,p.ty]:[p.x,p.y],[x,y],(a,b)=>!!this.npcs.find(n=>n.x===a&&n.y===b));if(!r)return false;this.path=r;this.then=then||null;if(!r.length&&p.t>=1)this.arrive();return true}
+ tap(e){if(this.busy||this.inside)return;const r=this.cv.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*this.vw+this.cx)/16),y=Math.floor(((e.clientY-r.top)/r.height*this.vh+this.cy)/16);this.fast=0;this.goTile(x,y)}
+ // walk to a tile: a door goes in, a person is talked to, a wall walks next to it
+ goTile(x,y){const m=this.map;
   if(x<0||y<0||x>=m.W||y>=m.H)return;this.cv.focus({preventScroll:true});this.mark={x,y,t:0,bad:0};
   const n=this.npcs.find(n=>n.x===x&&n.y===y);if(n){const adj=[[0,1],[1,0],[-1,0],[0,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>this.free(a,b,this.p)||a===this.p.x&&b===this.p.y).sort((A,B)=>Math.abs(A[0]-this.p.x)+Math.abs(A[1]-this.p.y)-Math.abs(B[0]-this.p.x)-Math.abs(B[1]-this.p.y));for(const a of adj)if(this.walkTo(a[0],a[1],()=>{if(Math.abs(n.x-this.p.x)+Math.abs(n.y-this.p.y)===1){this.face(n);this.talk(n)}}))return;return}
   const oi=m.at[y*m.W+x];if(oi>=0&&m.objs[oi].door&&m.door[y*m.W+x]<0){const o=m.objs[oi];this.walkTo(o.tx+o.door[0],o.ty+o.door[1]);return}
@@ -231,12 +236,12 @@ PX.World=class{
   this.walkers.push({x:from[0],y:from[1],tx:from[0],ty:from[1],t:1,f:0,dir:'down',path,c,look:{skin:['#c68642','#8d5524','#e0ac69','#f1c9a0'][h%4],hair:['#2b1d14','#1d1b2e','#5a3a22','#b9b9b9'][(h>>2)%4],style:['short','long','bun','cap'][(h>>4)%4],hat:['#ff5d5d','#ffd84a','#3fae5a'][h%3],shirt:cols[(h>>6)%cols.length],pants:['#3a3f58','#4a3a2a','#2a2433'][(h>>3)%3]}})}
  spark(x,y){this.fx.push({k:'coin',x:x*16+8,y:y*16,t:0})}
  bubble(x,y,text){if(this.fx.some(f=>f.k==='say'&&f.t<1.2))return;this.fx.push({k:'say',x:x*16+8,y:y*16-4,text,t:0})}
- update(dt){const p=this.p,sp=7;
+ update(dt){const p=this.p,sp=this.fast?28:7;
   // player
   this._ov=0;if(p.t<1){p.t+=dt*sp;p.f+=dt*sp*2;if(p.t>=1){this._ov=Math.min(p.t-1,.9);p.t=1;p.x=p.tx;p.y=p.ty;this.arrive()}}
   if(p.t>=1&&!this.busy&&!this.inside){if(this.path.length){const[nx,ny]=this.path[0],dir=nx>p.x?'right':nx<p.x?'left':ny>p.y?'down':'up';if(this.step(p,dir))this.path.shift();else{const g=this.path.at(-1),t=this.then;this.path=[];this.walkTo(g[0],g[1],t)||(this.path=[])}}
    else if(this.keys.length){if(this.step(p,this.keys[0]))this._bt=0;else if((this._bt=(this._bt||0)-dt)<=0){self.snd?.('bump');this._bt=.8}}}
-  if(p.t>=1&&!this.keys.length&&!this.path.length)p.f=0;
+  if(p.t>=1&&!this.path.length)this.fast=0;if(p.t>=1&&!this.keys.length&&!this.path.length)p.f=0;
   // people
   for(const n of this.npcs){if(n.t<1){n.t=Math.min(1,n.t+dt*(n.goal?5:2.5));n.f=(n.f||0)+dt*10;if(n.t>=1){n.x=n.tx;n.y=n.ty}continue}n.f=0;
    if(n.goal){n.goalT+=dt;const d=Math.abs(n.x-p.x)+Math.abs(n.y-p.y);if(d<=1||n.goalT>6){const r=n.goal;n.goal=null;n.bubble=null;this.face(n);r();continue}
@@ -273,8 +278,15 @@ PX.World=class{
    for(let i=0;i<80;i++){const sx=Math.round((i*73+T*50)%(vw+30))-15,sy=Math.round((i*131+T*240)%(vh+24))-12;x.fillRect(sx,sy,1,4);x.fillRect(sx-1,sy+4,1,2)}}
   for(const f of this.fx){const fx=Math.round(f.x-cx),fy=Math.round(f.y-cy);if(f.k==='coin'){const r=reduced?0:f.t*14;x.globalAlpha=1-f.t/.8;pxr(x,PX.OUT,fx-3,fy-r-4,7,7);pxr(x,'#ffd84a',fx-2,fy-r-3,5,5);pxr(x,'#c98a00',fx,fy-r-2,1,3);x.globalAlpha=1}
    else{const w=PX.tw(f.text)+6,bx=clamp(fx-w/2,2,vw-w-2)|0,by=clamp(fy-14,2,vh-12)|0;pxr(x,PX.OUT,bx-1,by-1,w+2,11);pxr(x,'#ffffff',bx,by,w,9);PX.text(x,f.text,bx+3,by+2,'#1d1b2e')}}
-  if(this.hint){const h=this.hint,b=reduced?0:Math.abs(Math.sin(now/220))*4,tx=h.x*16+8-cx,ty=h.y*16-cy-6,ax=clamp(tx,12,vw-12),ay=clamp(ty-b,18,vh-6),on=ax===tx&&ay===ty-b;
+  if(this.hint){const h=this.hint,b=reduced?0:Math.abs(Math.sin(now/220))*4,tx=h.x*16+8-cx,ty=h.y*16-cy-6,ax=clamp(tx,12,vw-12),ay=clamp(ty-b,this.mc&&ax>vw-this.mc.offsetWidth/this.k-20?(this.mc.offsetTop+this.mc.offsetHeight)/this.k+18:18,vh-6),on=ax===tx&&ay===ty-b;
    x.save();x.translate(Math.round(ax),Math.round(ay));if(!on)x.rotate(Math.atan2(ty-ay,tx-ax)-Math.PI/2);x.beginPath();x.moveTo(0,0);x.lineTo(-7,-8);x.lineTo(-3,-8);x.lineTo(-3,-16);x.lineTo(3,-16);x.lineTo(3,-8);x.lineTo(7,-8);x.closePath();x.fillStyle='#ffd84a';x.fill();x.lineWidth=2;x.strokeStyle=PX.OUT;x.stroke();x.restore()}
-  if(this.banner){const t=this.banner,w=PX.tw(t,2)+12;pxr(x,PX.OUT,(vw-w)/2|0,4,w,18);pxr(x,'#fff8e0',((vw-w)/2|0)+1,5,w-2,16);PX.text(x,t,((vw-w)/2|0)+6,7,'#1d1b2e',2)}
-  for(const q of this.pops){if(q.t<0)continue;const a=1-q.t/1.4,rise=reduced?0:q.t*18;x.globalAlpha=Math.max(0,a);const w=PX.tw(q.text,2),sx=Math.round(clamp(q.x-cx,w/2+3,vw-w/2-3)-w/2),sy=Math.round(clamp(q.y-cy-rise,14,vh-4));pxr(x,PX.OUT,sx-2,sy-12,w+4,14);PX.text(x,q.text,sx,sy-10,q.col,2);x.globalAlpha=1}}
+  if(this.banner){const t=this.banner,w=PX.tw(t,2)+12,mw=this.mc?this.mc.offsetWidth/this.k+8:0,lo=this.mc&&vw-w-6-mw<4,bx=Math.max(4,lo?(vw-w)/2:Math.min((vw-w)/2,vw-w-6-mw))|0,by=lo?((this.mc.offsetTop+this.mc.offsetHeight)/this.k+4)|0:4;pxr(x,PX.OUT,bx,by,w,18);pxr(x,'#fff8e0',bx+1,by+1,w-2,16);PX.text(x,t,bx+6,by+3,'#1d1b2e',2)}
+  for(const q of this.pops){if(q.t<0)continue;const a=1-q.t/1.4,rise=reduced?0:q.t*18;x.globalAlpha=Math.max(0,a);const w=PX.tw(q.text,2),sx=Math.round(clamp(q.x-cx,w/2+3,vw-w/2-3)-w/2),sy=Math.round(clamp(q.y-cy-rise,14,vh-4));pxr(x,PX.OUT,sx-2,sy-12,w+4,14);PX.text(x,q.text,sx,sy-10,q.col,2);x.globalAlpha=1}
+  if(this.mc&&!(this._mf=((this._mf|0)+1)%3))this.mini(cx,cy,now)}
+ // minimap: the map at 2px a tile, places coloured by o.mini(obj), the view box, the arrow's target and you
+ mini(cx,cy,now){const c=this.mc.getContext('2d'),m=this.map,f=this.o.mini,p=this.p,t=p.t<1?p.t:1;c.imageSmoothingEnabled=true;c.drawImage(this.g,0,0,m.W*2,m.H*2);c.fillStyle='rgba(255,255,255,.22)';c.fillRect(0,0,m.W*2,m.H*2);
+  for(const o of m.objs){const col=f(o);if(!col)continue;c.fillStyle=col;c.fillRect(o.tx*2,o.ty*2,o.w*2,o.h*2);c.strokeStyle='#1d1b2e';c.lineWidth=1;c.strokeRect(o.tx*2+.5,o.ty*2+.5,o.w*2-1,o.h*2-1)}
+  c.strokeStyle='#fff';c.strokeRect(cx/8+.5,cy/8+.5,this.vw/8-1,this.vh/8-1);
+  if(this.hint){c.strokeStyle='#ffd84a';c.lineWidth=2;c.strokeRect(this.hint.x*2-3,this.hint.y*2-3,8,8)}
+  c.fillStyle=reduced||now%800<520?'#ffd84a':'#1d1b2e';c.fillRect((p.x+(p.tx-p.x)*t)*2-1,(p.y+(p.ty-p.y)*t)*2-1,4,4)}
 };

@@ -179,7 +179,7 @@ const BR_EV=[
    {l:'Decline and keep building',fx:s=>'You keep control. The offer is gone.'}],
   lesson:'An offer is worth comparing with what the business could be worth if you keep growing it, and with the risk of getting there.'}];
 const brandEvent=s=>s.ev&&BR_EV.find(e=>e.id===s.ev);
-function brandChoose(s,i){const e=brandEvent(s);if(!e)return'';s.ev=null;const msg=e.opts(s)[i].fx(s);brMe(s).rep=clamp(brMe(s).rep,0,100);if(s.over==='sold'){s.stars=brandStars(s)}return msg}
+function brandChoose(s,i){const e=brandEvent(s);if(!e)return'';s.ev=null;const o=e.opts(s)[i];if(!o)return'The offer lapsed.';const msg=o.fx(s);brMe(s).rep=clamp(brMe(s).rep,0,100);if(s.over==='sold'){s.stars=brandStars(s)}return msg}
 
 /* ---------- the quarter ---------- */
 const brQName=t=>`Q${t%4+1} ${2027+Math.floor(t/4)}`;
@@ -326,9 +326,9 @@ ${r.roy+r.fee?row('Franchise fees and royalties','',r.roy+r.fee):''}${r.ovh?row(
 <div class="trow tot"><span>Net profit</span><span></span><b class=${tCls(r.ni)}>${peso(r.ni)}</b></div>
 <p>Your share of all buyers: <b>${(sh*100).toFixed(1)}%</b>${sh0!=null?`, ${sh>=sh0?'up':'down'} from ${(sh0*100).toFixed(1)}%`:''}.</p>
 ${rep.notes.length?`<h4>Rivals and the bank</h4><ul class=notes>${rep.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class=small>Your rivals held steady this quarter.</p>'}`)}
-async function bEvent(){const s=S.brand,w=self.WORLD,e=brandEvent(s);if(!e||!w)return;BBUSY=1;const os=e.opts(s),who=B_WHO[e.who]||'Someone',sp=['nature','phone','customer'].includes(e.who)?null:tSpot(w);
+async function bEvent(){const s=S.brand,w=self.WORLD,e=brandEvent(s);if(!e||!w)return;BBUSY=1;const who=B_WHO[e.who]||'Someone',sp=['nature','phone','customer'].includes(e.who)?null:tSpot(w);
  if(sp){w.addNpc({id:'ev',name:who,x:sp[0],y:sp[1],look:B_LOOK[e.who]||tEvLook(e.who)});await w.approach('ev')}
- const ord=os.map((_,i)=>i).sort(()=>Math.random()-.5),k=await w.say(who,e.text(s),ord.map(i=>os[i].l));const msg=brandChoose(s,ord[k]);w.removeNpc('ev');save();bSync();
+ const os=e.opts(s),ord=os.map((_,i)=>i).sort(()=>Math.random()-.5),k=await w.say(who,e.text(s),ord.map(i=>os[i].l));const msg=brandChoose(s,ord[k]);w.removeNpc('ev');save();bSync();
  await w.say('',`${msg} ${e.lesson?'Lesson: '+e.lesson:''}`.trim());BBUSY=0;if(s.over)go({v:'brand'})}
 
 function bChart(s){const h=s.vh,n=h.length;if(n<2)return'';const hi=Math.max(1,...h.flat()),W=600,H=210,X=i=>24+i*(W-48)/(n-1),Y=v=>H-20-v/hi*(H-44);
