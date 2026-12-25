@@ -169,8 +169,10 @@ PX.World=class{
   this.ro=new ResizeObserver(()=>this.resize());this.ro.observe(host);
   this.cv.addEventListener('pointerdown',this._pd=e=>this.tap(e));
   addEventListener('keydown',this._kd=e=>this.key(e,1));addEventListener('keyup',this._ku=e=>this.key(e,0));
-  host.querySelectorAll('.dp').forEach(b=>{const d=b.dataset.d,on=e=>{e.preventDefault();this.path=[];this.keys=[d,...this.keys.filter(k=>k!==d)]},off=()=>{this.keys=this.keys.filter(k=>k!==d)};
-   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+  const dp=host.querySelector('.dpad'),dirAt=e=>{const r=dp.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;return Math.hypot(dx,dy)<12?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')},setD=d=>{this.path=[];this.keys=d?[d]:[]};
+  dp.addEventListener('pointerdown',e=>{const b=e.target.closest('.dp');if(!b)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);this._dp=e.pointerId;setD(dirAt(e))});
+  dp.addEventListener('pointermove',e=>{if(this._dp===e.pointerId)setD(dirAt(e))});
+  const dpUp=e=>{if(this._dp===e.pointerId){this._dp=null;setD(null)}};dp.addEventListener('pointerup',dpUp);dp.addEventListener('pointercancel',dpUp);
   host.querySelector('.pxa').addEventListener('click',()=>this.act());
   this._loop=now=>{this.raf=requestAnimationFrame(this._loop);const dt=Math.min(.05,(now-(this.last||now))/1000);this.last=now;this.update(dt);this.draw(now)};
  }
@@ -182,47 +184,49 @@ PX.World=class{
   for(const o of m.objs){const{c,L}=PX.bimg(o.kind,{...o.opt,door:o.door},o.w,o.h);g.drawImage(c,o.tx*16,o.ty*16);for(const[a,b,w,h]of L)this.lights.push([o.tx*16+a,o.ty*16+b,w,h])}}
  setObj(id,kind,opt){const o=this.map.objs.find(o=>o.id===id);if(!o)return;o.kind=kind;o.opt=opt||{};this.rebuild()}
  resize(){const hw=this.host.clientWidth||600,k=hw>=560?3:2,m=this.map;this.k=k;
-  const vw=Math.min(m.W*16,Math.floor(hw/k)),maxH=Math.max(144,Math.floor(Math.min(innerHeight*.68,hw*.75)/k));this.vw=vw;this.vh=Math.min(m.H*16,maxH);
+  const vw=Math.min(m.W*16,Math.floor(hw/k)),maxH=Math.max(144,Math.floor(Math.min(innerHeight*.6,hw*.75)/k));this.vw=vw;this.vh=Math.min(m.H*16,maxH);
   this.cv.width=this.vw;this.cv.height=this.vh;this.cv.style.width=this.vw*k+'px';this.cv.style.height=this.vh*k+'px'}
  // ---- movement ----
  npcAt(x,y){return this.npcs.find(n=>n.x===x&&n.y===y||n.t<1&&n.tx===x&&n.ty===y)}
  free(x,y,who){const m=this.map;if(x<0||y<0||x>=m.W||y>=m.H||m.solid[y*m.W+x])return false;if(this.npcs.some(n=>n!==who&&(n.x===x&&n.y===y||n.tx===x&&n.ty===y)))return false;
   if(who!==this.p&&(this.p.x===x&&this.p.y===y||this.p.tx===x&&this.p.ty===y))return false;if(who!==this.p&&m.door[y*m.W+x]>=0)return false;return true}
- step(e,dir){const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];e.dir=dir;const nx=e.x+D[0],ny=e.y+D[1];if(!this.free(nx,ny,e))return false;e.tx=nx;e.ty=ny;e.t=0;return true}
+ step(e,dir){const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];e.dir=dir;const nx=e.x+D[0],ny=e.y+D[1];if(!this.free(nx,ny,e))return false;e.tx=nx;e.ty=ny;e.t=e===this.p?this._ov||0:0;this._ov=0;return true}
  walkTo(x,y,then){const m=this.map,p=this.p;const r=PX.path(m.solid,m.W,m.H,[p.x,p.y],[x,y],(a,b)=>!!this.npcs.find(n=>n.x===a&&n.y===b));if(!r)return false;this.path=r;this.then=then||null;if(!r.length)this.arrive();return true}
  tap(e){if(this.busy||this.inside)return;const r=this.cv.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*this.vw+this.cx)/16),y=Math.floor(((e.clientY-r.top)/r.height*this.vh+this.cy)/16),m=this.map;
-  if(x<0||y<0||x>=m.W||y>=m.H)return;this.cv.focus({preventScroll:true});
-  const n=this.npcs.find(n=>n.x===x&&n.y===y);if(n){const adj=[[0,1],[1,0],[-1,0],[0,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>this.free(a,b,this.p)||a===this.p.x&&b===this.p.y).sort((A,B)=>Math.abs(A[0]-this.p.x)+Math.abs(A[1]-this.p.y)-Math.abs(B[0]-this.p.x)-Math.abs(B[1]-this.p.y));for(const a of adj)if(this.walkTo(a[0],a[1],()=>{this.face(n);this.talk(n)}))return;return}
+  if(x<0||y<0||x>=m.W||y>=m.H)return;this.cv.focus({preventScroll:true});this.mark={x,y,t:0,bad:0};
+  const n=this.npcs.find(n=>n.x===x&&n.y===y);if(n){const adj=[[0,1],[1,0],[-1,0],[0,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>this.free(a,b,this.p)||a===this.p.x&&b===this.p.y).sort((A,B)=>Math.abs(A[0]-this.p.x)+Math.abs(A[1]-this.p.y)-Math.abs(B[0]-this.p.x)-Math.abs(B[1]-this.p.y));for(const a of adj)if(this.walkTo(a[0],a[1],()=>{if(Math.abs(n.x-this.p.x)+Math.abs(n.y-this.p.y)===1){this.face(n);this.talk(n)}}))return;return}
   const oi=m.at[y*m.W+x];if(oi>=0&&m.objs[oi].door&&m.door[y*m.W+x]<0){const o=m.objs[oi];this.walkTo(o.tx+o.door[0],o.ty+o.door[1]);return}
   if(!this.walkTo(x,y)){// tapped something solid: walk next to it
-   for(const[a,b]of[[0,1],[1,0],[-1,0],[0,-1]])if(this.walkTo(x+a,y+b))return}}
- key(e,down){if(this.busy||this.inside||!this.raf||e.target.closest?.('input,select,textarea,.dlg'))return;const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];
+   for(const[a,b]of[[0,1],[1,0],[-1,0],[0,-1]])if(this.walkTo(x+a,y+b))return;this.mark.bad=1;self.snd?.('bump')}}
+ key(e,down){const tg=e.target;if(this.busy||this.inside||!this.raf||tg!==this.cv&&tg!==document.body&&tg!==document.documentElement)return;const d={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'}[e.key];
   if(d){e.preventDefault();this.path=[];this.keys=down?[d,...this.keys.filter(k=>k!==d)]:this.keys.filter(k=>k!==d)}
   else if(down&&(e.key==='Enter'||e.key===' ')&&document.activeElement===this.cv){e.preventDefault();this.act()}}
  face(n){const p=this.p;p.dir=n.x>p.x?'right':n.x<p.x?'left':n.y>p.y?'down':'up';n.dir=p.dir==='right'?'left':p.dir==='left'?'right':p.dir==='down'?'up':'down'}
  act(){if(this.busy||this.inside)return;const p=this.p,D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[p.dir],x=p.x+D[0],y=p.y+D[1],n=this.npcs.find(n=>n.x===x&&n.y===y);
   if(n){this.face(n);this.talk(n);return}const m=this.map,i=y*m.W+x;if(m.door[i]>=0)this.walkTo(x,y);else{const oi=m.at[i];if(oi>=0&&m.objs[oi].door)this.walkTo(m.objs[oi].tx+m.objs[oi].door[0],m.objs[oi].ty+m.objs[oi].door[1])}}
  async talk(n){if(this.busy)return;n.bubble=null;if(typeof n.talk==='function')return n.talk(n,this);const lines=[].concat(n.talk||'');for(const l of lines)await this.say(n.name,l)}
- arrive(){const p=this.p,m=this.map,i=p.y*m.W+p.x;if(m.door[i]>=0&&!this.path.length){const o=m.objs[m.door[i]];this.inside=o;this.keys=[];this.o.onEnter?.(o,this);return}
+ arrive(){const p=this.p,m=this.map,i=p.y*m.W+p.x;if(m.door[i]>=0&&!this.path.length){const o=m.objs[m.door[i]];this.inside=o;this.keys=[];self.snd?.('door');this.o.onEnter?.(o,this);return}
   if(!this.path.length&&this.then){const f=this.then;this.then=null;f()}this.o.onStep?.(p.x,p.y)}
  // Leave a building: step back out onto the tile below its door
  exit(){const o=this.inside;this.inside=null;if(!o)return;const p=this.p;for(const[a,b,d]of[[0,1,'down'],[1,0,'right'],[-1,0,'left'],[0,-1,'up']])if(this.free(p.x+a,p.y+b,p)){p.x=p.tx=p.x+a;p.y=p.ty=p.y+b;p.dir=d;break}this.cv.focus({preventScroll:true})}
  addNpc(n){const q={dir:'down',t:1,wait:1+Math.random()*2,...n};q.tx=q.x;q.ty=q.y;q.hx=q.x;q.hy=q.y;this.npcs.push(q);return q}
  removeNpc(id){this.npcs=this.npcs.filter(n=>n.id!==id)}
  // Walk an NPC up to the player (an event "!" moment)
- approach(id){const n=this.npcs.find(n=>n.id===id);if(!n)return Promise.resolve();n.bubble='!';return new Promise(res=>{n.goal=res;n.goalT=0})}
+ approach(id){const n=this.npcs.find(n=>n.id===id);if(!n)return Promise.resolve();n.bubble='!';self.snd?.('alert');return new Promise(res=>{n.goal=res;n.goalT=0})}
  say(name,text,choices=[]){return new Promise(res=>{this.busy++;this.keys=[];this.path=[];const d=document.createElement('div');d.className='dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label',name||'Message');
-  d.innerHTML=`${name?`<b class="dn">${esc(name)}</b>`:''}<p class="dt" aria-live="polite"></p><div class="dc"></div>`;this.ui.append(d);
-  const pT=d.querySelector('.dt'),cT=d.querySelector('.dc');let i=0,full=0,tm;
-  const show=()=>{if(full)return;full=1;clearInterval(tm);pT.textContent=text;cT.innerHTML=(choices.length?choices:['Continue']).map((c,k)=>`<button type="button" data-k="${k}"${choices.length?'':' class="pri"'}>${esc(c)}</button>`).join('');cT.querySelector('button').focus({preventScroll:true})};
+  d.innerHTML=`${name?`<b class="dn">${esc(name)}</b>`:''}<p class="dt" aria-hidden="true"></p><span class="sr" aria-live="polite"></span><div class="dc"></div>`;this.ui.append(d);setTimeout(()=>{const l=d.querySelector('.sr');if(l)l.textContent=text},60);
+  {const r=this.host.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)this.host.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'})}
+  const pT=d.querySelector('.dt'),cT=d.querySelector('.dc');let i=0,full=0,tm,t0=0;
+  const show=()=>{if(full)return;full=1;clearInterval(tm);t0=performance.now();pT.textContent=text;cT.innerHTML=(choices.length?choices:['Continue']).map((c,k)=>`<button type="button" data-k="${k}"${choices.length?'':' class="pri"'}>${esc(c)}</button>`).join('');cT.querySelector('button').focus({preventScroll:true})};
   if(reduced)show();else tm=setInterval(()=>{i+=2;pT.textContent=text.slice(0,i);if(i>=text.length)show()},18);
-  d.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){d.remove();this.busy--;res(+b.dataset.k);if(!this.busy&&!this.inside)this.cv.focus({preventScroll:true})}else show()})})}
- pop(x,y,text,col='#ffd84a'){this.pops.push({x:x*16+8,y:y*16,text:String(text),col,t:0})}
+  d.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();if(e.key==='Escape'&&full&&!choices.length)cT.querySelector('button')?.click()});
+  d.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&choices.length&&performance.now()-t0<300)return;if(b){d.remove();this.busy--;res(+b.dataset.k);if(!this.busy&&!this.inside)this.cv.focus({preventScroll:true})}else show()})})}
+ pop(x,y,text,col='#ffd84a',delay=0){this.pops.push({x:x*16+8,y:y*16,text:String(text),col,t:-delay})}
  update(dt){const p=this.p,sp=7;
   // player
-  if(p.t<1){p.t=Math.min(1,p.t+dt*sp);p.f+=dt*sp*2;if(p.t>=1){p.x=p.tx;p.y=p.ty;this.arrive()}}
+  this._ov=0;if(p.t<1){p.t+=dt*sp;p.f+=dt*sp*2;if(p.t>=1){this._ov=Math.min(p.t-1,.9);p.t=1;p.x=p.tx;p.y=p.ty;this.arrive()}}
   if(p.t>=1&&!this.busy&&!this.inside){if(this.path.length){const[nx,ny]=this.path[0],dir=nx>p.x?'right':nx<p.x?'left':ny>p.y?'down':'up';if(this.step(p,dir))this.path.shift();else{const g=this.path.at(-1),t=this.then;this.path=[];this.walkTo(g[0],g[1],t)||(this.path=[])}}
-   else if(this.keys.length)this.step(p,this.keys[0])}
+   else if(this.keys.length){if(this.step(p,this.keys[0]))this._bt=0;else if((this._bt=(this._bt||0)-dt)<=0){self.snd?.('bump');this._bt=.8}}}
   if(p.t>=1&&!this.keys.length&&!this.path.length)p.f=0;
   // people
   for(const n of this.npcs){if(n.t<1){n.t=Math.min(1,n.t+dt*(n.goal?5:2.5));n.f=(n.f||0)+dt*10;if(n.t>=1){n.x=n.tx;n.y=n.ty}continue}n.f=0;
@@ -232,20 +236,21 @@ PX.World=class{
     if(best&&best.length){const[nx,ny]=best[0];this.step(n,nx>n.x?'right':nx<n.x?'left':ny>n.y?'down':'up')}else n.goalT+=dt*3;continue}
    if(n.wander&&!this.busy){n.wait-=dt;if(n.wait<=0){n.wait=1.5+Math.random()*3;const ds=['up','down','left','right'].filter(d=>{const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];return Math.abs(n.x+D[0]-n.hx)+Math.abs(n.y+D[1]-n.hy)<=n.wander});if(ds.length)this.step(n,ds[Math.floor(Math.random()*ds.length)])}}}
   for(const c of this.cars){c.x+=c.dir*(c.speed||40)*dt;const W=this.map.W*16;if(c.x>W+40)c.x=-60;if(c.x<-60)c.x=W+40}
-  this.pops=this.pops.filter(q=>(q.t+=dt)<1.4)}
+  this.pops=this.pops.filter(q=>(q.t+=dt)<1.4);if(this.mark&&(this.mark.t+=dt)>.45)this.mark=null}
  draw(now){const x=this.ctx,m=this.map,p=this.p,vw=this.vw,vh=this.vh;
   const px=(p.x+(p.tx-p.x)*p.t)*16,py=(p.y+(p.ty-p.y)*p.t)*16;
   this.cx=m.W*16<=vw?(m.W*16-vw)/2:clamp(Math.round(px+8-vw/2),0,m.W*16-vw);this.cy=m.H*16<=vh?(m.H*16-vh)/2:clamp(Math.round(py+8-vh/2),0,m.H*16-vh);
   const cx=Math.round(this.cx),cy=Math.round(this.cy);x.imageSmoothingEnabled=false;x.fillStyle='#79c95f';x.fillRect(0,0,vw,vh);x.drawImage(this.g,-cx,-cy);
-  const fr=(now/450|0)%2;for(const[wx,wy,v]of this.water)if(wx*16-cx>-16&&wx*16-cx<vw&&wy*16-cy>-16&&wy*16-cy<vh)PX.tile(x,'water',wx*16-cx,wy*16-cy,v,fr);
-  for(const c of this.cars){c.spr=c.spr||PX.bimg('jeep',{col:c.col,route:c.route,flip:c.dir<0}).c;x.drawImage(c.spr,Math.round(c.x-cx),c.row*16-cy)}
+  const fr=reduced?0:(now/450|0)%2;for(const[wx,wy,v]of this.water)if(wx*16-cx>-16&&wx*16-cx<vw&&wy*16-cy>-16&&wy*16-cy<vh)PX.tile(x,'water',wx*16-cx,wy*16-cy,v,fr);
+  for(const c of [...this.cars].sort((a,b)=>a.dir-b.dir)){c.spr=c.spr||PX.bimg('jeep',{col:c.col,route:c.route,flip:c.dir<0}).c;x.drawImage(c.spr,Math.round(c.x-cx),c.row*16+(c.dir<0?-6:4)-cy)}
+  if(this.mark){const k=this.mark,mx=k.x*16-cx,my=k.y*16-cy,c=k.bad?'#ff5d5d':'#ffffff';for(const[a,b]of[[0,0],[13,0],[0,13],[13,13]])pxr(x,c,mx+a,my+b,3,3)}
   const ents=[...this.npcs,p].map(e=>({e,X:(e.x+(e.tx-e.x)*e.t)*16,Y:(e.y+(e.ty-e.y)*e.t)*16})).sort((a,b)=>a.Y-b.Y);
   for(const{e,X,Y}of ents){const fr=PX.person(e.look||{})[e.dir||'down'],k=e.t<1?(Math.floor(e.f||0)%2?1:2):0;x.fillStyle='rgba(0,0,0,.2)';x.fillRect(Math.round(X-cx)+4,Math.round(Y-cy)+14,8,2);x.drawImage(fr[k],Math.round(X-cx),Math.round(Y-cy)-2);
-   if(e.bubble){const bx=Math.round(X-cx)+5,by=Math.round(Y-cy)-12+(Math.sin(now/150)>0?0:1);pxr(x,PX.OUT,bx-1,by-1,8,10);pxr(x,'#fff',bx,by,6,8);PX.text(x,e.bubble,bx+2,by+2,'#c0392b')}}
+   if(e.bubble){const bx=Math.round(X-cx)+5,by=Math.round(Y-cy)-12+(reduced||Math.sin(now/150)>0?0:1);pxr(x,PX.OUT,bx-1,by-1,8,10);pxr(x,'#fff',bx,by,6,8);PX.text(x,e.bubble,bx+2,by+2,'#c0392b')}}
   x.drawImage(this.ov,-cx,-cy-16);
   if(this.night){x.globalCompositeOperation='multiply';x.fillStyle='#4f5c9c';x.fillRect(0,0,vw,vh);x.globalCompositeOperation='lighter';x.fillStyle='rgba(255,200,90,.55)';
    for(const[a,b,w,h]of this.lights)if(a-cx<vw&&a+w-cx>0&&b-cy<vh&&b+h-cy>0)x.fillRect(a-cx,b-cy,w,h);
    for(const[lx,ly]of this.lamps){const g=x.createRadialGradient(lx*16+8-cx,ly*16-3-cy,1,lx*16+8-cx,ly*16-3-cy,26);g.addColorStop(0,'rgba(255,220,140,.5)');g.addColorStop(1,'rgba(255,220,140,0)');x.fillStyle=g;x.fillRect(lx*16-20-cx,ly*16-30-cy,56,56)}
    x.globalCompositeOperation='source-over'}
-  for(const q of this.pops){const a=1-q.t/1.4;x.globalAlpha=Math.max(0,a);const w=PX.tw(q.text,2);pxr(x,PX.OUT,Math.round(q.x-cx-w/2)-2,Math.round(q.y-cy-q.t*18)-12,w+4,14);PX.text(x,q.text,q.x-cx-w/2,q.y-cy-q.t*18-10,q.col,2);x.globalAlpha=1}}
+  for(const q of this.pops){if(q.t<0)continue;const a=1-q.t/1.4,rise=reduced?0:q.t*18;x.globalAlpha=Math.max(0,a);const w=PX.tw(q.text,2),sx=Math.round(clamp(q.x-cx,w/2+3,vw-w/2-3)-w/2),sy=Math.round(clamp(q.y-cy-rise,14,vh-4));pxr(x,PX.OUT,sx-2,sy-12,w+4,14);PX.text(x,q.text,sx,sy-10,q.col,2);x.globalAlpha=1}}
 };

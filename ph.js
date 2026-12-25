@@ -40,7 +40,7 @@ const ASSETS=[
  {id:'mp2',n:'Pag-IBIG MP2',d:'About 7% a year, tax-free. Locked for 5 years.',mean:.07,sd:.004,lock:60,c:'#1b9e8f'},
  {id:'rtb',n:'Treasury bonds (RTB)',d:'About 6% a year, minus 20% tax. Backed by the government.',mean:.06,sd:0,tax:.2,c:'#2a6fb0'},
  {id:'psei',n:'PSEi index fund',d:'Philippine stocks. Bumpy; the index is lower now than 10 years ago.',mean:.06,sd:.20,fee:.01,c:'#3fae5a'},
- {id:'global',n:'Global index fund',d:'Thousands of companies worldwide, plus peso swings.',mean:.08,sd:.16,fee:.015,c:'#2f8a47'},
+ {id:'global',n:'Global index fund',d:'Thousands of companies worldwide, plus peso swings.',mean:.095,sd:.16,fee:.015,c:'#2f8a47'},
  {id:'stock',n:'One stock',d:'A single company. Can double or crash.',mean:.06,sd:.35,c:'#ff9f1c'},
  {id:'crypto',n:'Crypto',d:'Wild swings with no earnings behind it.',mean:.03,sd:.75,c:'#ff5d5d'}];
 const ASSET=Object.fromEntries(ASSETS.map(a=>[a.id,a]));
@@ -79,12 +79,12 @@ function addLoan(s,kind,amt,o={}){const L=LOANS[kind],n=o.term||L.term||0;let mo
  if(L.addon!=null){pay=amt*(1+L.addon*n)/n;mo=L.addon?effRate(amt,pay,n):0}
  else if(L.apr!=null){mo=(o.apr??L.apr)/12;pay=amort(amt,mo,n)}
  else{mo=L.mo;pay=n?amort(amt,mo,n):0}
- s.nid=(s.nid||0)+1;const d={id:s.nid,k:kind,n:o.n||L.n,bal:amt,mo,pay,left:n,miss:0};if(kind==='app')d.max=amt*2;s.debts.push(d);if(!o.noCash)s.cash+=amt;return d}
+ s.nid=(s.nid||0)+1;const d={id:s.nid,k:kind,n:o.n||L.n,bal:amt,mo,pay,left:n,miss:0};if(kind==='app')d.max=amt*2;if(o.noCash)d.fresh=1;s.debts.push(d);if(!o.noCash)s.cash+=amt;return d}
 const minDue=d=>d.k==='card'?Math.min(d.bal,Math.max(500,d.bal*.03)):d.left<=0&&d.pay?d.bal:Math.min(d.bal,d.pay);
 // One month on every debt: interest, then the required payment from cash; a short payment adds a late fee.
 function debtMonth(s){let interest=0,paid=0,missed=0;const repo=[];
- for(const d of s.debts){const it=d.bal*d.mo;d.bal+=it;interest+=it;const due=minDue(d),p=Math.min(due,Math.max(0,s.cash));
-  s.cash-=p;d.bal-=p;paid+=p;if(p<due-.5){missed++;d.miss++;if(!d.coll)d.bal+=d.k==='card'?1500:Math.max(300,.05*(d.pay||due))}if(d.left>0)d.left--;
+ for(const d of s.debts){if(d.fresh){d.fresh=0;continue}const it=d.bal*d.mo;d.bal+=it;interest+=it;const due=minDue(d),p=Math.min(due,Math.max(0,s.cash));
+  s.cash-=p;d.bal-=p;paid+=p;if(p<due-.5){missed++;d.miss++;if(!d.coll)d.bal+=d.k==='card'?1500:Math.max(300,.05*(d.pay||due))}else d.miss=0;if(d.left>0)d.left--;
   if(d.max!=null){d.paid=(d.paid||0)+p;d.bal=Math.min(d.bal,Math.max(0,d.max-d.paid))}
   // 4 missed payments on a secured loan: the lender takes the motorcycle, car or house. 6 on anything else: it goes to collections and stops growing.
   if(d.miss>=4&&['moto','car','pagibig'].includes(d.k)){d.gone=1;repo.push(d.k)}else if(d.miss>=6&&!d.coll){d.mo=0;d.pay=0;d.left=0;d.coll=1}}
@@ -94,11 +94,12 @@ const debtSum=s=>sum(s.debts.map(d=>d.bal));
 
 /* ---------- shared effects ---------- */
 // Spend from cash; a shortfall goes on the credit card, or to an online lending app if there is no card.
-function spend(s,amt){amt=Math.max(0,amt);if(s.cash>=amt){s.cash-=amt;return''}const short=amt-s.cash;s.cash=0;
- const card=s.debts.find(d=>d.k==='card');if(card){card.bal+=short;return` ${peso(short)} went on your credit card at 3% a month.`}
- const app=s.debts.find(d=>d.k==='app');if(!app){addLoan(s,'app',short,{noCash:1});return` You were short, so ${peso(short)} came from an online lending app at 15% a month.`}
- if(app.bal<priced(s,60000)){app.bal+=short;app.max+=short*2;return` You were short, so you borrowed ${peso(short)} more from the lending app.`}
- const kin=s.debts.find(d=>d.k==='kin')||addLoan(s,'kin',0,{noCash:1});kin.bal+=short;mood(s,-3);return` The lending apps turned you down, so you borrowed ${peso(short)} from relatives.`}
+function spend(s,amt){amt=Math.max(0,amt);if(s.cash>=amt){s.cash-=amt;return''}let short=amt-s.cash,note='';s.cash=0;
+ const ef=s.hold?.dbank||0;if(ef>=1){const u=Math.min(short,ef);s.hold.dbank-=u;short-=u;note=` ${peso(u)} came out of your emergency fund.`;if(short<1)return note}
+ const card=s.debts.find(d=>d.k==='card');if(card){card.bal+=short;return note+` ${peso(short)} went on your credit card at 3% a month.`}
+ const app=s.debts.find(d=>d.k==='app');if(!app){addLoan(s,'app',short,{noCash:1});return note+` You were short, so ${peso(short)} came from an online lending app at 15% a month.`}
+ if(app.bal<priced(s,60000)){app.bal+=short;app.max+=short*2;return note+` You were short, so you borrowed ${peso(short)} more from the lending app.`}
+ const kin=s.debts.find(d=>d.k==='kin')||addLoan(s,'kin',0,{noCash:1});kin.bal+=short;mood(s,-3);return note+` The lending apps turned you down, so you borrowed ${peso(short)} from relatives.`}
 const mood=(s,d)=>{s.h=clamp(Math.round((s.h??60)+d),0,100)};
 
 /* ---------- shared events (Life and Tycoon) ---------- */
@@ -110,7 +111,7 @@ const SHARED_EV=[
    {l:'Borrow from a 5-6 lender',fx:s=>{addLoan(s,'fivesix',a,{noCash:1});return`You got the cash fast, and now owe ${peso(a*1.2)} within two months.`}},
    {l:'Make do without for now',fx:s=>{mood(s,-8);return'You sleep on a wet floor mat for weeks. Happiness drops.'}}]},
   lesson:'Typhoons come every year. An emergency fund of 3 to 6 months of expenses turns a disaster into an inconvenience.'},
- {id:'hospital',t:'Confined with dengue',who:'doctor',modes:['life'],w:.8,
+ {id:'hospital',t:'Confined with dengue',who:'doctor',modes:['life'],w:s=>.8*clamp((100-(s.hl??60))/40,.4,2),
   text:s=>`Five days in the hospital. The bill is ${peso(priced(s,65000))}. PhilHealth covers part of it${s.hmo?', and your HMO covers most of the rest':''}.`,
   opts:s=>{const bill=priced(s,65000),cov=s.noPhil?0:Math.min(bill,priced(s,19500)),rest=(bill-cov)*(s.hmo?.15:1);return[
    {l:`Pay the balance (${peso(rest)})`,good:1,fx:s=>{mood(s,-4);return`PhilHealth paid ${peso(cov)}. You paid ${peso(rest)}.`+spend(s,rest)}},
@@ -197,4 +198,4 @@ const SHARED_EV=[
   lesson:'0% installments are still debt. They are only "free" if you would have bought the item anyway and never miss a payment.'}];
 // Pick one eligible event by weight; respects modes, when(), cooldowns (default 12 turns) and once-only events.
 function pickEvent(s,pool){const el=pool.filter(e=>(!e.modes||e.modes.includes(s.mode))&&(!e.when||e.when(s))&&!(e.once&&s.used.includes(e.id))&&!(s.evLast&&s.evLast[e.id]!=null&&s.t-s.evLast[e.id]<(e.cool??12)));
- if(!el.length)return null;let x=rnd(s)*sum(el.map(e=>e.w||1));for(const e of el){x-=e.w||1;if(x<=0)return e}return el.at(-1)}
+ if(!el.length)return null;const W=e=>typeof e.w==='function'?e.w(s):e.w||1;let x=rnd(s)*sum(el.map(W));for(const e of el){x-=W(e);if(x<=0)return e}return el.at(-1)}

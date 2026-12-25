@@ -27,7 +27,7 @@ function brandNew(prod,fund,seed,name){const F=BR_FUND[fund],s={mode:'brand',pro
   su=brNew('sulit',BR_RIVAL.sulit.n,{cash:8e5,price:.85,q:'budget',mkt:8e4,ai:'sulit',col:BR_RIVAL.sulit.col,rep:45}),
   al=brNew('altura',BR_RIVAL.altura.n,{cash:3e6,price:prod==='chicken'?1.15:1.3,q:prod==='chicken'?'std':'prem',mkt:2e5,ai:'altura',col:BR_RIVAL.altura.col,rep:62});
  for(const[d,n]of[['qc',prod==='chicken'?2:1],['ubelt',1],['moa',1]])for(let i=0;i<n;i++)brAdd(su,d,'k');
- if(prod==='tea'){brAdd(al,'mkt','k');brAdd(al,'bgc','k')}else if(prod==='chicken'){brAdd(al,'moa','s');brAdd(al,'qc','s')}else brAdd(al,'mkt','s');for(const b of[su,al]){b.penQ=0;for(const d in b.u)b.u[d].nw=0}
+ if(prod==='tea'){brAdd(al,'mkt','k');brAdd(al,'bgc','k')}else if(prod==='chicken'){brAdd(al,'moa','s');brAdd(al,'qc','k')}else brAdd(al,'mkt','s');for(const b of[su,al]){b.penQ=0;for(const d in b.u)b.u[d].nw=0}
  s.br=[me,su,al];s.start=F.cash*F.own;
  for(let i=0;i<4;i++){const M=brMarket(s);for(const b of[su,al]){const r=brPnL(s,b,M);b.hist.push({rev:r.rev,ni:r.ni,nv:r.ni,ebt:r.ebt,ebitda:r.ebitda,share:r.share,d:Object.fromEntries(Object.entries(r.d).map(([k,x])=>[k,{net:x.net,rev:x.rev,share:x.share}]))})}}
 s.vh.push(s.br.map(b=>brValue(s,b)*b.own));return s}
@@ -47,14 +47,14 @@ function brMarket(s){const out={},pm=brProdMult(s)*BR_PROD[s.prod].dm,mt=sum(s.b
   for(const b of s.br){const u=b.u[D.id];if(!u)continue;const units=u.k+u.f+2.5*u.s;if(units<=0)continue;
    const v=.8*Math.log(units-.5*(u.nw||0))+BR_Q[b.q].v*D.inc+(u.s?BR_PROD[s.prod].sb:0)+(b.rep-50)/50*.6+.5*b.mkt/mt-D.sens*Math.log(b.price)+(b.app?.1:0)+Math.log(brShock(s,'pull',b.id,D.id)),e=Math.exp(v);tot+=e;ex.push([b,e,u])}
   const o=out[D.id]={pot,b:{}};
-  for(const[b,e,u]of ex){const share=e/tot,dem=pot*share,cap=BR_CAP.k*(u.k+u.f)+BR_CAP.s*u.s,sales=Math.min(dem,cap);o.b[b.id]={share,dem,cap,sales,own:(BR_CAP.k*u.k+BR_CAP.s*u.s)/cap}}}
+  for(const[b,e,u]of ex){const share=e/tot,dem=pot*share,cap=(BR_CAP.k*(u.k+u.f)+BR_CAP.s*u.s)*(b.wage?1.1:1),sales=Math.min(dem,cap);o.b[b.id]={share,dem,cap,sales,own:(BR_CAP.k*u.k+BR_CAP.s*u.s)*(b.wage?1.1:1)/cap}}}
  return out}
 
 /* ---------- one brand's quarter ---------- */
 function brPnL(s,b,M){const P=BR_PROD[s.prod],Q=BR_Q[b.q],pr=P.price*b.price,r={rev:0,cogs:0,rent:0,staff:0,other:0,roy:0,dep:0,d:{},sold:0,pot:0};
  for(const D of BR_D){const u=b.u[D.id],m=M[D.id].b[b.id];r.pot+=M[D.id].pot;if(!u||!m)continue;
   const sold=m.sales*BR_DAYS,rev=sold*m.own*pr,fr=sold*(1-m.own)*pr,staffN=BR_STAFF.k*u.k+BR_STAFF.s*u.s,
-   x={rev,sold,share:m.share,cogs:rev*P.cogs*Q.c*brShock(s,'cogs',b.id,D.id),rent:(u.k*D.kr+u.s*D.sr)*3*s.rentM,
+   x={rev,sold,share:m.share,cogs:sold*m.own*P.price*P.cogs*Q.c*(b.ai==='sulit'?.9:1)*brShock(s,'cogs',b.id,D.id),rent:(u.k*D.kr+u.s*D.sr)*3*s.rentM,
     staff:staffN*D.w*3*(b.wage?1.2:1)*s.wageM+staffN*(b.wage?.05:.15)*8000,
     other:(u.k*15e3+u.s*6e4)*3*brShock(s,'other',b.id)+rev*(.08+(b.app?.04:0)),roy:fr*.06,dep:u.bk*.05};
   x.net=x.rev-x.cogs-x.rent-x.staff-x.other+x.roy-x.dep;r.d[D.id]=x;r.sold+=sold;
@@ -96,8 +96,10 @@ function brandFranchise(s,d){const b=brMe(s);if(!brFranOk(s))return'Franchising 
 function brAI(s,b,notes){const R=BR_RIVAL[b.ai],h=b.hist,last=h.at(-1),prev=h.at(-2),sul=b.ai==='sulit';
  b.lossN=last.ni<0?(b.lossN||0)+1:0;
  if(b.lossN>=3){b.lossN=0;let bp=null;for(const[q,p]of[['budget',.85],['std',1],['prem',1.25]]){const v=brandForecast(s,c=>{const x=c.br.find(y=>y.id===b.id);x.q=q;x.price=p},b.id).ebt;if(!bp||v>bp.v)bp={v,q,p}}
-  if(bp.q!==b.q){b.q=bp.q;b.price=bp.p;notes.push(`${R.n} repositioned as a ${BR_Q[bp.q].n.toLowerCase()} brand after a year of losses.`)}}
+  if(bp.q!==b.q){b.q=bp.q;b.price=bp.p;notes.push(`${R.n} repositioned as a ${BR_Q[bp.q].n.toLowerCase()} brand after three losing quarters.`)}}
  if(last.ni<0){b.mkt*=.7;if(sul&&b.price<.85)b.price=Math.min(.85,b.price*1.04);if(!sul&&prev&&prev.ni<0)b.price=Math.max(1.05,b.price*.96)}
+ else if(sul&&prev&&last.share<prev.share&&brMe(s).price<b.price-.02&&brUnits(brMe(s))){b.price=Math.max(.75,brMe(s).price);notes.push(`${R.n} matched your lower prices to keep its customers.`)}
+ else if(!sul&&prev&&s.t-(b.camp??-9)>=4&&brMe(s).q==='prem'&&brMe(s).hist.at(-1)?.share>last.share){b.camp=s.t;b.mkt=b.mkt*1.2+1e5;notes.push(`${R.n} answered your premium push with a bigger ad campaign.`)}
  else if(prev&&last.share<prev.share*.93){if(sul){b.price=Math.max(.75,b.price*.95);b.mkt=b.mkt*1.3+5e4;notes.push(`${R.n} cut prices 5% and spent more on ads after losing customers.`)}
   else{b.mkt*=1.25;notes.push(`${R.n} raised its ad spending to win back customers.`)}}
  else b.mkt=Math.max(b.mkt*.9,(sul?.04:.09)*last.rev,sul?5e4:3e5);
@@ -106,7 +108,7 @@ function brAI(s,b,notes){const R=BR_RIVAL[b.ai],h=b.hist,last=h.at(-1),prev=h.at
  for(const d in b.u){const x=last.d[d];b.dl[d]=x&&x.net<0?(b.dl[d]||0)+1:0;if(b.dl[d]>=2&&brUnits(b)>1){const k=b.u[d].s?'s':'k';brClose(s,b,d,k);b.dl[d]=0;notes.push(`${R.n} closed a ${k==='s'?'store':'kiosk'} in ${BR_DX[d].n}.`);break}}
  // expand where a branch pays back within two years
  const buf=sul?8e5:2e6;let best=null;if(s.t%2)return;
- for(const D of BR_D)for(const k of sul?['k']:['k','s']){const u=b.u[D.id];if(u&&u[k]>=BR_MAXK[k])continue;const c=brCost(D.id,k);if(b.cash<c+buf)continue;
+ for(const D of BR_D)for(const k of sul?['k']:['k','s']){if(!sul&&b.q==='prem'&&D.inc<1)continue;const u=b.u[D.id];if(u&&u[k]>=BR_MAXK[k])continue;const c=brCost(D.id,k);if(b.cash<c+buf)continue;
   const g=brGain(s,b,D.id,k);if(g*6>c&&(!best||g/c>best.r))best={d:D.id,k,r:g/c}}
  if(best){b.cash-=brCost(best.d,best.k);brAdd(b,best.d,best.k);notes.push(`${R.n} opened a ${best.k==='s'?'store':'kiosk'} in ${BR_DX[best.d].n}.`)}}
 function brRescue(s,b,notes){let n=0;while(b.cash<0&&n++<20){const lim=brLimit(b);if(lim>=-b.cash){const a=Math.ceil(-b.cash/1e5)*1e5;b.debt+=a;b.cash+=a;b.pay=b.debt/12;return' The bank covered the shortfall with a loan.'}
@@ -201,7 +203,7 @@ function brandStars(s){if(s.over==='bankrupt')return 0;const v=brScore(s,brMe(s)
 const B_WHO={supplier:'Supplier',mall:'Mall leasing office',gov:'Wage board',phone:'News alert',nature:'PAGASA',vlogger:'Food vlogger',customer:'Customer post',franchisee:'Area manager',rival1:'Boss Dante, Sulit Foods',rival2:'Ms. Celine, Altura Brands',app:'Delivery app rep',investor:'Food group CEO'};
 const B_LOOK={rival1:{skin:'#c68642',hair:'#1d1b2e',style:'cap',hat:'#c0392b',shirt:'#ffd84a',pants:'#5a3a22'},rival2:{skin:'#f1c9a0',hair:'#2b1d14',style:'long',shirt:'#7a4fc0',pants:'#2a2433'}};
 const B_MKT=[0,1e5,25e4,5e5,1e6,2e6];
-let BBUSY=0,BPREV={};const BPICK={prod:'tea',fund:'boot',name:''};
+let BBUSY=0,BPREV={};const BPICK={prod:'chicken',fund:'boot',name:''};
 const bLead=(s,d)=>{let best,v=.001;for(const b of s.br){const x=b.hist.at(-1)?.d[d]?.share||0;if(x>v){v=x;best=b.col}}return best};
 const bUnits=u=>u?[[u.k,'kiosk'],[u.s,'store'],[u.f,'franchise']].filter(x=>x[0]).map(([n,w])=>`${n} ${w}${n>1?'s':''}`).join(' · '):'';
 function brandMap(s){const W=36,H=26,g=Array.from({length:H},()=>Array(W).fill('.')),F=(x,y,w,h,c)=>{for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)g[b][a]=c};
@@ -217,7 +219,7 @@ function brandMap(s){const W=36,H=26,g=Array.from({length:H},()=>Array(W).fill('
   {id:'hq',kind:'house',tx:19,ty:3,opt:{sign:'HQ',roof:'#2f9e6a'}},{id:'bank',kind:'bank',tx:25,ty:2,opt:{sign:'BANK'}},
   {id:'qc',kind:'hall',tx:2,ty:8,opt:sg('qc')},{id:'ubelt',kind:'boarding',tx:9,ty:8,opt:sg('ubelt')},{id:'moa',kind:'mall',tx:20,ty:7,opt:sg('moa')},
   {id:'ceb',kind:'hall',tx:4,ty:21,opt:sg('ceb')},{id:'dvo',kind:'hall',tx:24,ty:21,opt:sg('dvo')}],
-  spawn:[21,6],cars:[{row:12,dir:1,col:'#d9d9e0',route:'EDSA',speed:36},{row:13,dir:-1,col:'#e05a7a',route:'AYALA',speed:30}]}}
+  spawn:[21,6],cars:[{row:12,dir:1,col:'#d9d9e0',route:'EDSA',speed:36},{row:12,dir:-1,col:'#e05a7a',route:'AYALA',speed:30}]}}
 const bNpcs=s=>{const pc=b=>((b.hist.at(-1)?.share||0)*100).toFixed(1)+'%';return[
  {id:'dante',name:'Boss Dante, Sulit Foods',x:10,y:15,wander:2,look:B_LOOK.rival1,talk:[s.t?`Sulit served ${pc(s.br[1])} of all buyers last quarter. Beat that, newbie.`:'Sulit is already in QC, the U-Belt and MOA. Welcome to the jungle.','Students and office workers count every peso. Cheaper wins, friend.']},
  {id:'celine',name:'Ms. Celine, Altura Brands',x:26,y:15,wander:2,look:B_LOOK.rival2,talk:[s.t?`Altura served ${pc(s.br[2])} of all buyers last quarter, at premium prices.`:'Altura is in Makati already. People there pay for quality.','Discounts cheapen a brand. We spend on marketing so people know our name.']},
@@ -238,7 +240,7 @@ ${live?`<div class=res><p><b>Brand in progress:</b> ${esc(s.br[0].n)}, ${brQName
  app.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='prod'||k==='fund'){BPICK[k]=b.dataset.v;snd('tap');bSetup()}
   if(k==='cont')go({v:'brand',play:1});
-  if(k==='new'){S.brand=brandNew(BPICK.prod,BPICK.fund,Date.now()%2147483647,BPICK.name.trim().slice(0,16)||undefined);BPREV={};save();go({v:'brand',play:1})}}}
+  if(k==='new'){if(live&&!b.dataset.sure){b.dataset.sure=1;b.querySelector('small').textContent='Tap again to replace the brand in progress';snd('tap');return}S.brand=brandNew(BPICK.prod,BPICK.fund,Date.now()%2147483647,BPICK.name.trim().slice(0,16)||undefined);BPREV={};save();go({v:'brand',play:1})}}}
 
 function bPlay(){const s=S.brand;
  app.innerHTML=`<div class=hud id=bhud></div><div id=bworld></div><div class="row tact"><button class=pri data-k=end>End quarter</button><button data-k=strat>Strategy</button><button data-k=bank>Bank</button><button data-k=setup>Change brand</button></div>
@@ -273,15 +275,15 @@ function bDist(d){const s=S.brand,D=BR_DX[d],me=brMe(s),P=BR_PROD[s.prod];let ms
 ${last?`<h4>Your result here last quarter</h4><div class=trow><span>Sales ${peso(last.rev)}<small>after rent, crew, ingredients and wear on equipment</small></span><span></span><b class=${tCls(last.net)}>${peso(last.net)}</b></div>`:''}
 <h4>Grow</h4>${opn('k')}${opn('s')}
 <div class=trow><span>Franchise a kiosk here<small>The franchisee pays for the kiosk. You keep about ₱300,000 of the ₱800,000 package, plus 6% of its sales. Needs 4 branches of your own, reputation 55 and two profitable quarters.</small></span><span>${u.f} now</span><button data-k=fran ${brFranOk(s)&&!s.fopen&&u.f<BR_MAXK.f?'':'disabled'}>Franchise</button></div>
-${u.k||u.s||u.f?`<h4>Shrink</h4><div class=row>${u.k?`<button data-k=close data-v=k>${conf==='k'?'Tap again to close a kiosk':'Close a kiosk'}</button>`:''}${u.s?`<button data-k=close data-v=s>${conf==='s'?'Tap again to close a store':'Close a store'}</button>`:''}${u.f?'<button data-k=close data-v=f>End a franchise</button>':''}</div><p class=small>Closing recovers 20% of the equipment’s value and costs a month of rent.</p>`:''}`};
+${u.k||u.s||u.f?`<h4>Shrink</h4><div class=row>${u.k?`<button data-k=shut data-v=k>${conf==='k'?'Tap again to close a kiosk':'Close a kiosk'}</button>`:''}${u.s?`<button data-k=shut data-v=s>${conf==='s'?'Tap again to close a store':'Close a store'}</button>`:''}${u.f?'<button data-k=shut data-v=f>End a franchise</button>':''}</div><p class=small>Closing recovers 20% of the equipment’s value and costs a month of rent.</p>`:''}`};
  return tSheet(body,(k,b,rr)=>{const v=b.dataset.v;
   if(k==='open'){const m=brandOpen(s,d,v);msg=m||`Opened a ${v==='s'?'store':'kiosk'}. It sells slowly in its first quarter while people discover it.`;snd(m?'bad':'good')}
   if(k==='fran'){const m=brandFranchise(s,d);msg=m||'A franchisee signed up. Their kiosk opens this quarter.';snd(m?'bad':'good')}
-  if(k==='close'){if(v!=='f'&&conf!==v){conf=v;return rr()}conf='';brandClose(s,d,v);msg=v==='f'?'Franchise ended.':`Closed a ${v==='s'?'store':'kiosk'}.`;snd('tap')}
+  if(k==='shut'){if(v!=='f'&&conf!==v){conf=v;return rr()}conf='';brandClose(s,d,v);msg=v==='f'?'Franchise ended.':`Closed a ${v==='s'?'store':'kiosk'}.`;snd('tap')}
   save();rr();bHud()})}
 
 function bStrat(){const s=S.brand,me=brMe(s),P=BR_PROD[s.prod],each=P.unit==='meals'?'meal':'cup';
- const fc=()=>{const f=brandForecast(s,null,'me',0),l=me.hist.at(-1);return`<div class=trow><span>Revenue</span><span>${l?peso(l.rev):'—'}</span><b>${peso(f.rev)}</b></div><div class=trow><span>Profit before tax</span><span>${l?peso(l.ebt):'—'}</span><b class=${tCls(f.ebt)}>${peso(f.ebt)}</b></div><div class=trow><span>Share of all buyers</span><span>${l?(l.share*100).toFixed(1)+'%':'—'}</span><b>${(f.share*100).toFixed(1)}%</b></div>`};
+ const fc=()=>{if(!brUnits(me))return'<p class=small>Open a kiosk or store first. The forecast needs at least one branch.</p>';const f=brandForecast(s,null,'me',0),l=me.hist.at(-1);return`<div class=trow><span>Revenue</span><span>${l?peso(l.rev):'—'}</span><b>${peso(f.rev)}</b></div><div class=trow><span>Profit before tax</span><span>${l?peso(l.ebt):'—'}</span><b class=${tCls(f.ebt)}>${peso(f.ebt)}</b></div><div class=trow><span>Share of all buyers</span><span>${l?(l.share*100).toFixed(1)+'%':'—'}</span><b>${(f.share*100).toFixed(1)}%</b></div>`};
  const body=()=>`<small>Head office</small><h3>Strategy</h3>
 <label class=tlab><span>Price: <b id=bpv>${peso(P.price*me.price)}</b> a ${each} (<span id=bpp>${Math.round(me.price*100)}</span>% of the usual ${peso(P.price)})</span><input type=range min=60 max=160 step=5 value=${Math.round(me.price*100)} data-k=price></label>
 <div class=lopt><span>Quality</span><span class=stp>${Object.entries(BR_Q).map(([k,Q])=>`<button data-k=q data-v=${k} aria-pressed=${me.q===k}>${Q.n}: ingredients ×${Q.c}</button>`).join('')}</span></div>
@@ -303,8 +305,8 @@ ${me.debt?`<div class=row><button data-k=repay data-v=500000 ${me.cash<1?'disabl
 
 async function bEnd(){const s=S.brand,w=self.WORLD;if(BBUSY||!s||s.over)return;if(s.ev)return bEvent();BBUSY=1;
  const rep=brandQuarter(s);save();bSync();const r=rep&&rep.res.me;
- if(r&&w){for(const d in r.d){const o=w.map.objs.find(o=>o.id===d);if(o)w.pop(o.tx+Math.floor(o.w/2),o.ty,pesoK(r.d[d].net),r.d[d].net>=0?'#7dff9a':'#ff8a8a')}snd(r.ni>=0?'good':'bad');await new Promise(f=>setTimeout(f,900))}
- if(rep)await bReport(rep);if(s.ev&&!s.over)await bEvent();BBUSY=0;if(s.over)go({v:'brand'})}
+ if(r&&w){Object.keys(r.d).forEach((d,i)=>{const o=w.map.objs.find(o=>o.id===d);if(o)w.pop(o.tx+Math.floor(o.w/2),o.ty,pesoK(r.d[d].net),r.d[d].net>=0?'#7dff9a':'#ff8a8a',i*.12)});snd(r.ni>=0?'good':'bad');await hold(1100);if(self.WORLD!==w)return}
+ if(rep)await bReport(rep);if(self.WORLD!==w)return;if(s.ev&&!s.over)await bEvent();BBUSY=0;if(s.over)go({v:'brand'})}
 function bReport(rep){const s=S.brand,r=rep.res.me,me=brMe(s),h=me.hist,sh=h.at(-1).share,sh0=h.at(-2)?.share,row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c??tCls(v)}>${peso(v)}</b></div>`;
  return tSheet(()=>`<small>${brQName(rep.t)}</small><h3>Quarter report</h3>
 ${row('Revenue',r.sold?`about ${Math.round(r.sold/BR_DAYS).toLocaleString('en')} ${BR_PROD[s.prod].unit} a day`:'no branches open yet',r.rev,'')}${row('Ingredients and packaging','',-r.cogs)}${row('Rent','',-r.rent)}${row('Crew wages and training','',-r.staff)}${row('Supplies, power and fees','',-r.other)}
@@ -314,7 +316,7 @@ ${r.roy+r.fee?row('Franchise fees and royalties','',r.roy+r.fee):''}${r.ovh?row(
 ${rep.notes.length?`<h4>Rivals and the bank</h4><ul class=notes>${rep.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:'<p class=small>Your rivals held steady this quarter.</p>'}`)}
 async function bEvent(){const s=S.brand,w=self.WORLD,e=brandEvent(s);if(!e||!w)return;BBUSY=1;const os=e.opts(s),who=B_WHO[e.who]||'Someone',sp=['nature','phone','customer'].includes(e.who)?null:tSpot(w);
  if(sp){w.addNpc({id:'ev',name:who,x:sp[0],y:sp[1],look:B_LOOK[e.who]||tEvLook(e.who)});await w.approach('ev')}
- const k=await w.say(who,e.text(s),os.map(o=>o.l));const msg=brandChoose(s,k);w.removeNpc('ev');save();bSync();
+ const ord=os.map((_,i)=>i).sort(()=>Math.random()-.5),k=await w.say(who,e.text(s),ord.map(i=>os[i].l));const msg=brandChoose(s,ord[k]);w.removeNpc('ev');save();bSync();
  await w.say('',`${msg} ${e.lesson?'Lesson: '+e.lesson:''}`.trim());BBUSY=0;if(s.over)go({v:'brand'})}
 
 function bChart(s){const h=s.vh,n=h.length;if(n<2)return'';const hi=Math.max(1,...h.flat()),W=600,H=210,X=i=>24+i*(W-48)/(n-1),Y=v=>H-20-v/hi*(H-44);
@@ -329,5 +331,5 @@ function bEndScreen(){const s=S.brand,me=brMe(s),st=s.stars||0;
  app.innerHTML=`<div class="res${st?' win':''}"><small>${BR_PROD[s.prod].n} · ${BR_FUND[s.fund].n}</small><div class=big>${st?popStars(st):'No stars this time'}</div><h2>${head}</h2><p>${msg}</p>
 <div class=bvals>${[['You',v,me.col],...s.br.slice(1).map((b,i)=>[b.n,r[i],b.col])].map(([n,x,c])=>`<div><small>${esc(n)}</small><span><i style="width:${x/mx*100}%;background:${c}"></i></span><b>${pesoK(x)}</b></div>`).join('')}</div>${bChart(s)}
 <div class=row><button class=pri data-k=again>Play again</button><button data-a=hub>Back to town</button></div></div>`;
- if(st){burst();snd('good')}else snd('bad');
+ if(st){burst();starSnd(st)}else snd('bad');
  app.onclick=e=>{if(e.target.closest('[data-k=again]')){s.ack=1;save();go({v:'brand'})}}}

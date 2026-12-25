@@ -54,6 +54,7 @@ function lifeExp(s,home){const P=LIFE_PEOPLE[s.person],F=LIFE_FAM[s.fam],c=s.cpi
  const H=s.home?2000:LIFE_HOUSE[s.house].c*P.cm,living=away?0:H+LIFE_FOOD[s.food].c*P.cm+(s.person==='rider'?1500:3500);
  return Math.round((away?95000*s.raise:0)+s.want+c*(living+F.pad+s.mar*8000+s.kids*9000+lifeCnt(s,'barkada')*1200)+(s.hmo&&!P.hmo?1800:0)+(s.life?900:0)+(s.vul?5000:0))}
 const lifeNeed=s=>lifeExp(s,1)+sum(s.debts.map(minDue));
+const lifeNeedA=s=>{const n=lifeNeed(s),h=s.hist.slice(-11);return Math.max(n,(sum(h.map(x=>x.need))+n)/(h.length+1))};
 const lifePassive=s=>lifeInv(s)*.04/12;
 
 /* ---------- player actions: each returns '' on success or the reason it can't be done ---------- */
@@ -114,8 +115,8 @@ const LIFE_EV=[
   text:s=>'A competitor offers you 10% more to switch jobs, starting next month.',
   opts:s=>[{l:'Take it',good:1,fx:s=>{s.raise*=1.1;return'New job, 10% more pay.'}},{l:'Stay loyal',fx:s=>{mood(s,2);return'Your boss is grateful, but your pay stays the same.'}}],
   lesson:'Switching employers is often the fastest way to a raise in the Philippines.'},
- {id:'burnout',t:'Burnout',who:'doctor',w:4,cool:6,when:s=>s.en<22,
-  text:s=>'You collapse after another long week. The doctor orders two weeks of rest.',
+ {id:'burnout',t:'Burnout',who:'doctor',w:4,cool:6,when:s=>s.en<22||s.h<20,
+  text:s=>s.en<22?'You collapse after another long week. The doctor orders two weeks of rest.':'For weeks you have felt empty and dreaded every shift. The doctor calls it burnout and orders two weeks of rest.',
   opts:s=>[{l:'Rest and lighten your schedule',good:1,fx:s=>{s.en=55;s.gap=.5;['ot','hustle','study'].forEach(a=>{const i=s.sched.indexOf(a);if(i>=0)s.sched[i]='rest'});return'Two weeks off without pay. Some evenings are now for rest.'}},
    {l:'Push through',fx:s=>{s.hl=Math.max(0,s.hl-20);return'You keep going and get sicker. Health −20.'}}],
   lesson:'Energy is capital too. Overtime and side hustles stop paying when you burn out.'},
@@ -135,7 +136,7 @@ function lifeMonth(s){if(s.over||s.ev)return null;const P=LIFE_PEOPLE[s.person],
  if(s.vul)s.hold.global+=2000;
  if(s.m===5&&F.tuition){const a=priced(s,F.tuition);rep.notes.push(`June enrollment: your siblings’ tuition, ${peso(a)}.`+spend(s,a))}
  const exp=lifeExp(s);rep.exp=exp;const sh=spend(s,exp);if(sh)rep.notes.push('You spent more than you had.'+sh);
- const dm=debtMonth(s);rep.debt=dm;if(dm.missed)rep.notes.push(`You missed ${dm.missed} loan payment${dm.missed>1?'s':''}; late fees were added.`);
+ const dm=debtMonth(s);rep.debt=dm;rep.newMiss=dm.missed>(s.miss0||0);s.miss0=dm.missed;if(dm.missed)rep.notes.push(`You missed ${dm.missed} loan payment${dm.missed>1?'s':''}; late fees were added.`);
  for(const k of dm.repo){mood(s,-12);if(k==='moto'){s.bikeRent=1;rep.notes.push('After 4 missed payments the lender took back your motorcycle. You now rent one for ₱250 a day.')}
   if(k==='pagibig'){s.home=0;s.homeVal=0;s.house='room';rep.notes.push('After 4 missed payments Pag-IBIG foreclosed your home. You lost what you had paid in.')}if(k==='car')rep.notes.push('The bank repossessed your car.')}
  const inv=Math.min(s.save,Math.max(0,s.cash)),tot=sum(LIFE_INV.map(k=>s.alloc[k]||0))||1;rep.saved=inv;
@@ -157,7 +158,7 @@ function lifeMonth(s){if(s.over||s.ev)return null;const P=LIFE_PEOPLE[s.person],
  if(ef>=6*exp)got('ef','6-month emergency fund');if(s.hadDebt&&!s.debts.some(d=>d.k!=='pagibig'))got('debt','debt-free');
  if(s.mp2t>=0&&s.t-s.mp2t>=60)got('mp2','MP2 matured');if(nw>=1e6)got('m1','first million');if(s.home)got('home','own home');
  const pas=lifePassive(s),need=lifeNeed(s);s.hist.push({t:s.t,nw:Math.round(nw),pas:Math.round(pas),need:Math.round(need)});rep.pas=pas;rep.need=need;
- if(pas>=need){s.win=s.t+1;const a=lifeAge(s);s.stars=a<=45?3:a<=52?2:1;s.over='win'}
+ const n12=s.hist.slice(-12),needA=Math.max(need,sum(n12.map(h=>h.need))/n12.length);if(pas>=needA){s.win=s.t+1;const a=lifeAge(s);s.stars=a<=45?3:a<=52?2:1;s.over='win'}
  s.t++;s.m=(s.m+1)%12;if(!s.over&&lifeAge(s)>=60)s.over='time';
  if(!s.over&&rnd(s)<.3){const e=pickEvent(s,lifePool(s).map(e=>s.fam==='bread'&&['utang','hospital','xmas'].includes(e.id)?{...e,w:(e.w||1)*1.6}:e));if(e&&e.text(s)){s.ev=e.id;s.evLast[e.id]=s.t;if(e.once)s.used.push(e.id)}}
  return rep}
@@ -202,20 +203,21 @@ ${live?`<div class=res><p><b>Life in progress:</b> ${LIFE_PEOPLE[s.person].n}, a
  app.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='person'||k==='fam'){LPICK[k]=b.dataset.v;snd('tap');lSetup()}
   if(k==='cont')go({v:'life',play:1});
-  if(k==='new'){S.life=lifeNew(LPICK.person,LPICK.fam,Date.now()%2147483647);save();go({v:'life',play:1})}}}
+  if(k==='new'){if(live&&!b.dataset.sure){b.dataset.sure=1;b.querySelector('small').textContent='Tap again to replace the life in progress';snd('tap');return}S.life=lifeNew(LPICK.person,LPICK.fam,Date.now()%2147483647);save();go({v:'life',play:1})}}}
 
 function lPlay(){const s=S.life;
  app.innerHTML=`<div class=hud id=lhud></div><div id=lworld></div><div class="row tact"><button class=pri data-k=next>Next month</button><button data-k=run>Play until something happens</button><button data-k=plan>Plan your week</button><button data-k=money>Money</button><button data-k=work>Work</button><button data-k=setup>Change life</button></div>
-<p class=small>Walk into places: home to plan, work for your payslip, the bank for savings, the government office for MP2 and loans, the training center to study, the mall, the hospital, the remittance center and your family’s house.</p>`;
+<div class="row lplaces"><span class=small>Places:</span>${[['gov','Government office'],['training','Training center'],['padala','Remittance'],['fam','Family'],['mall','Mall'],['hospital','Clinic']].map(([k,n])=>`<button data-k=pl data-v=${k}>${n}</button>`).join('')}</div>
+<p class=small>Or walk into any building on the map. Home plans your week and ends the month.</p>`;
  makeWorld(lifeMap(s.person),{host:$('#lworld'),player:LIFE_PEOPLE[s.person].look,npcs:L_NPCS,label:'Your neighbourhood. Walk into a building to go in. Home plans your week and ends the month.',onEnter:lEnter});$('#world').classList.add('inset');
  lHud();
  app.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||LBUSY)return;const k=b.dataset.k;
-  if(k==='next')lEnd(1);if(k==='run')lEnd(24);if(k==='plan')lPlan().then(n=>{if(n)lEnd(n)});if(k==='money')lMoney();if(k==='work')lWork();if(k==='setup')go({v:'life'})};
+  if(k==='next')lEnd(1);if(k==='run')lEnd(24);if(k==='plan')lPlan().then(n=>{if(n)lEnd(n)});if(k==='money')lMoney();if(k==='work')lWork();if(k==='pl')({gov:lGov,training:lTrain,padala:lPadala,fam:lFamily,mall:lMall,hospital:lClinic})[b.dataset.v]?.();if(k==='setup')go({v:'life'})};
  if(s.ev)later(lEvent,700)}
 
-function lHud(){const s=S.life,el=$('#lhud');if(!el)return;const pas=lifePassive(s),need=lifeNeed(s),a=lifeAge(s);
+function lHud(){const s=S.life,el=$('#lhud');if(!el)return;const pas=lifePassive(s),need=lifeNeedA(s),a=lifeAge(s);
  el.innerHTML=`<div class=stat><small>${PH.MONTHS[s.m]} ${PH.year0+Math.floor(s.t/12)}</small><b>Age ${a}</b></div><div class=stat><small>${esc(lifeTitle(s))}</small><b class=gold>${a<=45?'★★★':a<=52?'★★':'★'} pace</b></div><div class=stat><small>Cash</small><b>${peso(s.cash)}</b></div><div class=stat><small>Net worth</small><b>${pesoK(lifeNW(s))}</b></div>
-<div class=meter><small>Passive income ${peso(pas)} of ${peso(need)} a month needed</small><span><i style="width:${clamp(pas/need,0,1)*100}%"></i></span></div>
+<div class=meter><small>Passive income ${peso(pas)} of ${peso(need)} a month needed (your usual spending)</small><span><i style="width:${clamp(pas/need,0,1)*100}%"></i></span></div>
 <div class=lbars>${lBar('Energy',s.en,'#4c8dff')}${lBar('Health',s.hl,'#3fae5a')}${lBar('Happiness',s.h,'#ff9f1c')}</div>`}
 
 function lEnter(o,w){const out=()=>w.exit();
@@ -277,8 +279,8 @@ function lFamily(){const s=S.life;let msg='';
   (k,b,rr)=>{if(k==='civil'||k==='church')msg=lifeMarry(s,k==='church')||'Congratulations!';if(k==='kid')msg=lifeChild(s)||'It’s a baby!';snd('good');save();rr();lHud()})}
 
 function lMall(){const s=S.life;let msg='';const items=[['phone','New phone on 0% installment',55000,'inst0'],['tv','Smart TV on installment',30000,'inst'],['moto','Motorcycle on a loan',84000,'moto']];
- return tSheet(()=>`<small>Mall</small><h3>Big purchases</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}${items.map(([k,n,c,l])=>`<div class=trow><span>${n}<small>${LOANS[l].d}</small></span><span>${peso(priced(s,c))}</span><button data-k=${k}>Buy</button></div>`).join('')}<p class=small>Installments feel cheap per month, but each one is a debt you carry for a year or more.</p>`,
-  (k,b,rr)=>{const it=items.find(i=>i[0]===k);if(it){const d=addLoan(s,it[3],priced(s,it[2]),{noCash:1});mood(s,4);msg=`Bought: ${it[1].toLowerCase()}. You now pay ${peso(minDue(d))} a month.`}snd('tap');save();rr();lHud()})}
+ return tSheet(()=>`<small>Mall</small><h3>Big purchases</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}${items.map(([k,n,c,l])=>`<div class=trow><span>${n}<small>${LOANS[l].d}</small></span><span>${peso(priced(s,c))}</span>${s.debts.some(d=>d.item===k)?'<button disabled>Paying it off</button>':`<button data-k=${k}>Buy</button>`}</div>`).join('')}<p class=small>Installments feel cheap per month, but each one is a debt you carry for a year or more.</p>`,
+  (k,b,rr)=>{const it=items.find(i=>i[0]===k);if(it&&!s.debts.some(d=>d.item===k)){const d=addLoan(s,it[3],priced(s,it[2]),{noCash:1});d.item=k;mood(s,4);msg=`Bought: ${it[1].toLowerCase()}. You now pay ${peso(minDue(d))} a month.`}snd('tap');save();rr();lHud()})}
 
 function lTrain(){const s=S.life;let msg='';
  return tSheet(()=>`<small>Training center</small><h3>Study</h3>${msg?`<p class=tmsg>${esc(msg)}</p>`:''}<p>Skill ${Math.round(s.sk)}. Study evenings in your weekly plan raise it slowly; courses raise it at once.</p>${Object.entries(LIFE_COURSE).map(([k,C])=>`<div class=trow><span>${C.n}<small>${C.d}</small></span><span>${peso(priced(s,C.c))}</span><button data-k=${k} ${s.cash<priced(s,C.c)?'disabled':''}>Enroll</button></div>`).join('')}`,
@@ -292,9 +294,9 @@ function lClinic(){const s=S.life,own=LIFE_PEOPLE[s.person].hmo;let msg='';
   (k,b,rr)=>{if(k==='check'){msg='All clear.'+spend(s,priced(s,1500));s.hl=Math.min(100,s.hl+6)}if(k==='hmo')s.hmo=s.hmo?0:1;if(k==='life')s.life=s.life?0:1;snd('tap');save();rr();lHud()})}
 
 async function lEnd(n){const s=S.life,w=self.WORLD;if(LBUSY||!s||s.over)return;if(s.ev)return lEvent();LBUSY=1;const reps=[];
- for(let i=0;i<n;i++){const r=lifeMonth(s);if(!r)break;reps.push(r);if(s.ev||s.over||r.notes.some(x=>/Milestone|Promoted|missed|took back|foreclosed/.test(x)))break}
- save();lHud();const r=reps.at(-1);if(r&&w)w.pop(w.p.x,w.p.y-1,pesoK(r.pay.slip.net+r.pay.bonus+r.pay.hust-r.exp),'#7dff9a');snd('tap');
- if(r)await lReport(reps);if(s.ev&&!s.over)await lEvent();LBUSY=0;if(s.over)go({v:'life'})}
+ for(let i=0;i<n;i++){const r=lifeMonth(s);if(!r)break;reps.push(r);if(s.ev||s.over||r.newMiss||r.notes.some(x=>/Milestone|Promoted|took back|foreclosed/.test(x)))break}
+ save();lHud();const r=reps.at(-1);if(r&&w){const v=r.pay.slip.net+r.pay.bonus+r.pay.hust-r.exp;w.pop(w.p.x,w.p.y-1,pesoK(v),v<0?'#ff8a8a':'#7dff9a');snd(v<0?'bad':'pay');await hold(900);if(self.WORLD!==w)return}
+ if(r)await lReport(reps);if(self.WORLD!==w)return;if(s.ev&&!s.over)await lEvent();LBUSY=0;if(s.over)go({v:'life'})}
 function lReport(reps){const s=S.life,r=reps.at(-1),sl=r.pay.slip,row=(a,b,v,c)=>`<div class=trow><span>${a}${b?`<small>${b}</small>`:''}</span><span></span><b class=${c||tCls(v)}>${peso(v)}</b></div>`,ret=sum(Object.values(r.ret));
  return tSheet(()=>`<small>${PH.MONTHS[r.m]} ${PH.year0+Math.floor(r.t/12)} · age ${23+Math.floor(r.t/12)}</small><h3>Month report</h3>${reps.length>1?`<p class=small>${reps.length} months passed. This is the last one.</p>`:''}
 ${row('Take-home pay',`gross ${peso(sl.gross)}, deductions ${peso(sl.gross-sl.net)}`,sl.net)}${r.pay.bonus?row(r.m===11?'13th month pay':'Mid-year bonus','',r.pay.bonus):''}${r.pay.hust?row('Side hustle','',r.pay.hust):''}
@@ -304,7 +306,7 @@ ${r.notes.length?`<ul class=notes>${r.notes.map(n=>`<li>${esc(n)}</li>`).join(''
 
 async function lEvent(){const s=S.life,w=self.WORLD,e=lifeEvent(s);if(!e||!w)return;LBUSY=1;const os=e.opts(s),who=L_WHO[e.who]||'Someone',sp=['nature','phone'].includes(e.who)?null:tSpot(w);
  if(sp){w.addNpc({id:'ev',name:who,x:sp[0],y:sp[1],look:tEvLook(e.who)});await w.approach('ev')}
- const k=await w.say(who,e.text(s),os.map(o=>o.l));const msg=lifeChoose(s,k);w.removeNpc('ev');save();lHud();
+ const ord=os.map((_,i)=>i).sort(()=>Math.random()-.5),k=await w.say(who,e.text(s),ord.map(i=>os[i].l));const msg=lifeChoose(s,ord[k]);w.removeNpc('ev');save();lHud();
  await w.say('',`${msg} ${e.lesson?'Lesson: '+e.lesson:''}`.trim());LBUSY=0}
 
 function lChart(s){const h=s.hist,n=h.length;if(n<2)return'';const v=h.flatMap(x=>[x.pas,x.need]),hi=Math.max(...v),W=600,H=210,X=i=>24+i*(W-48)/(n-1),Y=x=>H-20-x/(hi||1)*(H-44),pl=k=>h.map((x,i)=>X(i).toFixed(1)+','+Y(x[k]).toFixed(1)).join(' ');
@@ -316,5 +318,5 @@ function lEndScreen(){const s=S.life,P=LIFE_PEOPLE[s.person],win=s.over==='win',
 <p>${win?`Your investments now earn ${peso(lifePassive(s))} a month at 4% a year, enough for your ${peso(lifeNeed(s))} of monthly costs. Work is now a choice.`:`At 60 your investments earn ${peso(lifePassive(s))} a month, short of the ${peso(lifeNeed(s))} you spend. Your SSS or GSIS pension will help, but freedom came too late.`}</p>
 <p><b>Milestones:</b> ${Object.keys(names).map(k=>B[k]?`✓ ${names[k]} (age ${23+Math.floor((B[k]-1)/12)})`:`<span class=small>✗ ${names[k]}</span>`).join(' · ')}</p>${lChart(s)}
 <div class=row><button class=pri data-k=again>Play again</button><button data-a=hub>Back to town</button></div></div>`;
- if(win){burst();snd('good')}else snd('bad');
+ if(win){burst();starSnd(s.stars)}else snd('bad');
  app.onclick=e=>{if(e.target.closest('[data-k=again]')){s.ack=1;save();go({v:'life'})}}}
