@@ -22,7 +22,7 @@ PX.tw=(s,k=1)=>Math.max(0,String(s).length*4*k-k);
 
 /* ---------- drawing (runtime only) ---------- */
 PX.cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-PX.text=(x,s,X,Y,col,k=1)=>{x.fillStyle=col;let cx=Math.round(X);for(const ch of String(s).toUpperCase()){const g=PX.FONT[ch]||PX.FONT['?'];for(let i=0;i<15;i++)if(g[i]==='1')x.fillRect(cx+(i%3)*k,Math.round(Y)+((i/3)|0)*k,k,k);cx+=4*k}};
+PX.text=(x,s,X,Y,col,k=1)=>{x.fillStyle=col;let cx=Math.round(X);for(const ch of String(s).toUpperCase()){const g=PX.FONT[ch==='−'?'-':ch]||PX.FONT['?'];for(let i=0;i<15;i++)if(g[i]==='1')x.fillRect(cx+(i%3)*k,Math.round(Y)+((i/3)|0)*k,k,k);cx+=4*k}};
 // Draw a 1px outline in `col` around every opaque shape on the canvas
 PX.outline=(cv,col=PX.OUT)=>{const x=cv.getContext('2d'),{width:w,height:h}=cv,d=x.getImageData(0,0,w,h),a=d.data,src=new Uint8ClampedArray(a),[r,g,b]=PX.hex(col);
  for(let y=0;y<h;y++)for(let i=0;i<w;i++){const k=(y*w+i)*4;if(src[k+3])continue;
@@ -140,6 +140,189 @@ PX.BLD={
  lot:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){pxr(x,'#b98b5e',1,1,W-2,H-2);for(let k=0;k<14;k++)pxr(x,'#a57a50',(k*17)%(W-6)+2,(k*11)%(H-6)+2,3,1);pxr(x,'#8a5a35',0,0,W,1);pxr(x,'#8a5a35',0,H-1,W,1);pxr(x,'#8a5a35',0,0,1,H);pxr(x,'#8a5a35',W-1,0,1,H);
   const t=o.sign||'FOR RENT';pxr(x,'#8a5a35',dr[0]*16+7,H-14,2,10);BX.sign(x,t,dr[0]*16+8,H-22,o.signbg||'#fff8e0','#7a4b2a');if(o.flood){pxr(x,'#6fb8e0',W-16,6,10,3);pxr(x,'#6fb8e0',W-22,10,8,2)}}},
  house2:{w:3,h:3,door:[1,2],draw(x,W,H,o,dr,L){BX.tin(x,0,0,W,16,o.roof||'#3f8fb0');BX.wall(x,1,16,W-2,H-16,o.wall||'#ffe7c2');BX.win(x,W-15,22,10,9,L);BX.door(x,dr[0]*16+4,H-12)}}};
+Object.assign(PX.BLD,{
+ panaderya:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);
+  BX.tin(x,0,0,W,12,o.roof||'#c0504d');
+  // brick chimney on the roof, steam rising off it
+  p(PX.OUT,45,5,10,1);p(PX.OUT,46,5,8,7);p('#b5553e',47,6,6,6);p('#8a3a2a',47,8,6,1);p('#8a3a2a',47,10,6,1);p('#8a3a2a',49,6,1,2);p('#8a3a2a',51,9,1,1);
+  p('#e8eaf0',48,3,3,2);p('#ffffff',48,3,2,1);p('#e8eaf0',51,1,3,2);p('#ffffff',51,1,2,1);p('#ffffff',55,2,2,1);
+  BX.wall(x,1,12,W-2,H-12,o.wall||'#fbe6c2');BX.sign(x,o.sign||'PANADERYA',W/2,14,o.signbg||'#a0522d');
+  // display window: two metal trays of pandesal
+  p(PX.OUT,31,24,29,20);p('#f7dcaa',32,25,27,18);
+  const bun=(X,Y)=>{p('#e9a94e',X+1,Y,2,1);p('#c9792e',X,Y+1,4,1);p('#f6d27a',X+1,Y,1,1);p('#9a5420',X,Y+2,4,1)},
+   roll=(X,Y)=>{p('#e9a94e',X+1,Y,3,1);p('#f6d27a',X+1,Y,1,1);p('#c9792e',X,Y+1,5,2);p('#e9a94e',X+1,Y+1,2,1);p('#9a5420',X+1,Y+3,3,1);p('#a85d22',X,Y+2,1,1);p('#a85d22',X+4,Y+2,1,1)};
+  for(const ty of[32,40]){for(let i=0;i<4;i++)roll(34+i*6,ty-4);p('#9aa3b5',32,ty,27,1);p('#c9ccd6',32,ty+1,27,1)}
+  p('#ffffff',33,26,3,1);p('#ffffff',33,26,1,2);L.push([32,25,27,18]);
+  // bilao (round woven tray) of rolls on a stool by the door
+  p('#7a4b2a',6,42,1,5);p('#7a4b2a',14,42,1,5);p(PX.OUT,5,41,11,2);p('#b07a42',6,41,9,1);
+  p(PX.OUT,5,34,11,7);p(PX.OUT,3,35,15,5);p('#c9a35a',4,36,13,3);p('#c9a35a',6,35,9,5);p('#a8843f',6,39,9,1);
+  bun(5,35);bun(9,34);bun(13,35);bun(7,37);bun(11,37);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#8a5a35')}},
+ lechon:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);
+  BX.tin(x,0,0,W,12,o.roof||'#d9534f');BX.wall(x,1,12,W-2,H-12,o.wall||'#fff1dc');BX.sign(x,o.sign||'LECHON',W/2,14,o.signbg||'#7a4b2a');
+  // glass rotisserie: steel frame, warm lamp glow, golden chickens on two spits
+  p(PX.OUT,31,23,29,22);p('#c9ccd6',32,24,27,20);p('#ffe9b0',33,25,25,17);p('#fff6d8',33,25,25,1);
+  const hen=(X,Y)=>{const D='#6a2a0a';p(D,X+1,Y+1,5,1);p(D,X,Y+2,7,3);p(D,X+1,Y+5,5,1);p(D,X+5,Y,3,3);
+   p('#d0802a',X+1,Y+2,5,3);p('#f4b04a',X+2,Y+2,2,1);p('#fff0b0',X+2,Y+2,1,1);p('#a8561c',X+2,Y+4,4,1);p('#c8641e',X+6,Y+1,1,2);p('#f6ead0',X+7,Y,1,1)};
+  for(const[sy,dx]of[[27,0],[35,1]]){p('#555a66',33,sy+3,25,1);for(let i=0;i<3;i++)hen(33+dx+i*8,sy)}
+  p('#9aa3b5',32,42,27,2);p('#ffffff',34,26,1,4);L.push([33,25,25,17]);
+  // charcoal grill with skewers and smoke
+  p('#c4c9d3',9,23,3,2);p('#aeb3bf',7,26,3,2);p('#d3d7df',11,27,2,2);p('#aeb3bf',9,29,3,2);
+  // grill seen from above-front: glowing coal bed with two skewers on it, dark steel front
+  p(PX.OUT,3,32,15,12);p('#ff5d2a',4,33,13,5);p('#3a3f48',4,38,13,5);p('#555a66',4,38,13,1);
+  for(const[sy,dx]of[[33,0],[36,1]]){p('#e8d0a0',2+dx,sy+1,16,1);for(let i=0;i<4;i++){p(i%2?'#b5552a':'#7a2a12',4+dx+i*3,sy,3,2);p(i%2?'#d9773e':'#9a3a1a',4+dx+i*3,sy,2,1)}}
+  p('#ffd84a',5,35,1,1);p('#ffd84a',10,35,1,1);p('#ffd84a',14,35,1,1);
+  p(PX.OUT,4,44,1,3);p(PX.OUT,16,44,1,3);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#5a3a22')}},
+ bigasan:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);
+  BX.tin(x,0,0,W,12,o.roof||'#b07a42');BX.wall(x,1,12,W-2,H-12,o.wall||'#f1e6cf');BX.sign(x,o.sign||'BIGASAN',W/2,14,o.signbg||'#7a4b2a');
+  // open storefront: stacked rice sacks with coloured stripes
+  p(PX.OUT,31,23,29,22);p('#6b4a2e',32,24,27,20);p('#5a3a22',32,24,27,1);L.push([32,24,27,20]);
+  // sewn-top rice sacks: corner ears, stitched seam, coloured stripes, rounded bottom
+  const sack=(X,Y,c)=>{p(PX.OUT,X,Y,2,1);p(PX.OUT,X+7,Y,2,1);p(PX.OUT,X,Y+1,9,9);p(PX.OUT,X+1,Y+10,7,1);
+   p('#f6f3ea',X+1,Y+2,7,8);p('#f6f3ea',X+1,Y+1,1,1);p('#f6f3ea',X+7,Y+1,1,1);p('#d9d3c4',X+7,Y+3,1,7);p('#e6e0d0',X+1,Y+9,7,1);
+   for(let i=0;i<4;i++)p('#b8b09c',X+1+i*2,Y+2,1,1);p(c,X+1,Y+4,7,2);p(c,X+1,Y+7,7,1)};
+  sack(36,25,'#3fae5a');sack(45,25,'#d9473f');sack(32,33,'#d9473f');sack(41,33,'#3a6fd0');sack(50,33,'#3fae5a');
+  // open bins heaped with rice, a steel scoop in one and a price card in the other
+  for(const[X,r,d]of[[3,'#fbfaf5','#dcd6c6'],[11,'#ead39f','#c9ad72']]){p(PX.OUT,X,38,8,8);p('#b07a42',X+1,39,6,6);p('#c99a5e',X+1,39,6,1);p('#8a5a35',X+1,42,6,1);
+   p(PX.OUT,X+2,33,4,1);p(PX.OUT,X+1,34,6,4);p(PX.OUT,X,35,8,3);p(r,X+2,34,4,4);p(r,X+1,35,6,3);p('#ffffff',X+2,34,2,1);p(d,X+5,36,1,1);p(d,X+3,37,1,1);p(d,X+6,37,1,1)}
+  p('#555a66',8,30,1,5);p('#c9ccd6',6,35,3,1);p('#9aa3b5',6,36,3,1);
+  p('#7a4b2a',15,31,1,3);p(PX.OUT,13,28,5,4);p('#ffffff',14,29,3,2);p('#d9473f',14,30,2,1);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#8a5a35')}},
+ botika:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);
+  BX.tin(x,0,0,W,12,o.roof||'#2a6fb0');BX.wall(x,1,12,W-2,H-12,o.wall||'#f7fafc');p('#dfe6ee',2,44,W-4,2);BX.sign(x,o.sign||'BOTIKA',W/2,14,o.signbg||'#1e9e6a');
+  // green cross on the wall
+  p(PX.OUT,7,23,7,15);p(PX.OUT,3,27,15,7);p('#1e9e6a',8,24,5,13);p('#1e9e6a',4,28,13,5);p('#4fd99a',9,25,2,5);p('#4fd99a',5,29,4,1);
+  // window: shelves of small coloured medicine boxes
+  p(PX.OUT,31,23,29,21);p('#e6f2fa',32,24,27,19);
+  const cols=['#e05050','#4c8dff','#ffd84a','#3fae5a','#ff9fb0','#ff9f1c','#7a6fd0','#ffffff'];
+  [29,35,41].forEach((yb,s)=>{for(let i=0;i<9;i++){const h=3+(i+s)%2;p(cols[(i*3+s)%8],33+i*3,yb-h,2,h)}p('#9aa3b5',32,yb,27,1)});
+  p('#ffffff',33,24,4,1);p('#ffffff',33,24,1,3);L.push([32,24,27,19]);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#7fb8e6');p('#d6ecfb',dr[0]*16+5,H-11,1,5);p('#d6ecfb',dr[0]*16+6,H-11,1,2)}}
+});
+/* Money Town shop sprites, set 2: barber, printing, carwash, vulcanizing. Original pixel art drawn in code. */
+Object.assign(PX.BLD,{
+ barber:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);
+  BX.tin(x,0,0,W,12,o.roof||'#2a4a8a');BX.wall(x,1,12,W-2,H-12,o.wall||'#f4f1ea');BX.sign(x,o.sign||'BARBER',W/2,14,o.signbg||'#c0392b');
+  // shop window: two mirrors, two red chairs, one customer under a white cape, checker floor
+  p(PX.OUT,31,23,W-35,19);p('#dcefea',32,24,W-37,17);
+  for(let i=32;i<W-4;i+=2)p((i>>1)%2?'#fff':'#3a3f58',i,39,2,2);
+  for(const m of[33,46]){p('#c9a24a',m,25,12,9);p('#bfe3f5',m+1,26,10,7);p('#fff',m+2,27,2,1);p('#fff',m+2,28,1,1);
+   p(PX.OUT,m+3,30,6,5);p('#c0392b',m+4,31,4,4);p(PX.OUT,m+1,35,10,2);p('#c0392b',m+2,35,8,1);p('#9aa3b5',m+5,37,2,2)}
+  p('#3a2a20',50,28,4,2);p('#f1c9a0',50,30,4,2);p('#fff',48,32,8,4);p('#d8e4ee',48,35,8,1);
+  L.push([32,24,W-37,15]);
+  // red-white-blue barber pole beside the door
+  p(PX.OUT,12,18,6,27);p('#c9ccd6',13,19,4,2);p('#c9ccd6',13,41,4,3);p('#ffd84a',14,18,2,1);
+  for(let j=0;j<20;j++)for(let i=0;i<4;i++)p(['#d63a3a','#fff','#2a5fd0','#fff'][((j-i+40)>>1)%4],13+i,21+j,1,1);
+  p('#9aa3b5',17,23,2,1);p('#9aa3b5',17,39,2,1);
+  // scissors painted on the wall
+  p(PX.OUT,3,24,3,3);p(PX.OUT,3,30,3,3);p('#f4f1ea',4,25);p('#f4f1ea',4,31);p('#6b7280',6,26,1,1);p('#6b7280',6,30,1,1);p('#6b7280',7,27,1,3);p('#9aa3b5',8,26,1,1);p('#9aa3b5',8,30,1,1);p('#9aa3b5',9,25,1,1);p('#9aa3b5',9,31,1,1);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#5b6b8c')}},
+ printing:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);
+  BX.tin(x,0,0,W,12,o.roof||'#444a5c');BX.wall(x,1,12,W-2,H-12,o.wall||'#eef1f6');BX.sign(x,o.sign||'PRINTING',W/2,14,o.signbg||'#2a6fb0');
+  // shop window: a glowing monitor and a big printer pushing out a CMYK colour print, paper stacks below
+  p(PX.OUT,31,23,W-35,19);p('#cfd6e2',32,24,W-37,17);p('#b07a42',32,35,W-37,2);p('#8a5a35',32,37,W-37,4);
+  p(PX.OUT,33,25,9,8);p('#7ff0ff',34,26,7,6);p('#e8fdff',35,27,4,1);p('#e8fdff',35,29,3,1);p('#3fb8d8',34,31,7,1);p(PX.OUT,36,33,3,2);
+  p(PX.OUT,44,27,14,8);p('#e6e8ee',45,28,12,6);p('#c9ccd6',45,28,12,1);p('#3a3f58',46,31,10,1);p('#fff',47,32,8,1);p('#9aa3b5',45,33,12,1);p('#3fae5a',54,29,1,1);p('#ff5d5d',56,29,1,1);
+  p('#fff',46,24,10,4);p('#29c4e8',47,25,2,3);p('#e8318a',49,25,2,3);p('#ffd84a',51,25,2,3);p('#3a3f58',53,25,2,3);
+  p('#fff',33,38,7,2);p('#4c8dff',33,39,7,1);p('#fff',45,38,7,2);p('#ff9f1c',45,39,7,1);
+  L.push([32,24,W-37,11]);
+  // board of sample prints left of the door
+  p(PX.OUT,2,22,16,19);p('#c99a64',3,23,14,17);
+  p('#fff',4,24,6,7);p('#4c8dff',5,25,4,3);p('#9aa3b5',5,29,4,1);
+  p('#fff',11,24,5,5);p('#ff5d5d',12,25,3,2);p('#9aa3b5',12,27,3,1);
+  p('#fff',4,33,5,6);p('#3fae5a',5,34,3,2);p('#9aa3b5',5,37,3,1);
+  p('#fffbe0',10,31,6,8);p('#ff9f1c',11,32,4,2);p('#9aa3b5',11,35,4,1);p('#9aa3b5',11,37,3,1);
+  for(const[a,b]of[[6,24],[13,24],[6,33],[12,31]])p('#c0392b',a,b,1,1);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#7fb8e6')}},
+ carwash:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h),wall=o.wall||'#e6f4ff';
+  BX.tin(x,0,0,W,11,o.roof||'#2a6fb0');BX.wall(x,1,11,W-2,H-11,wall);BX.sign(x,o.sign||'CAR WASH',W/2,13,o.signbg||'#1f5f9a');
+  // open wash bay: tiled back wall, wet floor, spray bar dripping on a foamy car
+  p(PX.OUT,29,21,W-29,H-21);p('#b9d6e8',30,22,W-31,13);for(let i=33;i<W-1;i+=6)p('#a3c4da',i,22,1,13);p('#a3c4da',30,28,W-31,1);
+  p('#8a8f9e',30,35,W-31,H-35);p('#7d8291',30,35,W-31,1);
+  p('#6b7280',31,23,W-33,2);for(let i=33;i<W-2;i+=3){p('#8fd3f7',i,25,1,(i%2)?3:2);p('#e8f6ff',i,25,1,1)}
+  L.push([30,22,W-31,13]);
+  p(PX.OUT,37,30,17,7);p('#d94a3a',38,31,15,6);p('#a9d8ff',39,32,6,3);p('#a9d8ff',46,32,6,3);p('#d94a3a',45,32,1,3);
+  p(PX.OUT,32,35,28,8);p('#d94a3a',33,36,26,6);p('#a83a2e',33,40,26,2);p('#ffd84a',58,37,1,1);p('#fff',33,37,1,1);p('#a83a2e',45,36,1,4);
+  for(const w of[35,51]){p(PX.OUT,w,40,7,6);p('#3a3f48',w+1,41,5,4);p('#c9ccd6',w+2,42,3,2)}
+  for(const[a,b,c,d]of[[39,28,4,2],[44,29,5,2],[49,28,3,2],[34,34,4,2],[41,35,3,1],[55,34,4,2],[36,38,2,1],[53,38,2,1]]){p('#fff',a,b,c,d);p('#d8ecfa',a,b+d-1,c,1)}
+  p('#8fd3f7',31,46,W-32,1);p('#bfe8ff',33,45,6,1);p('#bfe8ff',50,46,8,1);
+  // hose reel on the office wall, hose hanging into a foam bucket; spray wand in the bay
+  const disc=(cx,cy,r,c)=>{for(let j=Math.floor(cy-r);j<cy+r;j++)for(let i=Math.floor(cx-r);i<cx+r;i++)if((i+.5-cx)**2+(j+.5-cy)**2<=r*r)p(c,i,j)};
+  disc(9,28,5.5,PX.OUT);disc(9,28,4.5,'#f2a33a');disc(9,28,2.6,'#c47a1c');disc(9,28,1.2,'#6b7280');
+  p('#f2a33a',13,32,2,1);p('#f2a33a',15,33,1,5);p('#f2a33a',14,38,1,1);p('#6b7280',13,37,1,2);
+  p(PX.OUT,4,38,9,9);p('#4c8dff',5,39,7,7);p('#2a6fb0',5,44,7,2);p('#fff',4,37,9,2);p('#fff',6,36,3,1);p('#fff',10,36,2,1);
+  p('#6b7280',30,31,2,1);p('#8fd3f7',32,30,1,1);p('#8fd3f7',33,29,1,1);p('#8fd3f7',32,32,1,1);p('#bfe8ff',34,31,1,1);p('#bfe8ff',35,29,1,1);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#5b8cc0')}},
+ vulcanizing:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h),sb=o.signbg||'#c0392b';
+  BX.tin(x,0,0,W,11,o.roof||'#6b7a4a');p('#a0522d',9,3,2,1);p('#a0522d',40,5,3,1);p('#a0522d',52,2,1,2);
+  // plywood front, hand-painted sign with drips
+  BX.wall(x,1,11,W-2,H-11,o.wall||'#dcc59a');for(let i=8;i<W-2;i+=9)p('#c4aa7a',i,21,1,H-23);
+  BX.sign(x,o.sign||'VULCANIZING',W/2,13,sb);for(const[a,h]of[[11,2],[19,3],[34,1],[45,2],[54,3]])p(sb,a,20,1,h);
+  // stacked black tyres left of the door (rounded side view, top one shows its hole)
+  const disc=(cx,cy,r,c)=>{for(let j=Math.floor(cy-r);j<cy+r;j++)for(let i=Math.floor(cx-r);i<cx+r;i++)if((i+.5-cx)**2+(j+.5-cy)**2<=r*r)p(c,i,j)},
+   tyre=(X,Y)=>{p(PX.OUT,X+1,Y,13,6);p(PX.OUT,X,Y+1,15,4);p('#2e2e34',X+1,Y+1,13,4);p('#45454e',X+2,Y+1,11,1);for(let i=X+3;i<X+13;i+=3)p('#4a4a54',i,Y+2,1,3)};
+  tyre(3,41);tyre(2,36);tyre(4,31);p(PX.OUT,4,26,13,6);p(PX.OUT,3,27,15,4);p('#2e2e34',4,27,13,4);p('#4a4a54',5,27,11,1);p('#141418',7,28,7,2);
+  // open shop: compressor with gauge and air hose, hanging tyre, painted AIR
+  p(PX.OUT,30,23,W-33,H-23);p('#5a4a3a',31,24,W-35,H-25);p('#4a3c30',31,40,W-35,H-41);L.push([31,24,W-35,12]);p('#fff3c4',44,24,2,2);
+  p(PX.OUT,34,33,7,6);p('#9aa3b5',35,34,5,4);p('#6b7280',35,35,5,1);p('#6b7280',35,37,5,1);
+  p(PX.OUT,33,38,16,7);p(PX.OUT,32,39,18,5);p('#c0392b',33,39,16,5);p('#e8625a',34,39,14,1);p('#8a2a20',33,43,16,1);p('#a83a2e',35,40,1,3);p('#a83a2e',46,40,1,3);
+  p(PX.OUT,44,36,1,2);disc(44.5,34.5,2.5,PX.OUT);disc(44.5,34.5,1.6,'#fff');p('#c0392b',45,34,1,1);
+  disc(36,46,1.6,PX.OUT);disc(46,46,1.6,PX.OUT);
+  p('#2e2e34',50,41,1,2);p('#2e2e34',51,43,1,1);p('#2e2e34',52,44,4,1);p('#2e2e34',56,43,1,1);p('#9aa3b5',57,42,1,1);
+  disc(56,30,5,PX.OUT);disc(56,30,4,'#2e2e34');disc(56,30,2.3,'#9aa3b5');disc(56,30,1,'#5a4a3a');p('#c9ccd6',55,24,2,1);
+  PX.text(x,'AIR',49,36,'#ffd84a');
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#8a5a35')}}
+});
+Object.assign(PX.BLD,{
+ gym:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const O=PX.OUT,st='#9aa3b5',gl='#d6ecfb',fl='#4a4f5c';
+  BX.tin(x,0,0,W,12,o.roof||'#3a4a6a');BX.wall(x,1,12,W-2,H-12,o.wall||'#e4e7ee');BX.sign(x,o.sign||'GYM',W/2,15,o.signbg||'#c0392b');
+  const db=(X,Y)=>{pxr(x,O,X,Y,2,5);pxr(x,O,X+2,Y+1,1,3);pxr(x,st,X+3,Y+2,4,1);pxr(x,O,X+7,Y+1,1,3);pxr(x,O,X+8,Y,2,5)};db(12,16);db(43,16);
+  // wide window: barbell on a rack over a bench
+  pxr(x,O,31,24,30,19);pxr(x,gl,32,25,28,17);pxr(x,'#eef8ff',32,25,28,2);pxr(x,fl,32,38,28,4);
+  for(const X of[39,52]){pxr(x,'#555a66',X,28,1,10);pxr(x,'#555a66',X-1,37,3,1)}
+  pxr(x,O,42,34,8,2);pxr(x,'#c0392b',43,34,6,1);pxr(x,'#555a66',43,36,1,2);pxr(x,'#555a66',48,36,1,2);
+  pxr(x,st,32,30,28,1);
+  for(const X of[34,54]){pxr(x,O,X,26,4,9);pxr(x,'#c0392b',X+1,27,2,7);pxr(x,'#e8635a',X+1,27,1,6)}
+  L.push([32,25,28,17]);
+  // small window: punching bag
+  pxr(x,O,4,24,13,13);pxr(x,gl,5,25,11,11);pxr(x,fl,5,33,11,3);pxr(x,st,10,25,1,2);pxr(x,O,8,27,5,8);pxr(x,'#c0392b',9,28,3,6);pxr(x,'#e8635a',9,28,1,5);pxr(x,O,9,30,3,1);
+  L.push([5,25,11,11]);
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#5b6b8c')}},
+ cottages:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const O=PX.OUT,R=o.roof||'#c0392b',th='#c9a35a',td='#a8843f',bm='#d9b77a',bd='#c29a5c',wd='#8a5a35';
+  // sand
+  pxr(x,'#efd9a0',0,34,W,H-34);for(let k=0;k<9;k++)pxr(x,'#fff1c8',(k*23)%(W-2)+1,36+(k*7)%11,1,1);
+  const roof=(X,Y,w,h,s)=>{for(let j=0;j<h;j++){const i=Math.round((h-1-j)*s);pxr(x,O,X+i-1,Y+j,w-2*i+2,1);if(j)pxr(x,j%3?th:td,X+i,Y+j,w-2*i,1)}
+   for(let i=X;i<X+w;i+=2)pxr(x,td,i,Y+h,1,1);pxr(x,O,X+((w>>1)),Y-4,1,4);pxr(x,R,X+(w>>1)+1,Y-4,4,2);pxr(x,PX.shade(R,.75),X+(w>>1)+1,Y-2,3,1)};
+  // open cottage for rent (right): posts, bamboo table, benches
+  pxr(x,O,37,22,26,2);pxr(x,R,38,22,24,2);
+  for(const X of[38,59]){pxr(x,O,X-1,24,4,24);pxr(x,bd,X,24,2,23)}
+  pxr(x,O,41,38,18,3);pxr(x,bm,42,39,16,1);
+  pxr(x,O,44,31,12,3);pxr(x,bm,45,32,10,1);pxr(x,wd,46,34,1,4);pxr(x,wd,53,34,1,4);
+  pxr(x,O,41,35,4,3);pxr(x,bm,42,36,2,1);pxr(x,O,55,35,4,3);pxr(x,bm,56,36,2,1);
+  pxr(x,wd,42,41,1,6);pxr(x,wd,57,41,1,6);
+  pxr(x,O,49,23,1,5);pxr(x,'#ffd84a',49,28,2,3);L.push([49,28,2,3]);
+  roof(35,8,28,14,.65);
+  // main hut with door (left)
+  pxr(x,wd,10,43,2,5);pxr(x,wd,37,43,2,5);
+  BX.wall(x,8,24,33,20,bm);for(let i=10;i<40;i+=3)pxr(x,bd,i,24,1,18);pxr(x,O,8,24,33,1);pxr(x,R,9,25,31,2);
+  for(const X of[10,30]){pxr(x,O,X,30,9,8);pxr(x,'#5a3a22',X+1,31,7,6);pxr(x,R,X+1,31,2,6);pxr(x,R,X+6,31,2,6);L.push([X+3,31,3,6])}
+  roof(2,4,45,20,.72);BX.sign(x,o.sign||'COTTAGES',24,13,o.signbg||'#2a6fb0');
+  BX.door(x,dr[0]*16+4,H-12,8,11,'#a07850');pxr(x,wd,19,47,10,1)}},
+ ukay:{w:4,h:3,door:[1,2],draw(x,W,H,o,dr,L){const O=PX.OUT,cs=['#ff5d5d','#ffd84a','#4c8dff','#ff9fb0','#3fae5a','#a64d79','#ff9f1c','#7fd3e0'];
+  BX.tin(x,0,0,W,11,o.roof||'#a64d79');BX.wall(x,1,11,W-2,H-11,o.wall||'#f4e6cf');BX.sign(x,o.sign||'UKAY-UKAY',W/2,13,o.signbg||'#c0392b');
+  const shirt=(X,Y,c,long)=>{pxr(x,'#9aa3b5',X+2,Y-1,1,1);pxr(x,c,X,Y,5,2);pxr(x,c,X+1,Y+2,3,long?6:4);pxr(x,PX.shade(c,.78),X+1,Y+(long?7:5),3,1)};
+  // open front with two rails of hanging clothes
+  pxr(x,O,31,22,30,21);pxr(x,'#6b5444',32,23,28,19);pxr(x,'#9aa3b5',32,24,28,1);pxr(x,'#9aa3b5',32,33,28,1);
+  for(let i=0;i<5;i++){shirt(33+i*5,25,cs[i],i%2);shirt(33+i*5,34,cs[(i+5)%8],0)}
+  pxr(x,'#b07a42',30,42,32,2);L.push([32,23,28,19]);
+  // clothesline left + a strapped bale with clothes spilling out
+  pxr(x,'#8a5a35',3,21,1,11);pxr(x,'#8a5a35',17,21,1,11);pxr(x,'#9aa3b5',4,22,13,1);shirt(4,23,cs[6],0);shirt(11,23,cs[2],1);
+  for(let i=0;i<6;i++)pxr(x,cs[(i*3)%8],5+i*2,33+(i%2),2,3);
+  pxr(x,O,4,35,13,12);pxr(x,O,3,36,15,10);pxr(x,'#ece6d6',4,36,13,10);pxr(x,'#ece6d6',5,35,11,1);pxr(x,'#cfc6b0',4,43,13,3);pxr(x,'#fff',5,37,2,1);
+  pxr(x,'#3a6fb0',4,39,13,1);pxr(x,'#3a6fb0',4,42,13,1);pxr(x,'#3a6fb0',10,35,1,11);
+  BX.door(x,dr[0]*16+4,H-12)}}
+});
 PX.bimg=(kind,o={},w,h)=>{const B=PX.BLD[kind];w=w||B.w;h=h||B.h;const dr=o.door||B.door||[1,h-1],key='b'+kind+w+'x'+h+JSON.stringify(o);
  if(PX._c[key])return PX._c[key];const c=PX.cv(w*16,h*16),L=[];B.draw(c.getContext('2d'),w*16,h*16,o,dr,L);return PX._c[key]={c,L}};
 
