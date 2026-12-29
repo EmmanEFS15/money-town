@@ -55,6 +55,10 @@ PX.person=look=>{const key='p'+JSON.stringify(look);if(PX._c[key])return PX._c[k
    p(L.skin,5,3,6,6);p(L.skin,11,5,1,2);
    if(L.style==='cap'){p(L.hat,5,1,6,3);p(L.hat,9,3,3,1)}else{p(L.hair,5,1,5,1);p(L.hair,4,2,6,2);p(L.hair,4,4,2,3);if(L.style==='bun')p(L.hair,3,2,2,2)}
    p(PX.OUT,9,6,1,1);p(L.shirt,7+st,9,2,3);p(L.skin,7+st,12,2,1)}
+  // optional extras (Chicken Shop): apron, tie, backpack or delivery box
+  if(dir==='down'){if(L.pack)p(L.pack,5,9,1,3),p(L.pack,10,9,1,3);if(L.apron)p(L.apron,6,10,4,3),p(L.apron,6,9,1,1),p(L.apron,9,9,1,1);if(L.tie)p(L.tie,7,9,2,1),p(L.tie,8,10,1,2)}
+  else if(dir==='up'){if(L.apron)p(L.apron,5,11,6,1);if(L.pack)p(L.pack,5,9,6,4),p(PX.shade(L.pack,.75),5,12,6,1),p(PX.shade(L.pack,1.25),6,10,4,1)}
+  else{if(L.pack)p(L.pack,2,8,4,5),p(PX.shade(L.pack,.75),2,12,4,1);if(L.apron)p(L.apron,9,10,1,3);if(L.tie)p(L.tie,9,9,1,2)}
   PX.outline(c);
   if(dir==='left'){const m=PX.cv(16,16),mx=m.getContext('2d');mx.translate(16,0);mx.scale(-1,1);mx.drawImage(c,0,0);return m}
   return c};
@@ -62,7 +66,7 @@ PX.person=look=>{const key='p'+JSON.stringify(look);if(PX._c[key])return PX._c[k
 
 /* ---------- tiles ---------- */
 PX.LEGEND={'.':'grass','f':'flower','-':'path','#':'road','_':'roadm','=':'side','~':'water',':':'sand','"':'paddy','+':'plaza','T':'tree','C':'coco','l':'lamp','x':'fence','h':'hedge','o':'dirt'};
-PX.SOLID={water:1,tree:1,coco:1,lamp:1,fence:1,hedge:1};
+PX.SOLID={water:1,tree:1,coco:1,lamp:1,fence:1,hedge:1,kwall:1,swall:1,fwall:1,fwin:1,rail:1};
 PX.tile=(x,n,X,Y,v,f=0)=>{const p=(c,a,b,w=1,h=1)=>pxr(x,c,X+a,Y+b,w,h),g=()=>{p('#79c95f',0,0,16,16);if(v%3===0)p('#6cb854',3+v%7,4,1,1),p('#6cb854',10,11-v%4,1,1);if(v%5===1)p('#8fd877',v%11,v%13,1,1),p('#8fd877',12,2,1,1)};
  switch(n){
   case'grass':g();break;
@@ -81,6 +85,21 @@ PX.tile=(x,n,X,Y,v,f=0)=>{const p=(c,a,b,w=1,h=1)=>pxr(x,c,X+a,Y+b,w,h),g=()=>{p
   case'tree':g();p('rgba(0,0,0,.18)',2,12,12,4);p('#8a5a35',6,4,4,11);break;
   case'coco':g();p('rgba(0,0,0,.15)',3,13,10,3);p('#a8743f',7,0,3,15);p('#8a5a35',7,3,3,1);p('#8a5a35',8,8,2,1);break;
   case'lamp':g();p('#555a66',7,2,2,13);p('#3d414c',6,14,4,2);break;
+  // Chicken Shop interiors (v10)
+  case'kfloor':p('#e9edf1',0,0,16,16);p('#dde3ea',0,0,8,8);p('#dde3ea',8,8,8,8);p('#cfd6df',0,15,16,1);p('#cfd6df',15,0,1,16);break;
+  case'ffloor':p('#e3b27a',0,0,16,16);p('#d29e66',0,7,16,1);p('#d29e66',0,15,16,1);p('#d29e66',(v%5)*3+1,0,1,7);p('#d29e66',(v%7)*2+1,8,1,7);p('#eec594',(v*3)%13,(v%2)*8+3,2,1);break;
+  case'qspot':PX.tile(x,'ffloor',X,Y,v);p('#ffbf1f',3,5,10,1);p('#ffbf1f',3,12,10,1);p('#ffbf1f',3,5,1,8);p('#ffbf1f',12,5,1,8);break;
+  case'pspot':PX.tile(x,'plaza',X,Y,v);p('#ffbf1f',3,5,10,1);p('#ffbf1f',3,12,10,1);p('#ffbf1f',3,5,1,8);p('#ffbf1f',12,5,1,8);break;
+  case'kwall':p('#f6f1e6',0,0,16,16);for(let j=4;j<13;j+=4)p('#e3dccb',0,j,16,1);p('#e3dccb',((Y/16|0)+(X/16|0))%2?3:11,0,1,13);p('#c9bfa9',0,13,16,3);p('#b3a891',0,15,16,1);break;
+  case'swall':p('#5e4b3e',0,0,16,16);p('#7a6352',3,0,10,16);p('#8d7461',5,0,2,16);break;
+  case'fwall':p('#5e4b3e',0,0,16,4);p('#efe2c8',0,4,16,12);p('#d9c9ab',0,13,16,3);p('#c9b89a',(v%3)*5+2,7,3,1);break;
+  case'fwin':p('#5e4b3e',0,0,16,4);p('#efe2c8',0,4,16,12);p(PX.OUT,1,5,14,8);p('#bfe3f5',2,6,12,6);p('#e8f6ff',3,7,3,1);p(PX.OUT,8,5,1,8);p('#d9c9ab',0,13,16,3);break;
+  case'cdoor':PX.tile(x,'ffloor',X,Y,v);p('#5e4b3e',0,0,2,16);p('#5e4b3e',14,0,2,16);p('#3f6f4a',3,3,10,11);p('#4f8a5c',4,5,8,1);p('#4f8a5c',4,9,8,1);break;
+  case'mdoor':PX.tile(x,'plaza',X,Y,v);p('#9aa3b5',0,0,2,16);p('#9aa3b5',14,0,2,16);p('#c94f7c',3,4,10,9);p('#e07a9a',4,6,8,1);p('#e07a9a',4,9,8,1);break;
+  case'kgate':PX.tile(x,'kfloor',X,Y,v);p('#9aa3b5',0,0,3,3);p('#9aa3b5',13,0,3,3);p('#b07a42',3,1,4,1);p('#b07a42',9,1,4,1);break;
+  case'stool':PX.tile(x,'kfloor',X,Y,v);p('rgba(0,0,0,.15)',4,11,8,3);p(PX.OUT,4,6,8,6);p('#c0392b',5,7,6,3);p('#e0503c',5,7,6,1);break;
+  case'kmop':PX.tile(x,'kfloor',X,Y,v);p(PX.OUT,9,7,6,7);p('#4c8dff',10,8,4,5);p('#9fc4ff',10,8,4,1);p('#b07a42',4,1,1,12);p('#e8e2d0',2,12,5,3);break;
+  case'rail':p('#efe9df',0,0,16,16);p(PX.OUT,0,5,16,11);p('#cfc6b6',0,6,16,10);p('#b3a891',0,14,16,2);p('#3fae5a',1,1,6,6);p('#2f8a47',2,3,4,4);p('#3fae5a',9,0,6,7);p('#55c26c',10,1,3,2);break;
   default:g()}};
 // Canopies and lamp heads drawn on the layer above people, so you can walk "under" them
 PX.over=(x,n,X,Y,v)=>{const p=(c,a,b,w=1,h=1)=>pxr(x,c,X+a,Y+b,w,h);
@@ -323,6 +342,36 @@ Object.assign(PX.BLD,{
   pxr(x,'#3a6fb0',4,39,13,1);pxr(x,'#3a6fb0',4,42,13,1);pxr(x,'#3a6fb0',10,35,1,11);
   BX.door(x,dr[0]*16+4,H-12)}}
 });
+/* ---------- Chicken Shop furniture (v10): solid, no door. Live parts (oil, steam, pieces, prices) are drawn over them by chicken.js ---------- */
+Object.assign(PX.BLD,{
+ ckfrz:{w:2,h:2,draw(x,W){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);p('#c9bfa9',1,3,W-2,2);p(PX.OUT,1,5,W-2,1);for(let i=0;i<Math.floor((W-4)/7);i++)p(['#e8e2d0','#9ad0dc','#f2d27a'][i%3],3+i*7,0,5,3);
+  p(PX.OUT,1,10,W-2,21);p('#f4f7fa',2,11,W-4,19);p('#cfe8f5',4,13,W-8,10);p('#e8f6ff',5,14,Math.min(8,W-10),2);p('#b9c6d6',2,25,W-4,1);p('#7a8494',W/2-3,26,6,2);PX.text(x,'ICE',W/2-5,17,'#5b7fb8')}},
+ ckchl:{w:1,h:2,draw(x){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);p(PX.OUT,1,1,14,30);p('#dfe6ee',2,2,12,28);p('#2e86c1',2,2,12,3);p('#a9d8ff',3,6,10,20);p('#7fb8e6',3,12,10,1);p('#7fb8e6',3,19,10,1);p('#e8f6ff',4,7,1,4);p('#7a8494',12,13,1,6);p('#b9c6d6',2,27,12,2)}},
+ ckshelf:{w:2,h:2,draw(x,W){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);p(PX.OUT,1,0,W-2,30);p('#b07a42',2,1,W-4,28);p('#8a5a35',2,9,W-4,2);p('#8a5a35',2,19,W-4,2);
+  for(let i=0;i<Math.floor((W-4)/5);i++)p(['#c0392b','#ffd84a','#7a4b2a','#3fae5a'][i%4],4+i*5,3,4,6);
+  for(let i=0;i<Math.floor((W-4)/9);i++){p('#f4f1e8',3+i*9,12,8,7);p('#2a6fb0',3+i*9,15,8,1)}
+  for(let i=0;i<Math.floor((W-4)/8);i++){p('#e0c040',3+i*8,22,6,7);p('#3fae5a',3+i*8,24,6,2)}
+  if(W>16){p(PX.OUT,W-9,15,8,15);p('#c0392b',W-8,16,6,13);p('#e0503c',W-8,16,2,13);p('#9aa3b5',W-6,13,2,3)}}},
+ ckmenu:{w:3,h:1,draw(x,W){pxr(x,PX.OUT,1,1,W-2,14);pxr(x,'#2a2433',2,2,W-4,12);pxr(x,'#ffbf1f',2,2,W-4,1)}},
+ ckrice:{w:1,h:1,draw(x,W,H,o){pxr(x,PX.OUT,0,6,16,10);pxr(x,'#c9ccd6',1,7,14,8);const n=o.n||1;for(let i=0;i<n;i++){const X=n>1?1+i*7:4,w=n>1?7:8;pxr(x,PX.OUT,X,1,w,9);pxr(x,'#f4f1e8',X+1,2,w-2,7);pxr(x,'#c94f7c',X+1,6,w-2,1);pxr(x,'#9aa3b5',X+2,1,w-4,1)}}},
+ ckgravy:{w:1,h:1,draw(x){pxr(x,PX.OUT,0,6,16,10);pxr(x,'#555a66',1,7,14,8);pxr(x,'#e0503c',3,12,10,1);pxr(x,PX.OUT,2,1,12,9);pxr(x,'#9aa3b5',3,2,10,7);pxr(x,'#7a4b2a',4,3,8,3);pxr(x,'#9a6a3a',5,3,3,1)}},
+ ckdrinks:{w:1,h:1,draw(x){pxr(x,PX.OUT,1,0,14,16);pxr(x,'#c0392b',2,1,12,14);pxr(x,'#a9d8ff',3,4,10,9);for(let i=0;i<3;i++)pxr(x,['#7a2a1a','#3fae5a','#ff9f1c'][i],4+i*3,6,2,6);pxr(x,'#ffffff',3,2,10,1)}},
+ ckbread:{w:2,h:2,draw(x,W){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);p('#c9bfa9',2,3,W-4,2);p(PX.OUT,2,5,W-4,1);p('#f4f1e8',4,0,6,3);p('#e8d8b0',12,0,6,3);
+  p(PX.OUT,0,10,W,21);p('#c9ccd6',1,11,W-2,19);p('#e8ecf1',1,11,W-2,2);p(PX.OUT,3,14,10,8);p('#fff8e8',4,15,8,6);p('#ecdcb8',5,16,3,2);p(PX.OUT,15,14,14,9);p('#9aa3b5',16,15,12,7);p('#7a8494',2,28,W-4,2)}},
+ ckfryer:{w:2,h:2,draw(x,W){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);p(PX.OUT,0,0,W,9);p('#9aa3b5',1,1,W-2,6);p('#c9ccd6',1,1,W-2,2);p('#6f7787',1,7,W-2,1);
+  p(PX.OUT,0,10,W,21);p('#b9c0cc',1,11,W-2,19);p('#d8dde5',1,11,W-2,2);for(const X of[3,17]){p(PX.OUT,X-1,13,13,10);p('#e8b84a',X,14,11,8)}p('#6f7787',2,26,W-4,2);p('#e0503c',W-6,26,2,2);p('#3fae5a',W-10,26,2,2)}},
+ ckslot:{w:2,h:2,draw(x,W){pxr(x,PX.OUT,0,10,W,21);pxr(x,'#c9ccd6',1,11,W-2,19);pxr(x,'#e8ecf1',1,11,W-2,2);pxr(x,'#9aa3b5',6,16,W-12,6)}},
+ cksink:{w:1,h:2,draw(x){const p=(c,X,Y,w=1,h=1)=>pxr(x,c,X,Y,w,h);p('#c9bfa9',1,4,14,2);p(PX.OUT,0,10,16,21);p('#c9ccd6',1,11,14,19);p(PX.OUT,3,13,10,8);p('#9fc4ff',4,14,8,6);p('#9aa3b5',7,7,2,7);p('#9aa3b5',7,7,5,2)}},
+ ckctr:{w:1,h:1,draw(x,W,H,o){const c=o.c||'#d94a2b';pxr(x,PX.OUT,0,1,W,15);pxr(x,'#f3e2c0',0,2,W,7);pxr(x,'#fff3d6',0,2,W,1);pxr(x,c,0,9,W,6);pxr(x,PX.shade(c,.8),0,13,W,2);
+  if(o.cond)for(let i=0;i<W;i+=32){pxr(x,PX.OUT,i+5,0,7,7);pxr(x,'#c0392b',i+6,1,2,5);pxr(x,'#ffd84a',i+9,2,2,4)}}},
+ cktill:{w:1,h:1,draw(x,W,H,o){PX.BLD.ckctr.draw(x,W,H,o);pxr(x,PX.OUT,3,0,10,8);pxr(x,'#3a3f58',4,1,8,6);pxr(x,'#7ff0a0',5,2,6,2);pxr(x,'#9aa3b5',4,5,8,1)}},
+ ckhold:{w:3,h:1,draw(x,W,H,o){pxr(x,PX.OUT,0,0,W,16);pxr(x,'#9aa3b5',1,1,W-2,14);pxr(x,'#fff3c4',2,2,W-4,9);pxr(x,'#ffffff',2,2,W-4,1);pxr(x,'#c9b98a',2,6,W-4,1);pxr(x,o.c||'#d94a2b',1,12,W-2,3)}},
+ cktable:{w:1,h:1,draw(x,W,H,o){const c=o.c||'#b07a42';pxr(x,'rgba(0,0,0,.18)',2,12,12,3);pxr(x,PX.OUT,1,2,14,11);pxr(x,c,2,3,12,9);pxr(x,PX.shade(c,1.15),2,3,12,2);pxr(x,PX.shade(c,.75),2,10,12,2);pxr(x,'#5a3a22',3,13,2,2);pxr(x,'#5a3a22',11,13,2,2)}},
+ cksign:{w:4,h:1,draw(x,W,H,o){pxr(x,'#5e4b3e',0,0,W,4);pxr(x,'#efe2c8',0,4,W,12);BX.sign(x,o.sign||'FRIED CHICKEN',W/2,6,o.bg||'#d94a2b','#fff8e0')}},
+ ckrival:{w:4,h:4,draw(x,W,H,o,dr,L){const c=o.c||'#8a3a38';BX.tin(x,0,0,W,18,c);BX.wall(x,1,18,W-2,H-18,o.wall||'#f6e6c8');BX.sign(x,o.sign||'RIVAL',W/2,20,PX.shade(c,.7),'#fff8e0');BX.win(x,5,32,16,12,L);BX.door(x,W-20,H-12)}},
+ ckstall:{w:5,h:4,draw(x,W,H,o,dr,L){const c=o.c||'#8a3a38',p=(k,X,Y,w=1,h=1)=>pxr(x,k,X,Y,w,h);p(PX.OUT,0,0,W,H);p('#f6f1e6',1,1,W-2,H-2);p(c,1,1,W-2,13);BX.sign(x,o.sign||'STALL',W/2,4,PX.shade(c,.7),'#fff8e0');
+  p(PX.OUT,5,19,22,12);p('#9aa3b5',6,20,20,10);p(o.oil||'#e8b84a',8,22,16,5);p(PX.OUT,W-28,19,22,12);p('#c9ccd6',W-27,20,20,10);p('#fff3c4',W-25,22,16,6);
+  p(PX.OUT,0,H-22,W,22);p('#f3e2c0',1,H-21,W-2,7);p('#fff3d6',1,H-21,W-2,1);p(c,1,H-14,W-2,13);p(PX.shade(c,.8),1,H-4,W-2,3);L.push([W-25,22,16,6])}}});
 PX.bimg=(kind,o={},w,h)=>{const B=PX.BLD[kind];w=w||B.w;h=h||B.h;const dr=o.door||B.door||[1,h-1],key='b'+kind+w+'x'+h+JSON.stringify(o);
  if(PX._c[key])return PX._c[key];const c=PX.cv(w*16,h*16),L=[];B.draw(c.getContext('2d'),w*16,h*16,o,dr,L);return PX._c[key]={c,L}};
 
@@ -337,7 +386,7 @@ PX.map=def=>{const H=def.rows.length,W=def.rows[0].length,L=def.legend||PX.LEGEN
 
 /* ---------- the world ---------- */
 PX.World=class{
- constructor(host,map,o={}){this.host=host;this.map=map;this.o=o;this.npcs=[];this.pops=[];this.cars=[];this.walkers=[];this.cw=[];this.cwT=0;this.fx=[];this.path=[];this.keys=[];this.busy=0;this.inside=null;
+ constructor(host,map,o={}){this.host=host;this.map=map;this.o=o;this.npcs=[];this.pops=[];this.cars=[];this.walkers=[];this.extra=[];this.cw=[];this.cwT=0;this.fx=[];this.path=[];this.keys=[];this.busy=0;this.inside=null;
   const sp=map.spawn;this.p={x:sp[0],y:sp[1],tx:sp[0],ty:sp[1],t:1,dir:'down',f:0,look:o.player||{},name:'You'};
   host.classList.add('pxw');
   host.innerHTML=`<canvas class="pxc" tabindex="0" aria-label="${o.label||'Town map: tap a place to walk there. Arrow keys also move you, Enter talks or goes in.'}"></canvas><div class="pxui"><div class="dpad">${['up','left','right','down'].map(d=>`<button type="button" tabindex="-1" aria-label="Walk ${d}" data-d="${d}" class="dp dp-${d}"></button>`).join('')}</div><button type="button" tabindex="-1" class="pxa" aria-label="Talk or go in">A</button></div>`;
@@ -377,7 +426,7 @@ PX.World=class{
  step(e,dir){const D={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[dir];e.dir=dir;const nx=e.x+D[0],ny=e.y+D[1];if(!this.free(nx,ny,e))return false;e.tx=nx;e.ty=ny;e.t=e===this.p?this._ov||0:0;this._ov=0;return true}
  travel(x,y,then){this.fast=1;return this.walkTo(x,y,then)||(this.fast=0)}
  walkTo(x,y,then){const m=this.map,p=this.p;const r=PX.path(m.solid,m.W,m.H,p.t<1?[p.tx,p.ty]:[p.x,p.y],[x,y],(a,b)=>!!this.npcs.find(n=>n.x===a&&n.y===b));if(!r)return false;this.path=r;this.then=then||null;if(!r.length&&p.t>=1)this.arrive();return true}
- tap(e){if(this.busy||this.inside)return;const r=this.cv.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)/r.width*this.vw+this.cx)/16),y=Math.floor(((e.clientY-r.top)/r.height*this.vh+this.cy)/16);this.fast=0;this.goTile(x,y)}
+ tap(e){if(this.busy||this.inside)return;const r=this.cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*this.vw+this.cx,Y=(e.clientY-r.top)/r.height*this.vh+this.cy,x=Math.floor(X/16),y=Math.floor(Y/16);if(this.o.onTap?.(x,y,X,Y,this))return;this.fast=0;this.goTile(x,y)}
  // walk to a tile: a door goes in, a person is talked to, a wall walks next to it
  goTile(x,y){const m=this.map;
   if(x<0||y<0||x>=m.W||y>=m.H)return;this.cv.focus({preventScroll:true});this.mark={x,y,t:0,bad:0};
@@ -437,7 +486,7 @@ PX.World=class{
    if(!k.path.length){k.done=1;if(k.c?.mine&&(!k.c.mcol||k.look.shirt===k.c.mcol)&&Math.random()<.5)this.spark(k.x,k.y);if(k.c?.say?.length&&Math.random()<.3)this.bubble(k.x,k.y,k.c.say[Math.random()*k.c.say.length|0]);continue}
    const[nx,ny]=k.path.shift();k.dir=nx>k.x?'right':nx<k.x?'left':ny>k.y?'down':'up';k.tx=nx;k.ty=ny;k.t=0}
   this.walkers=this.walkers.filter(k=>!k.done);this.fx=this.fx.filter(f=>(f.t+=dt)<(f.k==='say'?1.8:.8));
-  const cap=(reduced?4:this.cw.length?14:8)*(this.rush||1);if((this.cwT-=dt*(this.rush||1))<=0){this.cwT=this.cw.length?.8:2;if(this.walkers.length<cap)this._spawn()}
+  const cap=(reduced?4:this.cw.length?14:8)*(this.rush||1);if(!this.o.noWalk&&(this.cwT-=dt*(this.rush||1))<=0){this.cwT=this.cw.length?.8:2;if(this.walkers.length<cap)this._spawn()}
   for(const c of this.cars){c.x+=c.dir*(c.speed||40)*dt;const W=this.map.W*16;if(c.x>W+40)c.x=-60;if(c.x<-60)c.x=W+40}
   this.pops=this.pops.filter(q=>(q.t+=dt)<1.4);if(this.mark&&(this.mark.t+=dt)>.45)this.mark=null}
  draw(now){const x=this.ctx,m=this.map,p=this.p,vw=this.vw,vh=this.vh;
@@ -447,7 +496,7 @@ PX.World=class{
   const fr=reduced?0:(now/450|0)%2;for(const[wx,wy,v]of this.water)if(wx*16-cx>-16&&wx*16-cx<vw&&wy*16-cy>-16&&wy*16-cy<vh)PX.tile(x,'water',wx*16-cx,wy*16-cy,v,fr);
   for(const c of [...this.cars].sort((a,b)=>a.dir-b.dir)){c.spr=c.spr||PX.bimg('jeep',{col:c.col,route:c.route,flip:c.dir<0}).c;x.drawImage(c.spr,Math.round(c.x-cx),c.row*16+(c.dir<0?-6:4)-cy)}
   if(this.mark){const k=this.mark,mx=k.x*16-cx,my=k.y*16-cy,c=k.bad?'#ff5d5d':'#ffffff';for(const[a,b]of[[0,0],[13,0],[0,13],[13,13]])pxr(x,c,mx+a,my+b,3,3)}
-  const ents=[...this.npcs,...this.walkers,p].map(e=>({e,X:(e.x+(e.tx-e.x)*e.t)*16,Y:(e.y+(e.ty-e.y)*e.t)*16})).sort((a,b)=>a.Y-b.Y);
+  const ents=[...this.npcs,...this.walkers,...this.extra,p].map(e=>({e,X:(e.x+(e.tx-e.x)*e.t)*16,Y:(e.y+(e.ty-e.y)*e.t)*16})).sort((a,b)=>a.Y-b.Y);
   for(const{e,X,Y}of ents){const fr=PX.person(e.look||{})[e.dir||'down'],k=e.t<1?(Math.floor(e.f||0)%2?1:2):0;x.fillStyle='rgba(0,0,0,.2)';x.fillRect(Math.round(X-cx)+4,Math.round(Y-cy)+14,8,2);x.drawImage(fr[k],Math.round(X-cx),Math.round(Y-cy)-2);
    if(e.bubble){const bx=Math.round(X-cx)+5,by=Math.round(Y-cy)-12+(reduced||Math.sin(now/150)>0?0:1);pxr(x,PX.OUT,bx-1,by-1,8,10);pxr(x,'#fff',bx,by,6,8);PX.text(x,e.bubble,bx+2,by+2,'#c0392b')}}
   x.drawImage(this.ov,-cx,-cy-16);
@@ -461,6 +510,7 @@ PX.World=class{
    for(let i=0;i<80;i++){const sx=Math.round((i*73+T*50)%(vw+30))-15,sy=Math.round((i*131+T*240)%(vh+24))-12;x.fillRect(sx,sy,1,4);x.fillRect(sx-1,sy+4,1,2)}}
   for(const f of this.fx){const fx=Math.round(f.x-cx),fy=Math.round(f.y-cy);if(f.k==='coin'){const r=reduced?0:f.t*14;x.globalAlpha=1-f.t/.8;pxr(x,PX.OUT,fx-3,fy-r-4,7,7);pxr(x,'#ffd84a',fx-2,fy-r-3,5,5);pxr(x,'#c98a00',fx,fy-r-2,1,3);x.globalAlpha=1}
    else{const w=PX.tw(f.text)+6,bx=clamp(fx-w/2,2,vw-w-2)|0,by=clamp(fy-14,2,vh-12)|0;pxr(x,PX.OUT,bx-1,by-1,w+2,11);pxr(x,'#ffffff',bx,by,w,9);PX.text(x,f.text,bx+3,by+2,'#1d1b2e')}}
+  this.o.overlay?.(x,cx,cy,now,this);
   if(this.hint){const h=this.hint,b=reduced?0:Math.abs(Math.sin(now/220))*4,tx=h.x*16+8-cx,ty=h.y*16-cy-6,ax=clamp(tx,12,vw-12),ay=clamp(ty-b,this.mc&&ax>vw-this.mc.offsetWidth/this.k-20?(this.mc.offsetTop+this.mc.offsetHeight)/this.k+18:18,vh-6),on=ax===tx&&ay===ty-b;
    x.save();x.translate(Math.round(ax),Math.round(ay));if(!on)x.rotate(Math.atan2(ty-ay,tx-ax)-Math.PI/2);x.beginPath();x.moveTo(0,0);x.lineTo(-7,-8);x.lineTo(-3,-8);x.lineTo(-3,-16);x.lineTo(3,-16);x.lineTo(3,-8);x.lineTo(7,-8);x.closePath();x.fillStyle='#ffd84a';x.fill();x.lineWidth=2;x.strokeStyle=PX.OUT;x.stroke();x.restore()}
   if(this.banner){const t=this.banner,w=PX.tw(t,2)+12,mw=this.mc?this.mc.offsetWidth/this.k+8:0,lo=this.mc&&vw-w-6-mw<4,bx=Math.max(4,lo?(vw-w)/2:Math.min((vw-w)/2,vw-w-6-mw))|0,by=lo?((this.mc.offsetTop+this.mc.offsetHeight)/this.k+4)|0:4;pxr(x,PX.OUT,bx,by,w,18);pxr(x,'#fff8e0',bx+1,by+1,w-2,16);PX.text(x,t,bx+6,by+3,'#1d1b2e',2)}

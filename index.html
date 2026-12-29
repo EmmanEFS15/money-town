@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Money Town</title>
-<meta name="claude:search" content="A walkable pixel-art Philippine barangay with three money strategy modes in pesos: Town Tycoon (run shops and beat a profit target), Life (live from 23 to 60 on a real salary and reach financial freedom) and Brand Battle (grow a food chain against two rivals).">
+<meta name="claude:search" content="A walkable pixel-art Philippine barangay with four money strategy modes in pesos: Town Tycoon (run shops and beat a profit target), Life (live from 23 to 60 on a real salary and reach financial freedom), Brand Battle (grow a food chain against two rivals) and Chicken Shop (run a fried chicken shop live and earn back the setup in 90 days).">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Money Town">
@@ -202,6 +202,7 @@ button:active:not(:disabled){transform:scale(.96)}
 <script src="town.js"></script>
 <script src="life.js"></script>
 <script src="brand.js"></script>
+<script src="chicken.js"></script>
 <script>
 /*LOGIC-START*/
 /*LOGIC-END*/
@@ -213,7 +214,7 @@ const KEY='money-town-v1';
 let S={ms:{}};try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))S={...S,...o}}catch(e){try{localStorage.setItem(KEY+'.bak',localStorage.getItem(KEY))}catch(_){}}
 if(!S.ms||typeof S.ms!=='object'||Array.isArray(S.ms))S.ms={};
 delete S.run;delete S.cs;delete S.camp;delete S.st;
-if(S.town&&!(TOWN_PLACES[S.town.place]&&Array.isArray(S.town.lots)))delete S.town;if(S.life&&!(LIFE_PEOPLE[S.life.person]&&S.life.hold&&Array.isArray(S.life.debts)))delete S.life;if(S.brand&&!(BR_PROD[S.brand.prod]&&Array.isArray(S.brand.br)))delete S.brand;
+if(S.town&&!(TOWN_PLACES[S.town.place]&&Array.isArray(S.town.lots)))delete S.town;if(S.life&&!(LIFE_PEOPLE[S.life.person]&&S.life.hold&&Array.isArray(S.life.debts)))delete S.life;if(S.brand&&!(BR_PROD[S.brand.prod]&&Array.isArray(S.brand.br)))delete S.brand;if(S.chicken&&!(CK_STARTS[S.chicken.start]&&Array.isArray(S.chicken.staff)&&Array.isArray(S.chicken.debts)&&Array.isArray(S.chicken.bills)))delete S.chicken;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let V={v:'hub'},timers=[];const rafs=new Set();
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -222,11 +223,11 @@ const ease=t=>1-(1-t)**3;
 const tween=(ms,step,done)=>{if(reduced||ms<=0){step(1);if(done)done();return}let t0=null,id;const tick=now=>{rafs.delete(id);if(t0==null)t0=now;const t=Math.min(1,(now-t0)/ms);step(t);if(t<1){id=requestAnimationFrame(tick);rafs.add(id)}else if(done)done()};id=requestAnimationFrame(tick);rafs.add(id)};
 const countUp=(el,to,fmt,ms=900)=>tween(ms,t=>{el.textContent=fmt(to*ease(t))});
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
-const MODES=[{id:'town',n:'Town Tycoon',max:9,d:'Rent lots and run shops in a Philippine town. Beat the monthly profit target.'},{id:'life',n:'Life',max:12,d:'Live from 23 to 60 on a real Filipino salary. Reach financial freedom early.'},{id:'brand',n:'Brand Battle',max:9,d:'Grow a food chain across Metro Manila, Cebu and Davao against two rivals.'}];
+const MODES=[{id:'town',n:'Town Tycoon',max:9,d:'Rent lots and run shops in a Philippine town. Beat the monthly profit target.'},{id:'life',n:'Life',max:12,d:'Live from 23 to 60 on a real Filipino salary. Reach financial freedom early.'},{id:'brand',n:'Brand Battle',max:9,d:'Grow a food chain across Metro Manila, Cebu and Davao against two rivals.'},{id:'chicken',n:'Chicken Shop',max:9,d:'Run a fried chicken shop live: recipe, stock, staff and promos. Earn back the setup within 90 days.'}];
 const modeStars=m=>sum(Object.values(S.ms[m]||{}));
 const total=()=>sum(MODES.map(m=>modeStars(m.id)));
 const MAX=sum(MODES.map(m=>m.max));
-const RANKS=[[0,'Alkansya'],[3,'Saver'],[8,'Budget boss'],[14,'Investor'],[20,'Negosyante'],[26,'Money master']];
+const RANKS=[[0,'Alkansya'],[4,'Saver'],[10,'Budget boss'],[18,'Investor'],[26,'Negosyante'],[34,'Money master']];
 const rank=()=>RANKS.filter(r=>total()>=r[0]).at(-1)[1];
 function burst(){if(reduced)return;const b=document.createElement('div');b.className='burst';b.innerHTML=Array.from({length:30},()=>`<i style="--x:${Math.round((Math.random()-.5)*900)}px;--y:${Math.round(-200-Math.random()*500)}px;--r:${Math.round(Math.random()*720)}deg;animation-delay:${Math.round(Math.random()*200)}ms"></i>`).join('');document.body.append(b);setTimeout(()=>b.remove(),1900)}
 
@@ -241,13 +242,13 @@ const HUB=(()=>{const W=36,H=26,g=Array.from({length:H},()=>Array(W).fill('.')),
  return{rows:g.map(r=>r.join('')),spawn:[17,10],cars:[{row:7,dir:1,col:'#d9d9e0',route:'BAYAN',speed:34},{row:19,dir:-1,col:'#ffd84a',route:'PALENGKE',speed:28}],
   objs:[{id:'rosa',kind:'house',tx:2,ty:3,opt:{name:'Aling Rosa’s house',msg:'Aling Rosa waves from the window. “Kain ka muna!” Come in and eat first.'}},{id:'sari',kind:'sari',tx:8,ty:3,opt:{name:'Sari-sari store',msg:'Cold softdrinks, phone load and candy. The owner keeps a notebook of who still owes her.'}},{id:'net',kind:'netcafe',tx:14,ty:3,opt:{name:'Internet cafe',msg:'Kids playing after school, fifteen pesos an hour.'}},{id:'bake',kind:'house',tx:20,ty:3,opt:{sign:'BAKERY',roof:'#d97a2b',wall:'#ffe7c2',name:'Panaderya',msg:'Pandesal, fresh at five in the morning. Last year it was three pesos each; now it is four.'}},{id:'kain',kind:'carinderia',tx:26,ty:3,opt:{name:'Carinderia',msg:'Adobo, sinigang and unli-rice. The lunch rush starts at noon sharp.'}},{id:'pad',kind:'padala',tx:31,ty:3,opt:{name:'Padala center',msg:'On payday the line runs out the door: families sending money home.'}},
    {id:'church',kind:'church',tx:2,ty:10,opt:{name:'Church',msg:'It is quiet inside. A notice on the door: "Free financial literacy talk, Sunday after mass."'}},{id:'fountain',kind:'fountain',tx:17,ty:12},{id:'court',kind:'court',tx:26,ty:11},
-   {id:'term',kind:'terminal',tx:3,ty:22},{id:'town',kind:'jeep',tx:11,ty:22,opt:{col:'#ff9f1c',route:'TYCOON'}},{id:'life',kind:'jeep',tx:16,ty:22,opt:{col:'#4c8dff',route:'LIFE'}},{id:'brand',kind:'jeep',tx:21,ty:22,opt:{col:'#e05a7a',route:'BRAND'}}]}})();
+   {id:'term',kind:'terminal',tx:3,ty:22},{id:'town',kind:'jeep',tx:11,ty:22,opt:{col:'#ff9f1c',route:'TYCOON'}},{id:'life',kind:'jeep',tx:16,ty:22,opt:{col:'#4c8dff',route:'LIFE'}},{id:'brand',kind:'jeep',tx:21,ty:22,opt:{col:'#e05a7a',route:'BRAND'}},{id:'chicken',kind:'jeep',tx:26,ty:22,opt:{col:'#d94a2b',route:'CHICKEN'}}]}})();
 const HUB_NPCS=[
  {id:'lola',name:'Lola Nena',x:6,y:17,wander:2,look:{skin:'#c68642',hair:'#b9b9b9',style:'bun',shirt:'#c94f7c',pants:'#5a4a6a'},talk:['Apo, set aside savings first, then spend what is left. Ipon muna bago gastos!','My MP2 savings earned about 7% last year, tax-free. Not bad for an old lady.']},
  {id:'jun',name:'Kuya Jun',x:28,y:14,wander:2,look:{skin:'#8d5524',hair:'#1d1b2e',style:'cap',hat:'#ff5d5d',shirt:'#ffd84a',pants:'#3a3f58'},talk:['Basketball every Sunday: free exercise, free fun.','Health is wealth, totoo! One hospital stay can wipe out a year of savings.']},
  {id:'taho',name:'Manong Taho',x:16,y:9,wander:5,look:{skin:'#e0ac69',hair:'#2b1d14',style:'short',shirt:'#f4f1e8',pants:'#2a6fb0'},talk:['Taaahooo! Twenty-five pesos lang.','It used to be twenty. Inflation hit seven percent this year, so everything costs more.']},
  {id:'kid',name:'Bea',x:20,y:14,wander:2,look:{skin:'#f1c9a0',hair:'#2b1d14',style:'long',shirt:'#ff9fb0',pants:'#4c8dff'},talk:['Sabi ni Mama, the jeeps at the terminal take you to the big games!','When I grow up I will open a laundry shop. Everybody needs clean clothes!']},
- {id:'guide',name:'Dispatcher',x:9,y:23,wander:1,look:{skin:'#c68642',hair:'#1d1b2e',style:'short',shirt:'#3fae5a',pants:'#3a3f58'},talk:['Sakay na! Three routes today.','TYCOON: build a business empire in a barangay. LIFE: live from 23 to 60 on a real salary. BRAND: battle two rival brands across the cities.']},
+ {id:'guide',name:'Dispatcher',x:9,y:23,wander:1,look:{skin:'#c68642',hair:'#1d1b2e',style:'short',shirt:'#3fae5a',pants:'#3a3f58'},talk:['Sakay na! Four routes today.','TYCOON: build a business empire in a barangay. LIFE: live from 23 to 60 on a real salary. BRAND: battle two rival brands across the cities. CHICKEN: run a fried chicken shop and earn back the setup in 90 days.']},
  {id:'liza',name:'Ate Liza',x:33,y:6,wander:2,look:{skin:'#e0ac69',hair:'#3b2416',style:'long',shirt:'#4c8dff',pants:'#2a2433'},talk:['I send money to my parents every payday.','Compare the fees! Some apps charge less than the padala counter.']}];
 let HUB_AT=null;
 const LOOK0={skin:'#c68642',hair:'#2b1d14',style:'short',shirt:'#ff9f1c',pants:'#3a3f58'};
@@ -261,14 +262,14 @@ function hdr(){const t=total(),rk=rank();if(S.rk!==rk){const up=S.rk&&RANKS.find
 function hub(){
  makeWorld({...HUB,spawn:HUB_AT||HUB.spawn},{hf:.45,player:S.look||LOOK0,npcs:HUB_NPCS,label:'Money Town barangay. Tap a building or a jeep to walk there and go in. Arrow keys also move you; Enter talks or goes in.',
   onEnter:(o,w)=>{HUB_AT=[o.tx+o.door[0],o.ty+o.door[1]+1];if(MODES.some(m=>m.id===o.id))go({v:o.id});else w.say(o.opt.name||'',o.opt.msg||'Closed today.').then(()=>w.exit())}});const note=navigator.serviceWorker&&navigator.serviceWorker.controller?'Saved on this device: plays with no internet. Progress stays on this device.':'To install on iPad: open in Safari, tap Share, then Add to Home Screen. After the first visit it runs with no internet.';
- const live=MODES.filter(m=>S[m.id]&&!S[m.id].over),cm=live.find(m=>m.id===S.lastMode)||live[0],line={town:s=>`${PH.MONTHS[s.m]}, year ${Math.floor(s.t/12)+1} · cash ${peso(s.cash)}`,life:s=>`Age ${lifeAge(s)} · cash ${peso(s.cash)} · net worth ${pesoK(lifeNW(s))}`,brand:s=>`${brQName(s.t)} · your company is worth ${pesoK(brScore(s,brMe(s)))}`};
+ const live=MODES.filter(m=>S[m.id]&&!S[m.id].over),cm=live.find(m=>m.id===S.lastMode)||live[0],line={town:s=>`${PH.MONTHS[s.m]}, year ${Math.floor(s.t/12)+1} · cash ${peso(s.cash)}`,life:s=>`Age ${lifeAge(s)} · cash ${peso(s.cash)} · net worth ${pesoK(lifeNW(s))}`,brand:s=>`${brQName(s.t)} · your company is worth ${pesoK(brScore(s,brMe(s)))}`,chicken:s=>`Day ${s.day} of 90 · cash ${peso(s.cash)} · earned back ${pesoK(Math.max(0,ckBackNow(s)))} of ${pesoK(s.setup)}${s.phase==='live'?' after tonight\'s costs':''}`};
  {const j=cm?cm.id:total()?null:'town',o=j&&self.WORLD?.map.objs.find(o=>o.id===j);if(o)self.WORLD.hint={x:o.tx+o.door[0],y:o.ty+o.door[1]}}
  app.innerHTML=`${cm?`<div class=coach><span class=ck>Continue</span><div><b>${cm.n}</b><p>${esc(line[cm.id](S[cm.id]))}</p></div><button class="pri cgo" data-a=cont data-m=${cm.id}>Continue</button></div>`:total()?'':`<div class=coach><span class=ck>Start here</span><div><b>New to Money Town?</b><p>Start with Town Tycoon: rent a lot, open a shop and beat the profit target. Every mode shows you what to do next.</p></div><button class="pri cgo" data-a=mode data-m=town>Play Town Tycoon</button></div>`}<h2 class=sec>Strategy modes</h2><div class=cards>${MODES.map(m=>`<button class=gcard data-a=mode data-m=${m.id}><b>${m.n}</b><span>${m.d}</span><span class=gold>★ ${modeStars(m.id)} / ${m.max}</span></button>`).join('')}</div>
 <p class=foot>${note}</p>`}
-const VIEWS={town:()=>townView(),life:()=>lifeView(),brand:()=>brandView()};
+const VIEWS={town:()=>townView(),life:()=>lifeView(),brand:()=>brandView(),chicken:()=>chickenView()};
 function render(){hdr();app.onclick=app.oninput=null;if(V.v==='hub'||!VIEWS[V.v])hub();else{tw.innerHTML='';safeView(V.v)}}
 function safeView(m){try{VIEWS[m]()}catch(e){console.error(e);try{localStorage.setItem(KEY+'.'+m+'.bak',JSON.stringify(S[m]))}catch(_){}delete S[m];save();VIEWS[m]()}}
-function go(v){if(MODES.some(m=>m.id===v.v))S.lastMode=v.v;stopAll();TBUSY=LBUSY=BBUSY=0;document.querySelectorAll('.ov').forEach(x=>x.remove());self.WORLD?.stop();self.WORLD=null;const f=()=>{V=v;render();scrollTo(0,0)};if(document.startViewTransition&&!reduced){const t=document.startViewTransition(f);for(const p of[t.ready,t.finished,t.updateCallbackDone])p?.catch(()=>{})}else f()}
+function go(v){if(MODES.some(m=>m.id===v.v))S.lastMode=v.v;stopAll();TBUSY=LBUSY=BBUSY=CBUSY=0;document.querySelectorAll('.ov').forEach(x=>x.remove());self.WORLD?.stop();self.WORLD=null;const f=()=>{V=v;render();scrollTo(0,0)};if(document.startViewTransition&&!reduced){const t=document.startViewTransition(f);for(const p of[t.ready,t.finished,t.updateCallbackDone])p?.catch(()=>{})}else f()}
 // a held Enter or Space never repeats a button press
 addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.closest?.('button'))e.preventDefault()},true);
 /* ---------- sound (synthesized, works offline) ---------- */
