@@ -240,7 +240,7 @@ function ckDayStart(s){if(s.over||s.phase!=='plan')return;const S0=CK_STARTS[s.s
  else if(s.faults.length){const left=ckFaults(s).filter(x=>s.faults.includes(x));
   if(left.length){s.closed=2;s.dd.ev.push('Still closed until these are fixed: '+left.map(x=>CK_FAULT[x]).join(', ')+'.')}else{s.faults=[];s.dd.ev.push('The faults are fixed and the shop reopens.')}}
  const F=s.force;s.force=null;
- if(F)ckFire(s,F,dt);else if(!s.noEv)for(const e of CK_EVENTS){const p=ckOdds(s,e.id,dt);if(p>0&&rnd(s)<p)ckFire(s,e.id,dt)}
+ if(F)ckFire(s,F,dt);else if(!s.noEv&&s.day>1)for(const e of CK_EVENTS){const p=ckOdds(s,e.id,dt);if(p>0&&rnd(s)<p)ckFire(s,e.id,dt)}
  if(s.dow===1&&s.day>1){const me=s.menu.one,r=s.rv;r.p=Math.round(me<r.p?r.p+(me-r.p)/2:r.p+(r.lp-r.p)/2)} // the rival reprices on Mondays
  for(let i=0;i<s.orders.length;i++){const o=s.orders[i];if(o.d>s.day)continue;
   if(s.closed===1){o.d=s.day+1;if(o.at)o.at=CK_T.run;continue}
