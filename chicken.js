@@ -9,7 +9,7 @@ const CK_STARTS={
  court:{n:'Mall food-court stall',place:'manila',setup:285000,cash:60000,staff:2,prep:350,frz:800,chl:400,tables:0,seats:0,shared:1,q:8,fryers:1,cookers:1,
   rent:45000,pct:.08,royalty:0,fund:0,util:350,living:10000,rating:3.5,rain:.9,wage:755,st:['fry','till'],
   base:{st:150,of:196,fa:138},app:35,rival:{n:"Tita Lorna's Fried Chicken",who:'Tita Lorna',p:85,r:3.7}},
- road:{n:'Roadside shop near a school',place:'prov',setup:360000,cash:50000,staff:2,prep:300,frz:800,chl:400,tables:8,seats:32,shared:0,q:10,fryers:1,cookers:1,
+ road:{n:'Roadside shop near a school',place:'prov',setup:360000,cash:50000,staff:2,prep:300,frz:800,chl:400,tables:3,seats:12,shared:0,q:10,fryers:1,cookers:1,
   rent:18000,pct:0,royalty:0,fund:0,util:300,living:7000,rating:3.5,rain:.7,wage:560,st:['fry','till'],
   base:{st:221,of:156,fa:78},app:26,rival:{n:'Manok ni Mang Tonyo',who:'Mang Tonyo',p:79,r:3.6}},
  fran:{n:'Franchise outlet',place:'manila',setup:470000,cash:80000,staff:4,prep:600,frz:1200,chl:600,tables:6,seats:24,shared:0,q:10,fryers:2,cookers:2,
@@ -42,7 +42,7 @@ const CK_STOCK={
  oil:{n:'Cooking oil',u:'tins',unit:1,pack:'17 L tin',p:[1850,1900,2200],cat:'oil'},
  lpg:{n:'LPG',u:'tanks',unit:1,pack:'11 kg tank',p:[1150,1200,1400],cat:'lpg'}};
 const CK_SRC=[{k:'cheap',n:'Wholesale market',lead:1,min:1,terms:0},{k:'steady',n:'Food distributor',lead:2,min:2,terms:15},{k:'super',n:'Supermarket',lead:0,min:1,terms:0}];
-const CK_CHICK={market:{k:'market',n:'Market dealer',price:28,lead:1,min:1,terms:0,unit:1},farm:{k:'farm',n:'Farm distributor',price:31,lead:2,min:100,terms:15,unit:1},
+const CK_CHICK={market:{k:'market',n:'Market dealer',price:28,lead:1,min:1,terms:0,unit:1},farm:{k:'farm',n:'Farm distributor',price:31,lead:2,min:100,terms:15,unit:1,bulk:900,bp:28},
  comm:{k:'comm',n:'Commissary',price:33,lead:1,min:1,terms:15,unit:1},super:{k:'super',n:'Supermarket',price:38,lead:0,min:1,terms:0,unit:1}};
 // Customers. main: [item, chance]; ex: [item, chance, each]; bud: pesos (a person for families); pat: minutes; eat: chance to eat in; like: taste points
 const CK_TYPES={
@@ -66,7 +66,7 @@ const CK_NAMES=['Ana','Ben','Carlo','Dina','Elmer','Fe','Gino','Hazel','Iris','J
 // (lever balance 12-29, see map-engine.md section 10: flyers ₱200 a day and pull .3, page posts .03, loyalty pull .1/.1/.05 with CK_T.loyal)
 const CK_MK={tarp:{n:'Tarpaulin sign',once:1500,pull:{st:.05,of:.05,fa:.05}},fly:{n:'Flyers',day:200,pull:{school:{st:.3},office:{of:.3}}},
  post:{n:'Page posts',day:0,pull:{st:.03,of:.03,fa:.03}},ads:{n:'Boosted ads',pull:.2},loyal:{n:'Loyalty stamp card',pull:{st:.1,of:.1,fa:.05}}};
-const CK_PROMO={tue2:{n:'2-piece Tuesday (20% off 2-piece meals on Tuesdays)',pull:{st:.12,of:.12,fa:.12}},student:{n:'Student discount (10% off for students)',pull:{st:.35}},
+const CK_PROMO={tue2:{n:'2-piece Tuesday (20% off 2-piece meals on Tuesdays, 1:30 to 3 pm)',at:[210,300],pull:{st:.7,of:.7,fa:.7}},student:{n:'Student discount (10% off for students)',pull:{st:.35}},
  tea:{n:'Free iced tea with a meal at merienda',pull:{st:.12,of:.06}}};
 const CK_APPS={a:{n:'Busog Go',comm:.2,share:.4},b:{n:'Tikim Express',comm:.3,share:.6}};
 const CK_UP={fryer:{n:'Second fryer',cost:45000,only:'road'},frz:{n:'Bigger freezer (+200 pieces)',cost:25000},chl:{n:'Bigger chiller (+100 pieces)',cost:18000},tables:{n:'2 more tables',cost:8000,only:'road'}};
@@ -81,6 +81,7 @@ const CK_T={ // tuning values for the kitchen, staff and shop
  riceAt:25,gravyAt:5,                         // rule 2: start rice below 25 cups (spec said 10; tuned, see map-engine.md Balance) and gravy below 5
  gas:800,gasIdle:.3,swap:10,                 // LPG per tank (fryer-minutes cooking), burn per idle minute, minutes to fit a spare
  oilDrop:1,oilFries:.3,filter:4,filterMax:90,change:15, // oil quality lost per full batch (x crumbs), per fries basket; filter gain (4: about a tin's cost per point) and cap; minutes off for a change
+ fry2:24,                                     // minutes a chicken batch takes when the fryers cooking chicken outnumber the cooks (ckCooks); 12 otherwise
  small:.05,                                   // market dealer: up to this share of a delivery is undersized and cannot be sold ("sizes vary")
  grease:.6,greaseMin:.01,dirtPer:1.5,closeClean:30,closedClean:40,dirtyAt:50, // kitchen grease per batch and per open minute, dining dirt per diner
  friesBasket:6,friesLife:20,riceBatch:30,riceMin:40,gravyBatch:20,gravyMin:10,quick:30,run:30,
@@ -117,7 +118,7 @@ function ckLimit(s,k){const bal=s.debts.filter(d=>d.k===k).reduce((a,d)=>a+d.bal
 // Suppliers for one kind of stock. Index 0 is the cheap next-morning source (the market dealer, or the commissary for the franchise).
 function ckSup(s,item){
  if(item==='chicken'){const b=s.fx.bird>0?.85:1,L=CK_STARTS[s.start].fran?[CK_CHICK.comm,CK_CHICK.super]:[{...CK_CHICK.market,price:s.mp},CK_CHICK.farm,CK_CHICK.super];
-  return L.map(x=>({...x,price:Math.round(x.price*b*100)/100}))}
+  return L.map(x=>({...x,price:Math.round(x.price*b*100)/100,bp:x.bp&&Math.round(x.bp*b*100)/100}))}
  const I=CK_STOCK[item];if(!I||!I.p)return[];const m=item==='oil'&&s.fx.oil>0?1.2:1;
  return CK_SRC.map((x,i)=>({k:x.k,n:x.n,price:Math.round(I.p[i]*m),lead:x.lead,min:x.min,terms:x.terms,unit:I.unit}))}
 const ckUnit=(s,item,i=0)=>{const x=ckSup(s,item)[i];return x?x.price/x.unit:0};
@@ -126,9 +127,11 @@ function ckCost(s,item){const R=s.rec,piece=ckUnit(s,'chicken')+CK_RECIPE.mar[R.
   rice=ckUnit(s,'rice')+CK_RECIPE.rice[R.rice].c,gravy=ckUnit(s,'gravy')*CK_RECIPE.gravy[R.gravy].c*(R.unl?CK_T.unlGravy:1);
  const C={one:piece+rice+gravy+cond,two:2*piece+rice+gravy+cond,bucket:6*piece+cond,rice,fries:ckUnit(s,'fries'),slaw:ckUnit(s,'slaw'),soda:ckUnit(s,'soda'),tea:ckUnit(s,'tea')};
  return Math.round((C[item]||0)*100)/100}
+// 2-piece Tuesday is on now: a Tuesday, within the deal's hours (CK_PROMO.tue2.at, minutes from 10:00)
+const ckTue2=s=>s.promo==='tue2'&&s.dow===2&&s.t>=CK_PROMO.tue2.at[0]&&s.t<CK_PROMO.tue2.at[1];
 // Price a customer pays for one item now (promos and flash promo included)
-function ckPrice(s,k,ty){let p=s.menu[k];if(s.flash>0)p*=.9;if(s.promo==='student'&&ty==='st')p*=.9;if(s.promo==='tue2'&&k==='two'&&s.dow===2)p*=.8;return Math.round(p*100)/100}
-const ckPromoOn=s=>s.flash>0||s.promo==='student'||s.promo==='tue2'&&s.dow===2||s.promo==='tea'&&ckRush(s.t)==='merienda';
+function ckPrice(s,k,ty){let p=s.menu[k];if(s.flash>0)p*=.9;if(s.promo==='student'&&ty==='st')p*=.9;if(k==='two'&&ckTue2(s))p*=.8;return Math.round(p*100)/100}
+const ckPromoOn=s=>s.flash>0||s.promo==='student'||ckTue2(s)||s.promo==='tea'&&ckRush(s.t)==='merienda';
 // Recipe base taste (0 to 95) and a customer type's likes (up to ±10)
 function ckBase(s){const R=s.rec;let b=60+CK_RECIPE.mar[R.mar].t+CK_RECIPE.bread[R.bread].t+CK_RECIPE.gravy[R.gravy].t+CK_RECIPE.rice[R.rice].t;
  for(const k of['ketchup','hot','mayo'])b+=R[k]==='free'?1:k==='ketchup'?-3:0;return Math.min(95,b)}
@@ -137,6 +140,10 @@ const ckFresh=age=>age<=40?1:Math.max(.6,1-.4*(age-40)/50);
 const ckOilF=q=>q>=60?1:q>=30?.75+.25*(q-30)/30:.5;
 const ckSp=(sk,en,mo)=>(.7+.1*sk)*(en>=50?1:.7+.3*Math.max(0,en)/50)*(mo>=40?1:.85+.15*Math.max(0,mo)/40);
 const ckOnRoster=(s,p)=>p.sh!=='off'&&p.id!==s.sick;
+// Cooks now: everyone working (on shift, not on a break), you included when working a station, less one who stays at the counter; at least 1. Each fryer cooking chicken needs its own.
+const ckCooks=s=>Math.max(1,s.staff.filter(p=>p.pl==='work').length+(s.me?1:0)-1);
+// Minutes a chicken batch put in fryer f now takes: CK_T.fry2 when the other fryers cooking chicken already take every cook, else 12 (reads only)
+const ckFryLen=(s,f)=>s.fry.filter(x=>x!==f&&x.b&&!x.b.fr).length>=ckCooks(s)?CK_T.fry2:12;
 const ckTally=(s,k)=>{s.dd.cm[k]=(s.dd.cm[k]||0)+1};
 const ckPois=(s,l)=>{if(!(l>0))return 0;const L=Math.exp(-l);let k=0,p=rnd(s);while(p>L){k++;p*=rnd(s)}return k};
 
@@ -189,12 +196,12 @@ function ckDeliver(s,o){let q=o.q;
  const room=Math.max(0,s.frz-ckHave(s,'chicken')),inn=Math.min(q,room);if(inn>0)ckPut(s,'chicken',inn,o.c);
  if(q>inn){s.tot.spoiled+=q-inn;if(s.dd){s.dd.spoiled.chicken=(s.dd.spoiled.chicken||0)+q-inn;s.dd.ev.push(`No freezer space: ${q-inn} pieces spoiled.`)}}}
 function ckOrder(s,item,si,qty,run){const x=ckSup(s,item)[si];if(!x)return'Pick a supplier.';qty=Math.round(qty);if(!(qty>0))return'Pick an amount.';
- if(qty<x.min)return`${x.n} takes at least ${x.min} ${item==='chicken'?'pieces':'packs'}.`;
+ if(qty<x.min)return`${x.n} takes at least ${x.min} ${item==='chicken'?'pieces':'packs'}.`;const pr=x.bulk&&qty>=x.bulk?x.bp:x.price; // the farm distributor's bulk price
  if(item==='chicken'&&x.lead>0&&qty>s.frz)return`The freezer holds ${s.frz} pieces.`;
  let d=s.day+x.lead,at=0;
  if(x.lead===0){if(s.phase==='live'){if(s.t>CK_DAY-60)return'A market run now would arrive too late to sell.';at=s.t+CK_T.run}else at=CK_T.run;d=s.day}
- if(run&&s.cash<qty*x.price)return`You need ${peso(qty*x.price)} for the market run.`;
- s.orders.push({k:item,q:qty*x.unit,d,at,c:x.price/x.unit,terms:x.terms,n:x.n,sk:x.k});return''}
+ if(run&&s.cash<qty*pr)return`You need ${peso(qty*pr)} for the market run.`;
+ s.orders.push({k:item,q:qty*x.unit,d,at,c:pr/x.unit,terms:x.terms,n:x.n,sk:x.k});return''}
 
 /* ---------- the day: events ---------- */
 function ckOdds(s,id,dt){const E=CK_EVENTS.find(e=>e.id===id);let p=E.p;
@@ -227,7 +234,7 @@ function ckMkPull(s,ty){let x=0;const L=s.mkl;
  x+=L.tarp*(CK_MK.tarp.pull[ty]||0)+L.post*(CK_MK.post.pull[ty]||0)+L.loyal*(CK_MK.loyal.pull[ty]||0);
  if(s.mk.fly)x+=L.fly*((CK_MK.fly.pull[s.mk.fly]||{})[ty]||0);
  x+=L.ads*Math.min(.35,CK_MK.ads.pull*Math.sqrt(s.mk.ads/1000));
- for(const k in CK_PROMO){if(k==='tue2'&&s.dow!==2)continue;x+=L[k]*(CK_PROMO[k].pull[ty]||0)}return 1+x}
+ for(const k in CK_PROMO){if(k==='tue2')continue;x+=L[k]*(CK_PROMO[k].pull[ty]||0)}return 1+x} // 2-piece Tuesday pulls only during its hours (see the arrivals)
 function ckRice(s,now){if(s.rice.b.length>=CK_STARTS[s.start].cookers)return;const n=ckTake(s,'rice',CK_T.riceBatch);if(n<=0)return;ckOut(s,'recipe',n*CK_RECIPE.rice[s.rec.rice].c);s.dd.cogs+=n*CK_RECIPE.rice[s.rec.rice].c;
  if(now)s.rice.c+=n;else s.rice.b.push({n,left:CK_T.riceMin})}
 function ckGravy(s,now){if(s.grv.b)return;const per=CK_RECIPE.gravy[s.rec.gravy].c,got=ckTake(s,'gravy',CK_T.gravyBatch*per);if(got<=0)return;const n=got/per;
@@ -258,19 +265,19 @@ function ckDayStart(s){if(s.over||s.phase!=='plan')return;const S0=CK_STARTS[s.s
 /* ---------- the day: one game minute ---------- */
 function ckBestFry(s){let b=s.me==='fry'?3:0;for(const p of s.staff)if(p.pl==='work'&&p.at==='fry'&&p.sk.fry>b)b=p.sk.fry;return b||3}
 function ckFryStart(s,f,n,sk){const norm=s.br.n-s.br.k,tn=Math.min(n,norm),kq=n-tn;s.br.n-=n;s.br.k-=kq;
- f.b={n,k:kq,left:12,f:ckOilF(f.q)*(.9+.025*sk),fr:0};f.q=Math.max(0,f.q-CK_T.oilDrop*CK_RECIPE.bread[s.rec.bread].cr*n/8);s.grease+=CK_T.grease;s.dd.batches++}
+ const L=ckFryLen(s,f);f.b={n,k:kq,left:L,t:L,f:ckOilF(f.q)*(.9+.025*sk),fr:0};f.q=Math.max(0,f.q-CK_T.oilDrop*CK_RECIPE.bread[s.rec.bread].cr*n/8);s.grease+=CK_T.grease;s.dd.batches++}
 function ckFriesStart(s,f,want=CK_T.friesBasket){const n=ckTake(s,'fries',clamp(Math.ceil(want),1,CK_T.friesBasket));if(n<=0)return;f.b={n,k:0,left:5,f:1,fr:1};f.q=Math.max(0,f.q-CK_T.oilFries)}
 // A customer steps up to the till: decide the extras, the price and what the order needs
 // What one item costs this customer: app price for riders, else the walk-in price with promos
 const ckPx=(s,c,k)=>c.ty==='rd'?Math.round(s.menu[k]*s.appMul):ckPrice(s,k,c.ty);
 // Cut an extra that ran out down to what is left: it is skipped, and the visit counts as "something ran out"
-function ckShort(s,c,k,got){const miss=c.o[k]-got;if(!(miss>0))return;c.amt-=miss*ckPx(s,c,k);c.def-=miss*CK_MENU[k].p;c.o[k]=got;c.oos=1}
+function ckShort(s,c,k,got){const miss=c.o[k]-got;if(!(miss>0))return;c.amt-=miss*(c.px?.[k]??ckPx(s,c,k));c.def-=miss*CK_MENU[k].p;c.o[k]=got;c.oos=1}
 // What the order needs: pieces, meal rice (extra rice is not waited for), gravy, fries
 const ckNeed=(s,o)=>({p:(o.one||0)+2*(o.two||0)+6*(o.bucket||0),r:(o.one||0)+(o.two||0),g:((o.one||0)+(o.two||0))*(s.rec.unl?CK_T.unlGravy:1),f:o.fries||0});
 function ckOrderUp(s,c){const T=CK_TYPES[c.ty],o={};o[c.m]=c.mc;
  for(const[k,p,each]of T.ex){const ch=Math.min(1,p*((c.ty==='rd'?s.menu[k]*s.appMul:s.menu[k])/CK_MENU[k].p)**-3);if(rnd(s)<ch)o[k]=(o[k]||0)+(each?c.n:1)}
- const meals=(o.one||0)+(o.two||0)+(o.bucket||0);let amt=0,def=0;
- for(const k in o){amt+=o[k]*ckPx(s,c,k);def+=o[k]*CK_MENU[k].p}
+ const meals=(o.one||0)+(o.two||0)+(o.bucket||0);let amt=0,def=0;c.px={}; // prices fixed at the till (c.px), so the report's sales by item add up to sales
+ for(const k in o){const p=c.px[k]=ckPx(s,c,k);amt+=o[k]*p;def+=o[k]*CK_MENU[k].p}
  if(s.mk.loyal&&o.one&&c.ty!=='rd'&&rnd(s)<CK_T.loyal){amt-=ckPrice(s,'one',c.ty);c.free=1}
  if(meals&&['ketchup','hot','mayo'].some(k=>s.rec[k]==='paid')&&rnd(s)<CK_T.sauceBuy){o.sauce=1;amt+=10;def+=10}
  c.ft=s.promo==='tea'&&ckRush(s.t)==='merienda'&&c.ty!=='rd'?meals:0;
@@ -295,21 +302,21 @@ function ckServe(s,c){{const fn=ckFriesN(s);if(c.nd.f>fn){ckShort(s,c,'fries',fn
  if(c.meals&&['ketchup','hot','mayo'].some(k=>s.rec[k]==='free')){const m=c.meals*['ketchup','hot','mayo'].filter(k=>s.rec[k]==='free').length*CK_T.cond;ckOut(s,'recipe',m);dd.cogs+=m}
  if(o.sauce)ckOut(s,'recipe',1.5);
  c.amt=Math.max(0,c.amt);ckIn(s,'sales',c.amt);dd.sales+=c.amt;dd.served++;dd.pieces+=P;s.tot.sold+=P;
- for(const k in o)if(o[k]){const it=dd.items[k]||(dd.items[k]={n:0,amt:0});it.n+=o[k];it.amt+=o[k]*(k==='sauce'?10:ckPx(s,c,k))}
- if(c.free){const it=dd.items.one;it.amt-=ckPrice(s,'one',c.ty)}
+ for(const k in o)if(o[k]){const it=dd.items[k]||(dd.items[k]={n:0,amt:0});it.n+=o[k];it.amt+=o[k]*(k==='sauce'?10:c.px?.[k]??ckPx(s,c,k))}
+ if(c.free){const it=dd.items.one;it.amt-=c.px?.one??ckPrice(s,'one',c.ty)}
  if(c.ty==='rd'){dd.appSales[c.app]+=c.amt;dd.apps++;const a=s.app[c.app];if(c.w<=5)a.rt=Math.min(5,a.rt+CK_T.appUp);c.pl={k:'out',i:0};c.mv=s.wk.out;return}
  const S0=CK_STARTS[s.start],wait=Math.max(0,1-c.w/c.pat),pr=c.def>0?c.amt/c.def:1,price=clamp(1-(pr-1)/.5,0,1),clean=s.pests?0:S0.shared?1:1-s.dirt/100,ins=c.oos?0:1;
  const stars=1+4*(.4*taste/100+.25*wait+.15*price+.1*clean+.1*ins);ckRate(s,stars);
  if(c.w>c.pat*.5)ckTally(s,'wait');if(c.ng)ckTally(s,'nogravy');if(clean<.5)ckTally(s,'dirty');if(fresh<.8)ckTally(s,'cold');if(c.oos&&!c.ng)ckTally(s,'out');if(dark)ckTally(s,'dark');
  if(stars>=4.3)ckTally(s,'sulit');else if(taste>=75)ckTally(s,'crisp');
  if(c.eat){if(S0.shared){c.pl={k:'seat',i:c.id%16};c.mv=s.wk.seat;c.e=CK_TYPES[c.ty].dine;return}
-  const big=c.n>=3,i=s.tabs.findIndex(x=>big?x.u===0:!x.f&&x.u+c.n<=CK_T.tableSeats);
-  if(i>=0){const tb=s.tabs[i];tb.u+=c.n;if(big)tb.f=1;c.pl={k:'seat',i};c.mv=s.wk.seat;c.e=CK_TYPES[c.ty].dine;return}}
+  const big=c.n>=3,i=c.tb!=null?c.tb:s.tabs.findIndex(x=>big?x.u===0:!x.f&&x.u+c.n<=CK_T.tableSeats);
+  if(i>=0){const tb=s.tabs[i];if(c.tb==null){tb.u+=c.n;if(big)tb.f=1}c.pl={k:'seat',i};c.mv=s.wk.seat;c.e=CK_TYPES[c.ty].dine;return}}
  c.pl={k:'out',i:0};c.mv=s.wk.out}
 // What has run out right now: 'chicken' (nothing left that can be breaded, fried or sold), 'rice' (none cooked, cooking or raw), else ''
 function ckOutNow(s){if((!(s.stock.chill+s.qr)||ckHave(s,'flour')<ckUse(s,'bread')-1e-9)&&!s.br.n&&!ckHoldN(s)&&!s.qm.length&&!s.fry.some(f=>f.b&&!f.b.fr))return'chicken';
  return!s.rice.c&&!s.rice.b.length&&!s.stock.rice?'rice':''}
-function ckWalk(s,c){s.dd.walk++;ckTally(s,ckOutNow(s)?'out':'walk'); // walking out because the food ran out says so ("Ubos na pala!"), not "the wait was too long"
+function ckWalk(s,c){s.dd.walk++;if(c.tb!=null){const tb=s.tabs[c.tb];tb.u=Math.max(0,tb.u-c.n);if(c.n>=3)tb.f=0}ckTally(s,ckOutNow(s)?'out':'walk'); // walking out because the food ran out says so ("Ubos na pala!"), not "the wait was too long"
  if(c.ty==='rd'){const a=s.app[c.app];a.rt=Math.max(1,a.rt-CK_T.appDrop)}else ckRate(s,1);
  if(c.pl.k==='q'){const i=c.pl.i;for(const x of s.cus)if(x.pl.k==='q'&&x.pl.i>i)x.pl.i--}
  c.pl={k:'out',i:0};c.mv=s.wk.out}
@@ -319,7 +326,8 @@ function ckArrive(s,ty){const S0=CK_STARTS[s.start],T=CK_TYPES[ty],n=T.party[0]+
  const bud=T.bud*n*(.8+.4*rnd(s));if(ckPrice(s,c.m,ty)*c.mc>bud){s.dd.pricey++;ckTally(s,'pricey');return}
  let ql=0;for(const x of s.cus)if(x.pl.k==='q')ql++;
  if(ql>=S0.q){s.dd.turned++;return}
- if(rnd(s)<T.eat){if(S0.shared||s.tabs.some(x=>n>=3?x.u===0:!x.f&&x.u+n<=CK_T.tableSeats))c.eat=1;else if(rnd(s)<.5){s.dd.noSeat++;return}}
+ if(rnd(s)<T.eat){const i=S0.shared?-1:s.tabs.findIndex(x=>n>=3?x.u===0:!x.f&&x.u+n<=CK_T.tableSeats); // diners hold a table while they queue and wait
+  if(S0.shared||i>=0){c.eat=1;if(i>=0){const tb=s.tabs[i];tb.u+=n;if(n>=3)tb.f=1;c.tb=i}}else if(rnd(s)<.5){s.dd.noSeat++;return}}
  c.pl={k:'q',i:ql};c.mv=s.wk.q}
 function ckAppOrder(s,k){const c={id:++s.cid,ty:'rd',n:1,pl:{k:'out',i:0},mv:0,w:0,pat:CK_TYPES.rd.pat,app:k,eat:0},o={},meals=1+Math.floor(rnd(s)*3);
  // An app order of 1 to 3 meals, mixed like office workers'; the rider arrives after CK_T.ride minutes
@@ -335,11 +343,11 @@ function ckTick(s){if(s.phase!=='live'||s.t>=CK_DAY||s.over)return;const t=s.t;
  for(let i=0;i<s.orders.length;i++){const o=s.orders[i];if(o.at&&(o.d<s.day||o.d===s.day&&o.at<=t)){s.orders.splice(i--,1);ckDeliver(s,o)}}
  for(let i=0;i<s.qm.length;i++)if(s.qm[i].at<=t){s.qr+=s.qm[i].n;s.qm.splice(i--,1)}
  if(s.insp===t)ckInspect(s);
- // fryers: batches cook, gas burns; a finished batch goes to the holding cabinet
+ // fryers: batches cook, gas burns (a batch slowed for want of a cook burns a 12-minute batch's gas over its longer time); a finished batch goes to the holding cabinet
  for(const f of s.fry){
   if(f.off>0){f.off--;if(f.off===0&&f.sw){f.gas=CK_T.gas;f.sw=0}continue}
   if(f.gas<=0)continue;
-  if(f.b){f.gas=Math.max(0,f.gas-1);if(--f.b.left<=0){if(f.b.fr)s.fr.push({n:f.b.n,age:0});else s.hold.push({n:f.b.n,k:f.b.k,age:0,f:f.b.f});f.b=null}}
+  if(f.b){f.gas=Math.max(0,f.gas-(f.b.t>12?12/f.b.t:1));if(--f.b.left<=0){if(f.b.fr)s.fr.push({n:f.b.n,age:0});else s.hold.push({n:f.b.n,k:f.b.k,age:0,f:f.b.f});f.b=null}}
   else f.gas=Math.max(0,f.gas-CK_T.gasIdle)}
  // the player's order comes before the standing rules: a batch asked for while the fryer was busy or nothing was breaded (f.nx pieces) goes in
  // as soon as the fryer is free and f.nx pieces are breaded (fewer only when no more can be breaded: no marinated chicken or no flour left)
@@ -388,7 +396,8 @@ function ckTick(s){if(s.phase!=='live'||s.t>=CK_DAY||s.over)return;const t=s.t;
  const sp=ckPrice(s,'one','of'),rv=s.rv,war=rv.war>0;
  const A=(sp/CK_MENU.one.p)**-3*(s.rating/4)**2/(1+s.ew/10)*(ckPromoOn(s)?1.15:1),Ar=(rv.p*(war?.85:1)/CK_MENU.one.p)**-3*(rv.r/4)**2/(1+5/10)*(war?1.15:1),share=A/(A+Ar);
  dd.shr+=share;dd.shn++;
- if(t<CK_DAY-10){const sl=Math.floor(t/30),L={st:s.dm.st*CK_W.st[sl]*share,of:s.dm.of*CK_W.of[sl]*share,fa:s.dm.fa*CK_W.fa[sl]*share},tot=L.st+L.of+L.fa;
+ if(t<CK_DAY-10){const sl=Math.floor(t/30),tu=ckTue2(s),q=ty=>tu?1+s.mkl.tue2*CK_PROMO.tue2.pull[ty]/ckMkPull(s,ty):1, // 2-piece Tuesday's pull, added to the day's marketing pull during its hours
+   L={st:s.dm.st*CK_W.st[sl]*share*q('st'),of:s.dm.of*CK_W.of[sl]*share*q('of'),fa:s.dm.fa*CK_W.fa[sl]*share*q('fa')},tot=L.st+L.of+L.fa;
   for(let k=ckPois(s,tot);k>0;k--){let u=rnd(s)*tot;const ty=(u-=L.st)<0?'st':u-L.of<0?'of':'fa';ckArrive(s,ty)}
   if(!pout)for(const k of['a','b']){const a=s.app[k];if(!a.on)continue;
    const l=S0.app*CK_APPS[k].share*CK_W.all[sl]*s.dm.app*(a.rt/4.5)**2*(s.menu.one*s.appMul/CK_MENU.one.p)**-3;for(let j=ckPois(s,l);j>0;j--)ckAppOrder(s,k)}}
@@ -430,7 +439,7 @@ function ckTick(s){if(s.phase!=='live'||s.t>=CK_DAY||s.over)return;const t=s.t;
  const est=(ql+(s.tc?1:0))*1.3/Math.max(.3,cap.till*(pout?.5:1))+(wn&&!hn?6:0);s.ew=.9*s.ew+.1*Math.min(60,est);
  s.pr=.95*s.pr+.05*(dd.pieces-p0); // pieces sold a minute (moving average, about 20 minutes)
  s.t++}
-function ckRecalc(s,c){const o=c.o;let amt=0,def=0;for(const k in o){if(k==='sauce'){amt+=10;def+=10;continue}amt+=o[k]*ckPx(s,c,k);def+=o[k]*CK_MENU[k].p}
+function ckRecalc(s,c){const o=c.o;let amt=0,def=0;c.px={};for(const k in o){if(k==='sauce'){amt+=10;def+=10;continue}const p=c.px[k]=ckPx(s,c,k);amt+=o[k]*p;def+=o[k]*CK_MENU[k].p}
  c.amt=amt;c.def=def;c.meals=(o.one||0)+(o.two||0)+(o.bucket||0);c.nd=ckNeed(s,o)}
 
 /* ---------- the day: closing ---------- */
@@ -438,7 +447,7 @@ function ckDayEnd(s){if(s.phase!=='live')return null;while(s.t<CK_DAY)ckTick(s);
  const S0=CK_STARTS[s.start],dd=s.dd,dt=ckDate(s);
  // customers still waiting at closing leave unserved; leftovers are thrown out
  for(const c of s.cus)if(c.pl.k==='q'||c.pl.k==='wait'||c.pl.k==='till'&&c.id===s.tc){if(c.ty==='rd'){dd.walk++;const a=s.app[c.app];a.rt=Math.max(1,a.rt-CK_T.appDrop)}else{dd.walk++;ckRate(s,1)}}
- s.cus=[];s.tc=0;s.apo=[];
+ s.cus=[];s.tc=0;s.apo=[];for(const t of s.tabs){t.u=0;t.f=0} // nobody is left to hold a table overnight
  let th=ckHoldN(s)+s.br.n+s.qr+s.qm.reduce((a,b)=>a+b.n,0)+s.fry.reduce((a,f)=>a+(f.b&&!f.b.fr?f.b.n:0),0);
  dd.waste.pieces+=th;s.tot.thrown+=th;s.hold=[];s.br={n:0,k:0,p:0};s.qr=0;s.qm=[];
  dd.waste.fries+=ckFriesN(s)+s.fry.reduce((a,f)=>a+(f.b&&f.b.fr?f.b.n:0),0);s.fr=[];
@@ -617,7 +626,7 @@ const ckFlag=(s,k)=>{(s.vcf||(s.vcf={}))[k]=1};
 function ckFlags(s){if(s.phase==='live'&&s.dd?.served>=50||s.log.some(r=>r.served>=50))ckFlag(s,'s50');if(s.rating>=4)ckFlag(s,'r4');if(ckBackNow(s)>=s.setup*.25)ckFlag(s,'b25');if(s.fry.some(f=>f.b?.me))ckFlag(s,'fry');
  if(s.staff.some(p=>p.id>CK_STARTS[s.start].st.length&&(p.st==='bread'||p.st==='fry')))ckFlag(s,'hire')} // a cook: someone you hired (the starting crew has the first ids), on breading or the fryer
 const CK_SD={court:'A stall in a busy Metro Manila mall food court. Heavy foot traffic, families on weekends. The seats are shared, so there are no tables to clean.',
- road:'A province town shop near a school and the jeepney terminal. Students and commuters, 8 tables of your own. Rain keeps people home.',
+ road:'A province town shop near a school and the jeepney terminal. Students and commuters, 3 tables of your own. Rain keeps people home.',
  fran:'A franchise outlet in a Metro Manila strip mall. The brand pulls customers from day 1, but the franchisor fixes the recipe, the supplier and the prices.'};
 const ckGeoC={},ckPV={};
 let ckPick='court',ckV={spd:1};
@@ -765,8 +774,8 @@ function ckFx(x,cx,cy,now,w,s,dt){const G=ckV.G,R=reduced,T=R?0:now/1000,live=s.
  if(s.grease>25){x.globalAlpha=Math.min(.5,(s.grease-25)/110);for(let i=0;i<12;i++)P('#8a6a3a',(G.kx[0]+(i*7)%(G.kx[1]-G.kx[0]))*16+(i*5)%10+2,(2+i%2)*16+(i*3)%9+3,3+i%3,2);x.globalAlpha=1}
  if(s.pests)for(let k=0;k<3;k++){const span=(G.kx[1]-G.kx[0])*16,X=G.kx[0]*16+((T*18+k*53)%span),Y=2*16+5+k*8+Math.sin(T*3+k)*3;P('#4a2a1a',X,Y,3,2);P('#4a2a1a',X-1,Y+2,1,1);P('#4a2a1a',X+3,Y+2,1,1)}
  // tables: plates where people eat, crumbs when the room is dirty
- const busy=new Set();if(S0.shared){for(const c of s.cus)if(c.pl.k==='seat'&&!c.mv)busy.add(c.pl.i>>1)}else s.tabs.forEach((t,i)=>{if(t.u>0)busy.add(i)});
- G.tables.forEach(([tx,ty],i)=>{const X=tx*16,Y=ty*16;if(busy.has(i)){P('#ffffff',X+4,Y+4,8,5);P('#e8a53a',X+5,Y+5,3,2);P('#f4f1e8',X+9,Y+5,2,3)}
+ const busy=new Set();if(S0.shared){for(const c of s.cus)if(c.pl.k==='seat'&&!c.mv)busy.add(c.pl.i>>1)}else for(const c of s.cus)if(c.pl.k==='seat')busy.add(c.pl.i);
+ G.tables.forEach(([tx,ty],i)=>{const X=tx*16,Y=ty*16;if(busy.has(i)){P('#ffffff',X+4,Y+4,8,5);P('#e8a53a',X+5,Y+5,3,2);P('#f4f1e8',X+9,Y+5,2,3)}else if(!S0.shared&&s.tabs[i]?.u>0){P('#3d6fb8',X+5,Y+5,5,4);P('#2a4f86',X+6,Y+4,3,1)} // saved: a bag on the table
   if(!S0.shared&&s.dirt>12)for(let k=0;k<Math.min(6,(s.dirt-12)/9|0);k++)P('#7a4b2a',X+2+(i*5+k*7)%12,Y+3+(i*3+k*5)%8,1,1)});
  if(!S0.shared&&s.dirt>35)for(let k=0;k<Math.min(14,(s.dirt-35)/4|0);k++)P('#9a6a3a',(5+(k*7)%10)*16+(k*11)%14,(5+(k*3)%5)*16+(k*5)%13,2,1);
  // the chiller fills with marinated pieces; the breading tray with breaded ones
@@ -779,7 +788,7 @@ function ckFx(x,cx,cy,now,w,s,dt){const G=ckV.G,R=reduced,T=R?0:now/1000,live=s.
     for(let j=0;j<k;j++)fr?P('#ffe08a',X+a+2+j*2,Y+16,1,3):P('#c9852a',X+a+2+(j%2)*4,Y+16+(j>>1)*2,3,2);
     for(let j=0;j<6;j++){const bx=X+a+1+(j*5+i*3+Math.floor(T*7+j*1.7))%9,by=Y+14+(j*3+Math.floor(T*9+j))%7;P('#fff3c4',bx,by,1,1);if(j%3===0)P('#fffbe8',bx,by-1,1,1)}
     puff(X+a+5,Y+12,i*2+wi)});
-   P('#3a3f58',X+4,Y+3,24,2);P('#7dff9a',X+4,Y+3,Math.round(24*clamp(1-f.b.left/(fr?5:12),0,1)),2)}
+   P('#3a3f58',X+4,Y+3,24,2);P('#7dff9a',X+4,Y+3,Math.round(24*clamp(1-f.b.left/(fr?5:f.b.t||12),0,1)),2)}
   if(f.off)tag(f.sw?'NEW TANK':'NEW OIL','#ff9f1c',X+16,Y+2);else if(f.gas<=0)tag('NO GAS','#e5533d',X+16,Y+2);else if(f.gas<CK_T.gas*.15)P('#ff9f1c',X+27,Y+2,3,3)});
  if(s.rice.b.length)puff(G.rice[0]*16+8,G.rice[1]*16+1,5);if(s.grv.b)puff(G.gravy[0]*16+8,G.gravy[1]*16+2,7);
  // the holding cabinet: every piece, coloured by age; cups of fries on the pickup counter
@@ -937,7 +946,7 @@ function ckRepHtml(r){const res=r.notes.filter(x=>/short|out of cash/.test(x)),o
  return`<div class=hl><span>${r.closed?'Closed today':'Profit today'}</span><b class=${tCls(r.profit)}>${signed(r.profit)}</b><small>Sales ${peso(r.sales)}${r.appSales?`, ${peso(r.appSales)} of it from the apps`:''} · cash now ${peso(r.cash)}</small></div>`
  +(res.length?`<div class=ckwarn role=alert>${esc(res.join(' '))} It shows under Loans on the plan sheet.</div>`:'')
  +(r.outCh!=null||r.outRice!=null||r.outFlour!=null?`<div class=ckwarn>${[r.outCh!=null?`Chicken ran out at ${ckClock(r.outCh)}.`:'',r.outFlour!=null?`Flour ran out at ${ckClock(r.outFlour)}, so no more chicken could be breaded.`:'',r.outRice!=null?`Rice ran out at ${ckClock(r.outRice)}.`:''].filter(Boolean).join(' ')} Customers who came after that walked out. The Stock tab of the plan sheet orders more.</div>`:'')
- +`<div class="deal ckdl">${ckDl('Served',r.served)}${ckDl('Walked out',r.walk,r.walk>r.served/4?'tdn':'')}${ckDl('Too pricey',r.pricey)}${ckDl('Turned away, line full',r.turned)}${ckDl('Left, no seat',r.noSeat)}${ckDl('Pieces sold',r.pieces)}
+ +`<div class="deal ckdl">${ckDl('Served',r.served)}${ckDl('Walked out',r.walk,r.walk>r.served/4?'tdn':'')}${ckDl('Too pricey',r.pricey)}${ckDl('Turned away, line full',r.turned)}${ckDl('Left, no free table',r.noSeat)}${ckDl('Pieces sold',r.pieces)}
 ${ckDl('Food cost',r.foodPct+'% of sales')}${ckDl('Labour cost',r.labourPct+'% of sales')}${ckDl('Rating',`★ ${r.rating.toFixed(2)} (${r.dRating>=0?'+':''}${r.dRating.toFixed(2)})`,tCls(Math.round(r.dRating*100)))}</div>
 <h4>What customers said</h4>${r.comments.length?ckLi(r.comments.map(c=>'“'+c+'”')):'<p class=small>No comments today.</p>'}${r.events.length?'<h4>Events</h4>'+ckLi(r.events):''}${oth.length?'<h4>Staff, stock and money</h4>'+ckLi(oth):''}
 <h4>Sales by item</h4>${Object.entries(r.items).filter(([,v])=>v.n>0).map(([k,v])=>ckTr(CK_MENU[k]?.n||'Paid sauces',`${v.n} sold`,peso(v.amt))).join('')||'<p class=small>No sales today.</p>'}
@@ -997,7 +1006,7 @@ const CK_PT={
    x==='chill'?`<div><b>${v}</b><small>Marinated for today</small></div>`:ckB('si',x,x===k,`<b>${v}</b><small>${CK_STOCK[x].n}</small>`)).join('')}</div>`;
   h+=`<h4>Order: ${I.n}</h4><p class=small>${ch?`Ordered by the piece; it goes into the freezer. Today's ${st.chill} marinated pieces were prepared last night, so chicken that comes tomorrow marinates tomorrow night and sells the day after.`:`Sold in packs: ${I.pack} = ${I.unit} ${I.u}.`}${I.life?` Keeps ${I.life} days.`:''}</p>
 <div class=trow><span>Amount</span><span class=stp>${(ch?[-50,-10,10,50]:[-1,1]).map(d=>`<button data-k=sq data-v=${d} aria-label="${d>0?'More':'Less'}">${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}</span><b>${ch?q+' pieces':`${q} pack${q>1?'s':''} · ${q*I.unit} ${I.u}`}</b></div>
-${ckSup(s,k).map((x,i)=>`<div class=trow><span>${esc(x.n)}<small>${peso(x.price,ch?2:0)} a ${ch?'piece':'pack'} · ${ckWhen(s,x)} · ${x.min>1?`at least ${x.min} ${ch?'pieces':'packs'}`:'any amount'} · ${x.terms?`pay within ${x.terms} days`:'cash on delivery'}${x.k==='market'?' · price moves day to day; about 1 order in 10 comes short':''}</small></span><span>${peso(q*x.price)}</span><button data-k=order data-v=${i}>Order</button></div>`).join('')}`;
+${ckSup(s,k).map((x,i)=>`<div class=trow><span>${esc(x.n)}<small>${peso(x.price,ch?2:0)} a ${ch?'piece':'pack'} · ${ckWhen(s,x)} · ${x.min>1?`at least ${x.min} ${ch?'pieces':'packs'}`:'any amount'}${x.bulk?` (${peso(x.bp,2)} a piece for ${x.bulk} or more)`:''} · ${x.terms?`pay within ${x.terms} days`:'cash on delivery'}${x.k==='market'?' · price moves day to day; about 1 order in 10 comes short':''}</small></span><span>${peso(q*(x.bulk&&q>=x.bulk?x.bp:x.price))}</span><button data-k=order data-v=${i}>Order</button></div>`).join('')}`;
   h+=`<h4>On the way</h4>${s.orders.length?ckLi(s.orders.map(o=>`${CK_STOCK[o.k].n}: ${ckU(Math.round(o.q),o.k)} from ${o.n}, ${o.d<=s.day?(o.at?'today at '+ckClock(o.at):'when you open'):o.d===s.day+1?'tomorrow':ckDate(s,o.d).label}`)):'<p class=small>Nothing on order.</p>'}
 <h4>Supplier bills</h4>${s.bills.length?ckLi(s.bills.map(b=>`${peso(b.amt)} to ${b.n}, due ${ckDate(s,b.due).label}`))+'<p class=small>Bills are paid at closing on the day they fall due.</p>':'<p class=small>No unpaid bills.</p>'}`;
   return h},
@@ -1020,7 +1029,7 @@ ${ckOpt('Station',Object.keys(CK_ST).map(k=>ckB('st',k,p.st===k,CK_ST[k].split('
   +`<h4>Promo</h4>`+ckOpt('Today\'s promo'+(s.promo?str(s.promo):''),[['','None'],...Object.entries(CK_PRN)].map(([v,t])=>ckB('promo',v,(s.promo||'')===v,t)).join(''),s.promo?CK_PROMO[s.promo].n+'.':'A promo pulls more buyers while it runs.')
   +`<h4>Delivery apps</h4>`+['a','b'].map(k=>ckOpt(`${CK_APPS[k].n} · ${Math.round(CK_APPS[k].comm*100)}% commission · app rating ★ ${s.app[k].rt.toFixed(1)}`,[0,1].map(v=>ckB('app',k+':'+v,s.app[k].on===v,v?'On':'Off')).join(''))).join('')
   +ckOpt('App prices',[1,1.1,1.2,1.3,1.5].map(m=>ckB('appmul',m,Math.abs(s.appMul-m)<.001,m===1?'Same as walk-in':`+${Math.round(m*100-100)}%`)).join(''),`A 1-piece meal on the apps costs ${peso(Math.round(s.menu.one*s.appMul))}. Riders queue at the counter, and each app order needs packaging. Rain brings more app orders; slow pickups lower the app rating.`)},
- up:(s,conf)=>{const S0=CK_STARTS[s.start],D={fryer:'Fry two batches at once in the rushes.',frz:'Room for more frozen chicken, so you can order further ahead.',chl:'Marinate more pieces for the next day.',tables:'8 more seats for families and diners.'};
+ up:(s,conf)=>{const S0=CK_STARTS[s.start],D={fryer:`Fry two batches at once in the rushes. The second fryer cooks at full speed only with 3 or more people working: each fryer needs its own cook, and someone stays at the counter. With fewer, a batch put in while the other fryer is cooking chicken takes ${CK_T.fry2} minutes instead of 12.`,frz:S0.fran?'Room for more frozen chicken, so you can order further ahead.':`Room for 200 more frozen pieces: enough for a farm order of ${CK_CHICK.farm.bulk} or more, at ${(b=>peso(b,b%1?2:0))(ckSup(s,'chicken').find(x=>x.bulk).bp)} a piece.`,chl:'Marinate more pieces for the next day.',tables:'8 more seats. Diners keep a table while they wait for their order, so a small room fills at busy dinners.'};
   return`<p class=small>Upgrades are paid in cash now. Freezer ${s.frz} pieces · chiller ${s.chl} · ${S0.shared?'shared food-court seats':`${s.tables} tables`} · ${s.fry.length} fryer${s.fry.length>1?'s':''}.</p>`
   +Object.entries(CK_UP).map(([k,U])=>`<div class=trow><span>${U.n}<small>${D[k]}</small></span><span>${peso(U.cost)}</span>${s.ups.includes(k)?'<b>Bought</b>':U.only&&U.only!==s.start?'<small>Roadside shop only</small>':`<button data-k=up data-v=${k}>${conf==='up'+k?'Tap again to buy':'Buy'}</button>`}</div>`).join('')},
  rep:s=>{const r=s.last,p=s.vpl,pend=Object.entries(s.acc.out).reduce((a,[k,v])=>k==='loanpay'?a:a+v,0);if(!r)return'<p>No reports yet. Open the shop and play your first day.</p>';
@@ -1156,7 +1165,7 @@ function ckCardHtml(s){const c=ckV.card,live=s.phase==='live',dd=s.dd||{};
   case'fry':{const n=ckFn(s);return head('Kitchen',s.fry.length>1?'Fryers':'Fryer')+`<p>${s.br.n} breaded piece${s.br.n===1?'':'s'} ready${s.br.k?` (${s.br.k} quick-marinated)`:''}. Batch: <span class=stp><button data-k=ckfn data-v=-1 aria-label="One piece fewer">−</button><b>${n}</b><button data-k=ckfn data-v=1 aria-label="One piece more">+</button></span></p>`
    +s.fry.map((f,i)=>{const st=f.off?(f.sw?`Fitting a new LPG tank, ${f.off} min`:`Oil change, ${f.off} min left`):f.gas<=0?'Out of gas':f.b?(f.b.fr?`Fries, ${f.b.left} min left`:`${ckPl(f.b.n,'piece')}, ${f.b.left} min left`):'Free',now=!f.b&&!f.off&&f.gas>0&&s.br.n>0&&(!f.nx||s.br.n>=n);
     return`<div class=ckl>${row(`<b>Fryer ${i+1}</b>`,st+(f.nx?` · yours next: ${f.nx}`:''))}${mt('Oil quality',f.q/100,Math.round(f.q))}${mt('LPG in the tank',f.gas/CK_T.gas,Math.round(100*f.gas/CK_T.gas)+'%')}</div><div class=row><button class=pri data-k=ckf data-v=${i}${!ckLive(s)||f.gas<=0&&!f.sw?' disabled':''} aria-pressed=${!!f.nx}>Fry ${n}${now?'':' next'}</button><button data-k=ckfries data-v=${i}>Fries</button><button data-k=ckfilt data-v=${i}>Filter oil</button><button data-k=ckchg data-v=${i}>Change oil</button></div>`}).join('')
-   +`<p class=small>Oil below 60 makes the chicken taste worse; below 30 it comes out dark. Filtering costs ${peso(CK_T.filterCost)}; a change uses a spare tin (${s.stock.oil} left) and takes 15 minutes.</p>${msg}<div class=row>${work('fry')}</div>`}
+   +`<p class=small>Oil below 60 makes the chicken taste worse; below 30 it comes out dark. Filtering costs ${peso(CK_T.filterCost)}; a change uses a spare tin (${s.stock.oil} left) and takes 15 minutes.${s.fry.length>1?` The second fryer cooks at full speed only with 3 or more people working (you count when you work a station): each fryer needs its own cook, and someone stays at the counter. With fewer, a batch put in while the other fryer is cooking chicken is ready in ${CK_T.fry2} minutes, because the cook turns and lifts one fryer at a time.`:''}</p>${msg}<div class=row>${work('fry')}</div>`}
   case'hold':{const hn=ckHoldN(s);return head('Counter','Holding cabinet')+`<div class=ckl>${s.hold.length?s.hold.map(h=>row(`${h.n} piece${h.n>1?'s':''}${h.k?` (${h.k} quick)`:''}`,`${h.age} min · ${h.age<=40?'fresh':h.age<=70?'cooling':'old'}`)).join(''):row('No pieces','the fryer is up next')}${row('Fries ready',ckFriesN(s))}${row('Rice and gravy',`${Math.floor(s.rice.c)} cups · ${Math.floor(s.grv.c)} cups`)}</div>
 <p class=small>Pieces taste best in their first 40 minutes and are thrown out at 90. ${hn} in the cabinet now.</p>${msg}<div class=row><button data-k=cktoss>Throw out pieces over 40 min</button>${work('serve')}</div>`}
   case'prep':return head('Kitchen','Prep table')+`<div class=ckl>${row('Breaded, ready to fry',s.br.n)}${row('Marinated, in the chiller',s.stock.chill)}${s.qm.length||s.qr?row('Quick marinade',`${s.qr} ready${s.qm.length?`, ${s.qm.reduce((a,b)=>a+b.n,0)} at ${ckClock(s.qm[0].at)}`:''}`):''}
@@ -1176,7 +1185,7 @@ ${!live?`${msg}<div class=row><button class=pri data-k=cksheet data-v=stock>Orde
    return head('Counter','Till and promos')+`<div class=ckl>${row('In line',`${ql} · ${s.tc?'1 ordering':'nobody ordering'}`)}${row('Waiting for food',wn)}${row('Served today',dd.served||0)}${row('Walked out · too pricey · turned away',`${dd.walk||0} · ${dd.pricey||0} · ${dd.turned||0}`)}
 ${row("Today's promo",s.promo?esc(CK_PROMO[s.promo].n.split(' (')[0]):'none')}${row('1-piece · 2-piece · bucket',`${peso(s.menu.one)} · ${peso(s.menu.two)} · ${peso(s.menu.bucket)}`)}</div>
 ${msg}<div class=row>${live?`<button class=pri data-k=ckflash>${s.flash>0?`Flash promo on: ${s.flash} min left`:'Flash promo: 10% off for an hour'}</button>${work('till')}`:'<button class=pri data-k=cksheet data-v=menu>Prices</button><button data-k=cksheet data-v=mk>Promos</button>'}</div>`}
-  case'dining':return head('Dining room',CK_STARTS[s.start].shared?'Food-court seats':'Tables')+`<div class=ckl>${CK_STARTS[s.start].shared?'':row('Tables in use',`${s.tabs.filter(t=>t.u).length} of ${s.tabs.length}`)}</div>`+clean()+`${msg}<div class=row>${work('clean')}</div>`;
+  case'dining':return head('Dining room',CK_STARTS[s.start].shared?'Food-court seats':'Tables')+`<div class=ckl>${CK_STARTS[s.start].shared?'':row('Tables taken',`${s.tabs.filter(t=>t.u).length} of ${s.tabs.length}`)+(n=>n?row('Saved by people waiting for their order',n):'')(s.tabs.filter((t,i)=>t.u&&!s.cus.some(c=>c.pl.k==='seat'&&c.pl.i===i)).length)}</div>${CK_STARTS[s.start].shared?'':'<p class=small>Diners keep a table while they queue and wait for their order. When every table is taken, some take out and some leave.</p>'}`+clean()+`${msg}<div class=row>${work('clean')}</div>`;
   case'oil':return head('Kitchen','Oil and cleaning')+oil()+clean()+msg;
   case'rival':{const rv=s.rv;return head('Across the way',esc(rv.n))+`<div class=ckl>${row('Owner',esc(rv.who))}${row('1-piece meal',peso(rv.p)+(rv.war>0?' (15% off now)':''))}${row('Rating','★ '+rv.r.toFixed(2))}${row('Your share of buyers',Math.round(100*(live&&dd.shn?dd.shr/dd.shn:s.shr))+'%')}</div>
 <p class=small>Every Monday ${esc(rv.who)} moves the price halfway toward yours if you are cheaper. Customers weigh price, rating and the wait.</p>`}
@@ -1198,7 +1207,7 @@ function ckClick(e){const b=e.target.closest('[data-k]');if(!b)return;const k=b.
   case'ckstaff':return ckCardOpen('staff',+b.dataset.id);
   case'ckx':ckV.card=null;ckV.msg='';ckCardUpd();ckBar();return;
   case'ckfn':ckV.fn=clamp(ckFn(s)+ +v,1,8);ckCardUpd();return;
-  case'ckf':{const f=s.fry[+v],n=ckFn(s);if(f&&!f.b&&!f.off&&s.br.n&&(!f.nx||s.br.n>=n))return act(`Fryer ${+v+1}: ${ckPl(n,'piece')} in, ready in 12 minutes.`,'fry',+v,n)||ckDid(s,'fry');
+  case'ckf':{const f=s.fry[+v],n=ckFn(s);if(f&&!f.b&&!f.off&&s.br.n&&(!f.nx||s.br.n>=n))return act(`Fryer ${+v+1}: ${ckPl(n,'piece')} in, ready in ${ckFryLen(s,f)} minutes.`,'fry',+v,n)||ckDid(s,'fry');
    return act(`Fryer ${+v+1}: your ${ckPl(n,'piece')} go${n===1?'es':''} in as soon as ${f?.b||f?.off?'the fryer is free':n===1?'it is breaded':'they are breaded'}.`,'frynext',+v,n)} // busy or nothing breaded: the player's batch goes in next
   case'ckfries':return act('Fries in, ready in 5 minutes.','fries',+v);
   case'ckfilt':return act('Oil filtered.','filter',+v);
